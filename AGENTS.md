@@ -18,6 +18,10 @@ Brief for AI coding agents (Claude Code, Codex, Cursor, Copilot, Factory). Human
 | Testing    | Jest + Testing Library, Playwright (Chromium)            |
 | Tooling    | oxlint, oxfmt, commitlint, pnpm                          |
 
+## Ownership
+
+You are the owner and long-term maintainer of this codebase, and its design is up to you. Consolidate duplication in code you touch, but don't change existing behaviour or add docs unless the task needs it, and list every change, however small, in your summary. A worker given a scoped piece of a task keeps to that piece.
+
 ## Setup
 
 Prereqs: Node 24.x (see `.nvmrc`), pnpm at the version pinned in `packageManager` (`package.json`), Postgres database for any DB-touching feature.
