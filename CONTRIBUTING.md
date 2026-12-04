@@ -23,7 +23,7 @@ Use one of these prefixes (matches existing git history):
 
 Conventional Commits (Angular convention) is enforced by `commitlint.config.ts`. Rules:
 
-- Lowercase subject, ≤ 50 characters, no trailing period.
+- Lowercase subject, no trailing period; the whole header (`type: subject`) ≤ 50 characters.
 - Type required (one of: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`).
 - Imperative mood: `add`, not `added`.
 
@@ -37,7 +37,9 @@ Run `pnpm verify:full` locally and confirm it exits 0. This runs:
 oxlint  →  oxfmt --check  →  tsc --noEmit  →  jest --ci  →  next build
 ```
 
-The PR template has a checkbox for this. Without it, CI will fail.
+The PR template has a checkbox for this. CI does not run `oxfmt --check`, but it adds a
+production dependency audit, the CSP hash check and the Playwright suite with screenshot
+comparison. Run that suite locally with `pnpm verify:all` (needs Docker).
 
 ## Pull request description
 

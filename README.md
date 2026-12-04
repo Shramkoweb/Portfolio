@@ -93,7 +93,6 @@ Sentry variables only matter for production builds.
 | `pnpm verify:full` | `verify` + production build                   |
 | `pnpm verify:all`  | `verify:full` + all Playwright tests          |
 | `pnpm test:visual` | Playwright behavior and visual tests (Docker) |
-| `pnpm article`     | scaffold a new blog post                      |
 
 The rest (formatting, linting, coverage, audits, CSP check) is in the `scripts` field of
 [`package.json`](package.json).
@@ -200,7 +199,7 @@ script regenerates the sitemap via `next-sitemap`.
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs lint, type checks, tests and a
 dependency audit on every push to `main` and every pull request. Pull requests also build
 the site, check the CSP hashes and run the Playwright suite with screenshot comparison
-off. Test coverage goes to Qlty over OIDC.
+in the pinned Linux image. Test coverage goes to Qlty over OIDC.
 
 ## Monitors
 
@@ -214,12 +213,11 @@ off. Test coverage goes to Qlty over OIDC.
 
 ## Writing a post
 
-`pnpm article` scaffolds `_posts/<slug>.md` with the frontmatter the build expects.
-Categories must already exist in the `PostCategory` enum in `lib/types.ts`, images go in
-`public/static/images/`, and `public/llms.txt` and `public/llms-full.txt` are updated by
-hand. Illustrations follow one hand-drawn house style. The full checklist, the
-illustration guide and the failure modes that don't surface until build time live in
-[AGENTS.md](AGENTS.md).
+A post is `_posts/<slug>.md`; copy the frontmatter from an existing post. Categories
+must exist in the `PostCategory` enum in `lib/types.ts` and in `categoryToSeoData` in
+`lib/utils.ts`, images go in `public/static/images/`, and `public/llms.txt` and
+`public/llms-full.txt` are updated by hand. The steps nothing checks and the hand-drawn
+illustration guide live in [AGENTS.md](AGENTS.md).
 
 ## Contributing
 
