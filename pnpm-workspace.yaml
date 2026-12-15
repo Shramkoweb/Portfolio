@@ -11,18 +11,22 @@ overrides:
   # Drop when @tailwindcss/typography pins postcss-selector-parser >=6.1.5
   postcss-selector-parser@6: ^6.1.5
   # advisories 1250742 (moderate, AbortSignal cancellation bypass allows
-  # post-timeout filesystem traversal, >=9.0.0 <13.0.7) and 1250818 (moderate,
-  # `ignore` patterns lack the braceExpandMax limit, >=13.0.5 <=14.0.5).
+  # post-timeout filesystem traversal, >=9.0.0 <13.0.7), 1250818 (moderate,
+  # `ignore` patterns lack the braceExpandMax limit, >=13.0.5 <=14.0.5) and
+  # 1251594 (moderate, absolute `ignore` pattern bypassed when root/cwd
+  # contains braces, <=14.0.5).
   # jest@30.5.2 and test-exclude@7.0.2 ask for glob ^13 / ^10; no 13.x release
-  # fixes both, so the floor is 14.0.6.
+  # fixes them, so the floor is 14.0.6.
   # Drop when jest and test-exclude depend on glob >=14.0.6
   'glob@>=9.0.0 <14.0.6': ^14.0.6
   # advisories 1244623 (moderate, denial of service via globparts
-  # amplification, >=7.0.0 <11.0.1) and 1251034 (moderate, minimatch.escape()
-  # output matches more or less than the literal input, >=7.4.0 <=11.0.7).
+  # amplification, >=7.0.0 <11.0.1), 1251034 (moderate, minimatch.escape()
+  # output matches more or less than the literal input, >=7.4.0 <=11.0.7) and
+  # 1251593 (low, proto key bypasses cache-key weighting in the shared
+  # matcher cache, >=11.0.6 <=11.0.9).
   # Pulled by the glob and test-exclude above; the fixes only shipped in 11.x.
-  # Drop together with the glob override
-  'minimatch@>=7.0.0 <11.0.8': ^11.0.8
+  # Drop when glob and test-exclude ask for minimatch >=11.0.10
+  'minimatch@>=7.0.0 <11.0.10': ^11.0.10
   # advisory 1248071 (high, ReDoS in Schema.TemplateLiteral compiled regex,
   # <=3.22.0). @prisma/config@7.10.1 (via prisma) pins effect@3.20.0 exactly,
   # and 7.10.1 is the newest stable prisma.
