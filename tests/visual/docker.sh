@@ -5,7 +5,7 @@
 # amd64 even on Apple silicon, to render exactly like the CI runner.
 set -euo pipefail
 
-IMAGE='mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5'
+IMAGE='mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe'
 
 cd "$(dirname "$0")/../.."
 
