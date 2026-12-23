@@ -33,10 +33,8 @@ import {
   generateBreadcrumbSchema,
   serializeJsonLd,
 } from '@/lib/schema';
-import {
-  compileMDX,
-  extractHeadingsFromMarkdown,
-} from '@/lib/scripts/compiler';
+import type { Heading } from '@/lib/scripts/collect-headings';
+import { compileMDX } from '@/lib/scripts/compiler';
 import { Post } from '@/lib/types';
 import { useMediaQuery } from '@/lib/use-media-query';
 
@@ -48,7 +46,7 @@ const FloatingReactions = dynamic(() =>
 
 type ArticlePageProps = Pick<Post, 'data'> & {
   content: MDXRemoteSerializeResult;
-  headings: { text: string; level: number; id: string }[];
+  headings: Heading[];
   shikiCSS: string;
   series: SeriesPosition | null;
 };
@@ -207,8 +205,7 @@ export async function getStaticProps({
   GetStaticPropsResult<ArticlePageProps>
 > {
   const { data, content } = await getPostBySlug(params?.slug);
-  const { mdx, shikiCSS } = await compileMDX(content);
-  const headings = extractHeadingsFromMarkdown(content);
+  const { mdx, shikiCSS, headings } = await compileMDX(content);
   // Only series posts pay for reading every post's frontmatter.
   const series = filterByAdvanceReact({ data })
     ? getSeriesPosition(await getPostsMetadata(), data.slug)

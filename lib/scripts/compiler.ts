@@ -5,13 +5,44 @@ import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeCodeTitles from 'rehype-code-titles';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
-import { bundledLanguages, getSingletonHighlighter } from 'shiki';
+import { getSingletonHighlighter } from 'shiki';
 
+import {
+  collectHeadings,
+  HastNode,
+  Heading,
+} from '@/lib/scripts/collect-headings';
 import { rehypeImageSize } from '@/lib/scripts/rehype-image-size';
+
+// Shiki leaves code in any other language unhighlighted without an error; loading all of them adds ~2 s per build worker.
+export const CODE_LANGUAGES = [
+  'bash',
+  'css',
+  'diff',
+  'groovy',
+  'html',
+  'ini',
+  'javascript',
+  'js',
+  'json',
+  'jsx',
+  'markdown',
+  'md',
+  'scss',
+  'shell',
+  'sql',
+  'ts',
+  'tsx',
+  'typescript',
+  'yaml',
+  // Never named in a fence: they highlight tags inside md blocks and html`` strings inside ts blocks.
+  'html-derivative',
+  'ts-tags',
+];
 
 const highlighterPromise = getSingletonHighlighter({
   themes: ['github-light', 'github-dark'],
-  langs: Object.keys(bundledLanguages),
+  langs: CODE_LANGUAGES,
 });
 
 // Singleton: highlightCache skips the transformer for cached blocks,
@@ -25,6 +56,7 @@ const STRING_LITERAL = /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g;
 
 export async function compileMDX(content: string) {
   const highlighter = await highlighterPromise;
+  let headings: Heading[] = [];
 
   const mdx = await serialize(content, {
     mdxOptions: {
@@ -32,6 +64,9 @@ export async function compileMDX(content: string) {
       rehypePlugins: [
         rehypeImageSize,
         rehypeSlug,
+        () => (tree: HastNode) => {
+          headings = collectHeadings(tree);
+        },
         rehypeCodeTitles,
         [
           rehypeShikiFromHighlighter,
@@ -73,34 +108,5 @@ export async function compileMDX(content: string) {
 
   const shikiCSS = transformer.getCSS();
 
-  return { mdx, shikiCSS };
-}
-
-const HEADING = /^ {0,3}(#{1,6})[ \t]+(.+?)[ \t]*#*\s*$/;
-const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
-
-export function extractHeadingsFromMarkdown(markdown: string) {
-  const headings: { text: string; level: number; id: string }[] = [];
-  let fence = '';
-  for (const line of markdown.split('\n')) {
-    const [, marker, rest] = FENCE.exec(line) ?? [];
-    if (fence) {
-      if (marker?.startsWith(fence) && !rest.trim()) fence = '';
-      continue;
-    }
-    if (marker) {
-      fence = marker;
-      continue;
-    }
-    const match = HEADING.exec(line);
-    if (!match) continue;
-    const level = match[1].length;
-    const text = match[2].replace(/[*_`~]/g, '').trim();
-    const id = text
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '');
-    headings.push({ text, level, id });
-  }
-  return headings;
+  return { mdx, shikiCSS, headings };
 }

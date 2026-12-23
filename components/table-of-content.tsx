@@ -1,11 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import React, { useState } from 'react';
 
-interface Heading {
-  id: string;
-  text: string;
-  level: number;
-}
+import type { Heading } from '@/lib/scripts/collect-headings';
 
 interface TableOfContentProps {
   headings: Heading[];
