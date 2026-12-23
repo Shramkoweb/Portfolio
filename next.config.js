@@ -49,10 +49,10 @@ const securityHeaders = [
     key: 'Referrer-Policy',
     value: 'strict-origin-when-cross-origin',
   },
-  {
-    key: 'X-Content-Type-Options',
-    value: 'nosniff',
-  },
+  // Dev serves _clientMiddlewareManifest.js as JSON, which nosniff blocks: https://github.com/vercel/next.js/pull/92905
+  ...(isProduction
+    ? [{ key: 'X-Content-Type-Options', value: 'nosniff' }]
+    : []),
   {
     key: 'X-DNS-Prefetch-Control',
     value: 'on',
@@ -172,6 +172,8 @@ const nextConfig = {
     optimizePackageImports: ['lucide-react', 'swr'],
     // true inlines a per-page bootstrap script that the hash-based CSP blocks, so pages never hydrate
     turbopackSharedRuntime: false,
+    // Dev MDX output carries source positions that production lacks, so the default 128 kB limit misfires there.
+    ...(!isProduction && { largePageDataBytes: 256_000 }),
   },
   outputFileTracingIncludes: {
     '/api/markdown/**': ['./_posts/*.md', './_snippets/*.md'],

@@ -25,7 +25,7 @@ featured: false
 
 ## Introduction
 
-<Image src="pnpm-logo.png" alt="pnpm logo on gray background" />
+<Image src="pnpm-logo.png" priority alt="pnpm logo on gray background" />
 
 I found an article from Vercel
 about [Projects using pnpm can now be deployed with zero configuration](https://vercel.com/changelog/projects-using-pnpm-can-now-be-deployed-with-zero-configuration)

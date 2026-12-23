@@ -61,6 +61,7 @@ function RoundedImage(props: ImageProps & { inverted: boolean }) {
       preload={priority}
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined}
+      unoptimized={concatenatedSrc.endsWith('.gif')}
       sizes="(max-width: 832px) calc(100vw - 4rem), 768px"
       style={{ width: '100%', height: 'auto' }}
       {...restProps}

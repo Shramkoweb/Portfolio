@@ -13,7 +13,7 @@ categories: [Tutorial]
 featured: false
 ---
 
-<Image src="phpstorm.png" alt="PhpStorm allow network popup" />
+<Image src="phpstorm.png" priority alt="PhpStorm allow network popup" />
 
 [PHPStorm](https://www.jetbrains.com/phpstorm/) has a bug in macOS where it always asks for permission to
 connect to the network on every startup.

@@ -18,7 +18,7 @@ categories: [JS, TS, Astro]
 featured: false
 ---
 
-<Image src="astro.jpg" alt="Astro framework logo on a dark starry background" />
+<Image src="astro.jpg" priority alt="Astro framework logo on a dark starry background" />
 
 **Astro is a web framework that ships zero JavaScript by default, delivering lightning-fast websites through its Islands Architecture.** This Astro framework guide covers everything you need to build content-driven sites — blogs, marketing pages, docs, and e-commerce storefronts. Astro renders HTML at build time and hydrates only the interactive components you choose.
 

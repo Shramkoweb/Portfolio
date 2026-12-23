@@ -16,7 +16,7 @@ categories: [Tutorial, Tools, Project-Setup]
 featured: false
 ---
 
-<Image src="browsers.jpg" alt="Different browsers logo on gradient background" />
+<Image src="browsers.jpg" priority alt="Different browsers logo on gradient background" />
 
 During site development, we usually test our site only in the browser installed on our computer, but in the world of
 browsers there are dozens, and maybe even thousands, of versions.

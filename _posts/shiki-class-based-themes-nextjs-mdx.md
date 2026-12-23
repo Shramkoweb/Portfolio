@@ -16,7 +16,7 @@ categories: [JS, Node, Tutorial]
 featured: false
 ---
 
-<Image alt="Shiki syntax highlighter logo on a dark background, representing class-based theme extraction for Next.js MDX blogs" src="shiki.jpg" />
+<Image alt="Shiki syntax highlighter logo on a dark background, representing class-based theme extraction for Next.js MDX blogs" src="shiki.jpg" priority />
 
 When your blog has 30+ code-heavy posts, Shiki's default dual-theme output dumps two sets of inline styles on
 every `<span>` — one for light, one for dark. That's a lot of repeated CSS baked into your HTML. I switched to

@@ -6,7 +6,7 @@ createDate: 2023-03-05T20:59:59.512Z
 keywords: [CSS snippet, CSS selection, CSS examples, change selection CSS]
 ---
 
-<Image src="css-hero.jpg" alt="Books about coding on the table" />
+ <Image src="css-hero.jpg" priority alt="Books about coding on the table" />
 
 Custom text selection in CSS refers to the ability to style the text that is highlighted by a user when they select it
 on a webpage. I use [this code](https://github.com/Shramkoweb/Portfolio/blob/develop/styles/globals.css#L5) on this blog, so you can check it out by selecting the text on this page.

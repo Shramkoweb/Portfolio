@@ -18,7 +18,7 @@ categories: [Project-Setup, React, Vercel]
 featured: false
 ---
 
-<Image src="my-site.jpeg" priority={true} alt="Screenshot of the redesigned shramko.dev homepage showing dark theme with featured blog posts" />
+<Image src="my-site.jpeg" priority alt="Screenshot of the redesigned shramko.dev homepage showing dark theme with featured blog posts" />
 
 What started as a two-month rewrite in the summer of 2022 has turned into a nearly four-year engineering project — 940+ commits, 33 blog posts, 41 code snippets, and a full-stack architecture that I keep pushing forward with every new version of the JavaScript ecosystem.
 
@@ -361,7 +361,7 @@ The site runs on Next.js 16 with React 19 — still on the Pages Router, which r
 - **Ecosystem depth**: The React and Node.js ecosystems provide a package for nearly every need, from MDX compilation to Prisma database access
 - **Performance defaults**: SWC compilation, automatic code splitting, image optimization with configurable quality levels
 
-<Image src="framework.jpeg" width={400} className="mt-4 mb-8 mx-auto rounded-lg" alt="Two-button meme: a sweating man choosing between 'Learn yet another framework' and 'Lose my job'"/>
+<Image src="framework.jpeg" width="400" className="mt-4 mb-8 mx-auto rounded-lg" alt="Two-button meme: a sweating man choosing between 'Learn yet another framework' and 'Lose my job'"/>
 
 > I wrote articles about another framework — Astro [here](/blog/astro) and [here](/blog/linktree) 😆.
 

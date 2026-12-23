@@ -21,7 +21,7 @@ categories: [JS, TS, Tutorial, Project-Setup, Opinion, Tools]
 featured: false
 ---
 
-<Image src="conventional-commits.jpg" alt="Git commit history with colorful branch graph showing conventional commit messages in a dark IDE" />
+<Image src="conventional-commits.jpg" priority alt="Git commit history with colorful branch graph showing conventional commit messages in a dark IDE" />
 
 I first came across Conventional Commits during my time at [MacPaw](/about), but initially, I didn't give much thought
 to these unique commit messages.

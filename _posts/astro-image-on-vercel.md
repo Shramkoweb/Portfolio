@@ -17,7 +17,7 @@ categories: [Astro, Vercel, Tutorial]
 featured: false
 ---
 
-<Image src="astro-image-error.png" alt="MissingSharp Could not find Sharp error in Astro.js Vercel build logs" />
+<Image src="astro-image-error.png" priority alt="MissingSharp Could not find Sharp error in Astro.js Vercel build logs" />
 
 ## TL;DR
 
