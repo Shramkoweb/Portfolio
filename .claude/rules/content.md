@@ -22,6 +22,7 @@ Nothing fails if you skip these:
 Also:
 
 - Add every post and snippet to `public/llms.txt` and, under the matching topic section, to `public/llms-full.txt`, as `- [title](url): description` from the frontmatter, sorted by title. `__tests__/llms.test.ts` checks this. No post counts.
+- The newest post with `featured: true` is the first card on the home page, so publishing one changes the `featured-card*.png` baselines. `verify:full` stays green and CI fails: run `pnpm test:visual:update visual.spec.ts --grep 'featured card'`.
 - A new category needs both a `PostCategory` member (`lib/types.ts`) and a `categoryToSeoData` entry (`lib/utils.ts`), or the build fails with `Cannot read properties of undefined`.
 - Images live in `public/static/images/` and are referenced by file name: `<Image src="name.png" alt="..." />`.
 - `public/sitemap.xml` is regenerated on build. Don't edit it.
