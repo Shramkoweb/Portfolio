@@ -14,8 +14,7 @@ const scriptSrc = isProduction
   ? `'self' 'unsafe-eval' 'sha256-cd+HpnSsLaEz1lKWBNn+k+xOe1m2p5ZgfjoyNvHy9eU='`
   : `'self' 'unsafe-eval' 'unsafe-inline' ${vercelAnalyticsDebugScript}`;
 
-// Only production wraps the config with withSentryConfig, so only it has the
-// /relay tunnel; dev posts straight to the DSN host.
+// Only production uses the /relay tunnel (lib/sentry-client.ts); dev posts straight to the DSN host.
 const sentryDsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 const connectSrc =
   isProduction || !sentryDsn ? `'self'` : `'self' ${new URL(sentryDsn).origin}`;
@@ -263,8 +262,6 @@ const nextConfig = {
 const sentryBuildOptions = {
   silent: !process.env.CI,
   telemetry: false,
-  // Fixed, not `true`: middleware.ts has to exclude it from its matcher.
-  tunnelRoute: '/relay',
   // Injecting the release changes client chunk hashes on every deploy; lib/sentry-client.ts reads it from <html>.
   release: { inject: false },
   // The hook only covers App Router navigations.
