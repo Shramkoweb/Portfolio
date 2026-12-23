@@ -30,4 +30,4 @@ Two reporting channels, in order of preference:
 
 - GitHub native secret scanning is enabled (public repo, automatic).
 - CodeQL default setup is enabled (repo Security tab) — runs on every push and PR.
-- Dependencies are updated weekly via Renovate; `pnpm audit` runs in CI.
+- `pnpm audit` checks production dependencies in CI.

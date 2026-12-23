@@ -39,7 +39,7 @@ in the repo, so a post ships through the same pipeline as a code change.
 | State / Fetch | SWR                                                                     |
 | Monitoring    | Sentry, Checkly, UptimeRobot, Vercel Analytics                          |
 | Testing       | Jest, Testing Library, Playwright (Chromium)                            |
-| Tooling       | oxlint, oxfmt, commitlint, Renovate, pnpm                               |
+| Tooling       | oxlint, oxfmt, commitlint, pnpm                                         |
 | Hosting       | Vercel                                                                  |
 
 Versions are pinned in [`package.json`](package.json).
@@ -183,9 +183,7 @@ image, screenshots included.
   middleware list lives in [`lib/bot-blocklist/tokens.ts`](lib/bot-blocklist/tokens.ts),
   and a test fails if `robots.txt` drifts from it. Reader exceptions in the Vercel
   firewall are managed directly in the Vercel dashboard, independently of deployments.
-- **Supply chain** — Renovate opens dependency PRs on the schedule in
-  [`renovate.json`](renovate.json), auto-merging small updates and leaving larger ones for
-  review. A production dependency audit runs as its own CI job.
+- **Supply chain** — a production dependency audit runs as its own CI job.
 - **Scanning** — GitHub secret scanning and CodeQL are enabled on the repo.
 
 Vulnerability reports go through the process in [SECURITY.md](SECURITY.md) — please don't
