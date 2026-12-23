@@ -15,7 +15,6 @@ jest.mock('@shikijs/transformers', () => {
   };
 });
 jest.mock('shiki', () => ({
-  bundledLanguages: {},
   getSingletonHighlighter: jest.fn(() => Promise.resolve({})),
 }));
 
@@ -27,7 +26,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as runtime from 'react/jsx-runtime';
 
-import { extractHeadingsFromMarkdown } from '@/lib/scripts/compiler';
+import { HastNode } from '@/lib/scripts/collect-headings';
+import { CODE_LANGUAGES } from '@/lib/scripts/compiler';
 
 // Real serialize output for a heading, inline code and an indented code block
 // whose content holds a backtick inside a string literal.
@@ -85,124 +85,58 @@ function renderCompiled(compiledSource: string) {
   return renderToStaticMarkup(createElement(Content));
 }
 
-describe('extractHeadingsFromMarkdown', () => {
-  it('should extract h1-h6 headings with correct levels', () => {
-    const md = `# H1\n## H2\n### H3\n#### H4\n##### H5\n###### H6`;
-    const result = extractHeadingsFromMarkdown(md);
+const HEADING = /^ {0,3}(#{1,6})[ \t]+\S/;
+const FENCE = /^\s*(`{3,}|~{3,})([\w+-]*)(.*)$/;
 
-    expect(result).toHaveLength(6);
-    expect(result[0]).toEqual({ text: 'H1', level: 1, id: 'h1' });
-    expect(result[2]).toEqual({ text: 'H3', level: 3, id: 'h3' });
-    expect(result[5]).toEqual({ text: 'H6', level: 6, id: 'h6' });
-  });
-
-  it('should generate kebab-case IDs from heading text', () => {
-    const md = `## My Cool Heading`;
-    const [heading] = extractHeadingsFromMarkdown(md);
-
-    expect(heading.id).toBe('my-cool-heading');
-  });
-
-  it('should strip markdown formatting characters from text', () => {
-    const md = `## Using **bold** and _italic_ and \`code\``;
-    const [heading] = extractHeadingsFromMarkdown(md);
-
-    expect(heading.text).toBe('Using bold and italic and code');
-  });
-
-  it('should handle closing hashes', () => {
-    const md = `## Heading ##`;
-    const [heading] = extractHeadingsFromMarkdown(md);
-
-    expect(heading.text).toBe('Heading');
-  });
-
-  it('should not match lines with 7+ hashes', () => {
-    const md = `####### Not a heading`;
-    const result = extractHeadingsFromMarkdown(md);
-
-    expect(result).toHaveLength(0);
-  });
-
-  it('should return empty array for markdown without headings', () => {
-    const md = `Just a paragraph.\n\nAnother one.`;
-    const result = extractHeadingsFromMarkdown(md);
-
-    expect(result).toEqual([]);
-  });
-
-  it('should handle special characters in IDs', () => {
-    const md = `## What's new in ES2024?`;
-    const [heading] = extractHeadingsFromMarkdown(md);
-
-    expect(heading.id).toBe('what-s-new-in-es2024');
-  });
-
-  it('should strip leading/trailing dashes from IDs', () => {
-    const md = `## !Important!`;
-    const [heading] = extractHeadingsFromMarkdown(md);
-
-    expect(heading.id).not.toMatch(/^-|-$/);
-  });
-
-  it('should extract multiple headings preserving order', () => {
-    const md = [
-      '# Introduction',
-      'Some text here.',
-      '## Getting Started',
-      'More text.',
-      '## Configuration',
-      '### Advanced Options',
-    ].join('\n');
-
-    const result = extractHeadingsFromMarkdown(md);
-
-    expect(result).toHaveLength(4);
-    expect(result.map((h) => h.text)).toEqual([
-      'Introduction',
-      'Getting Started',
-      'Configuration',
-      'Advanced Options',
-    ]);
-  });
-
-  it('should skip lines inside fenced code blocks', () => {
-    const md = [
-      '## Install',
-      '```bash',
-      '# Not a heading',
-      '```',
-      '~~~~',
-      '~~~',
-      '## Still code',
-      '~~~~',
-      '## Usage',
-    ].join('\n');
-
-    expect(extractHeadingsFromMarkdown(md).map((h) => h.text)).toEqual([
-      'Install',
-      'Usage',
-    ]);
-  });
-});
+function scanMarkdown(markdown: string) {
+  const levels: number[] = [];
+  const languages: string[] = [];
+  let fence = '';
+  for (const line of markdown.split('\n')) {
+    const [, marker, language, rest] = FENCE.exec(line) ?? [];
+    if (fence) {
+      if (marker?.startsWith(fence) && !(language + rest).trim()) fence = '';
+    } else if (marker) {
+      fence = marker;
+      if (language) languages.push(language);
+    } else {
+      const [, hashes] = HEADING.exec(line) ?? [];
+      if (hashes) levels.push(hashes.length);
+    }
+  }
+  return { levels, languages };
+}
 
 describe('published content', () => {
+  // Shiki has no grammar for these, so they stay plain on purpose.
+  const PLAIN_LANGUAGES = ['text', 'gitignore'];
+
   const files = ['_posts', '_snippets'].flatMap((directory) =>
     readdirSync(join(process.cwd(), directory))
       .filter((file) => file.endsWith('.md'))
       .map((file) => join(directory, file)),
   );
 
+  const scan = (file: string) =>
+    scanMarkdown(
+      matter(readFileSync(join(process.cwd(), file), 'utf8')).content,
+    );
+
   it.each(files)('%s nests headings without skipping a level', (file) => {
-    const { content } = matter(readFileSync(join(process.cwd(), file), 'utf8'));
-    const headings = extractHeadingsFromMarkdown(content);
-    const misplaced = headings.filter(
-      (heading, index) =>
-        heading.level < 2 ||
-        heading.level > (headings[index - 1]?.level ?? 1) + 1,
+    const { levels } = scan(file);
+    const misplaced = levels.filter(
+      (level, index) => level < 2 || level > (levels[index - 1] ?? 1) + 1,
     );
 
     expect(misplaced).toEqual([]);
+  });
+
+  it.each(files)('%s only uses code languages Shiki loads', (file) => {
+    const known = [...CODE_LANGUAGES, ...PLAIN_LANGUAGES];
+
+    expect(
+      scan(file).languages.filter((language) => !known.includes(language)),
+    ).toEqual([]);
   });
 });
 
@@ -237,7 +171,35 @@ describe('compileMDX', () => {
     expect(result).toEqual({
       mdx: { compiledSource: 'compiled' },
       shikiCSS: '.__shiki_1{color:red}',
+      headings: [],
     });
+  });
+
+  it('returns headings with the ids rehype-slug rendered', async () => {
+    const { compileMDX } = await import('@/lib/scripts/compiler');
+    const rehypeSlug = jest.requireMock('rehype-slug');
+    const tree: HastNode = {
+      type: 'root',
+      children: [
+        {
+          type: 'element',
+          tagName: 'h2',
+          properties: { id: 'whats-new' },
+          children: [{ type: 'text', value: "What's new" }],
+        },
+      ],
+    };
+    serialize.mockImplementation(async () => {
+      const { rehypePlugins } = serialize.mock.calls[0][1].mdxOptions;
+      rehypePlugins[rehypePlugins.indexOf(rehypeSlug) + 1]()(tree);
+      return { compiledSource: 'compiled' };
+    });
+
+    const { headings } = await compileMDX("## What's new");
+
+    expect(headings).toEqual([
+      { text: "What's new", level: 2, id: 'whats-new' },
+    ]);
   });
 
   it('strips indentation without changing the rendered HTML', async () => {

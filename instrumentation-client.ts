@@ -1,30 +1,37 @@
-import * as Sentry from '@sentry/nextjs';
+const earlyEvents: (ErrorEvent | PromiseRejectionEvent)[] = [];
 
-Sentry.init({
-  dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
-  environment: process.env.NODE_ENV,
-  release: process.env.APP_RELEASE_VERSION,
-  tracesSampleRate: 0,
-  dataCollection: { userInfo: false, cookies: false },
-  debug: false,
-  ignoreErrors: [
-    // iOS Safari WebKit errors
-    "undefined is not an object (evaluating 'window.webkit.messageHandlers')",
-    /webkit\.messageHandlers/,
+function queueEarlyEvent(event: ErrorEvent | PromiseRejectionEvent) {
+  earlyEvents.push(event);
+  startSentry();
+}
 
-    // Browser extension errors
-    'ResizeObserver loop limit exceeded',
-  ],
+function replayEarlyEvents() {
+  window.removeEventListener('error', queueEarlyEvent);
+  window.removeEventListener('unhandledrejection', queueEarlyEvent);
 
-  denyUrls: [
-    // Browser extensions
-    /^chrome-extension:\/\//i,
-    /^moz-extension:\/\//i,
-    /^safari-extension:\/\//i,
-    /^safari-web-extension:\/\//i,
-    // Google Translate proxy
-    /translate\.goog/i,
-  ],
-});
+  // Sentry hooks these two handlers, so replayed events get its usual filtering and grouping.
+  for (const event of earlyEvents.splice(0)) {
+    if ('reason' in event) {
+      window.onunhandledrejection?.(event);
+    } else {
+      const { message, filename, lineno, colno, error } = event;
+      window.onerror?.(message, filename, lineno, colno, error);
+    }
+  }
+}
 
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+function startSentry() {
+  // An unhandled failure here would be queued as an early event and retried forever.
+  import('@/lib/sentry-client').then(replayEarlyEvents, () => {});
+}
+
+window.addEventListener('error', queueEarlyEvent);
+window.addEventListener('unhandledrejection', queueEarlyEvent);
+
+if (document.readyState === 'complete') {
+  startSentry();
+} else {
+  window.addEventListener('load', startSentry, { once: true });
+}
+
+export {};

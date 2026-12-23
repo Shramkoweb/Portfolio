@@ -173,7 +173,7 @@ export const compileMDX = async (content: string) =>
   });
 ```
 
-A separate `extractHeadingsFromMarkdown` function parses heading structure from the raw Markdown to build the auto-generated table of contents — no extra runtime dependency required.
+A small step right after `rehype-slug` collects the headings together with the ids they render with, and the auto-generated table of contents is built from that list — no extra runtime dependency required.
 
 ```tsx
 import { MDXComponents } from ‘@/components/mdx-components’;

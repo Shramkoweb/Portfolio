@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/nextjs';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect } from 'react';
@@ -13,14 +12,20 @@ function referrerTag() {
 
 function NotFoundPage() {
   useEffect(() => {
-    Sentry.captureMessage('404 not found', {
-      level: 'info',
-      fingerprint: ['404'],
-      tags: {
-        path: window.location.pathname,
-        referrer: referrerTag(),
-      },
-    });
+    const tags = {
+      path: window.location.pathname,
+      referrer: referrerTag(),
+    };
+
+    import('@/lib/sentry-client').then(
+      ({ captureMessage }) =>
+        captureMessage('404 not found', {
+          level: 'info',
+          fingerprint: ['404'],
+          tags,
+        }),
+      () => {},
+    );
   }, []);
 
   return (

@@ -1,4 +1,5 @@
 import { expect, test, visit } from './fixtures';
+import { posts } from './routes';
 
 test('article image hints are present in the initial HTML', async ({
   page,
@@ -85,6 +86,35 @@ test('table of contents expands, navigates and collapses', async ({ page }) => {
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
+test('table of contents links match heading ids in every post', async ({
+  page,
+}) => {
+  const links: Record<string, string[]> = {};
+  const ids: Record<string, string[]> = {};
+  for (const { slug } of posts) {
+    const response = await page.request.get(`/blog/${slug}`);
+    expect(response.status()).toBe(200);
+    const article = await page.evaluate(
+      (html) => {
+        const document = new DOMParser().parseFromString(html, 'text/html');
+        return {
+          links: [...document.querySelectorAll('#toc-list a')].map((link) =>
+            decodeURIComponent(link.getAttribute('href')!.slice(1)),
+          ),
+          ids: [
+            ...document.querySelectorAll('.prose :is(h1, h2, h3, h4, h5, h6)'),
+          ].map((heading) => heading.id),
+        };
+      },
+      await response.text(),
+    );
+    links[slug] = article.links;
+    ids[slug] = article.ids;
+  }
+  expect(Object.values(ids).flat()).not.toHaveLength(0);
+  expect(links).toEqual(ids);
+});
+
 test('section heading is a named link to itself', async ({ page }) => {
   await visit(page, '/blog/npm-semantic-versioning');
   const heading = page
@@ -99,6 +129,21 @@ test('section heading is a named link to itself', async ({ page }) => {
     `/blog/npm-semantic-versioning#${await heading.getAttribute('id')}`,
   );
 });
+
+for (const { path, block, tag } of [
+  { path: '/blog/astro', block: 'src/layouts/Base.astro', tag: 'slot' },
+  { path: '/blog/linktree', block: 'src/pages/og.png.ts', tag: 'div' },
+]) {
+  test(`tags embedded in ${block} are highlighted`, async ({ page }) => {
+    await visit(page, path);
+    const tokens = page.locator(
+      `.rehype-code-title:text-is("${block}") + pre span`,
+    );
+    await expect(
+      tokens.filter({ hasText: new RegExp(`^${tag}$`) }),
+    ).not.toHaveCount(0);
+  });
+}
 
 for (const path of ['/blog/npm-semantic-versioning', '/snippets/debounce']) {
   test(`code copy ${path}`, async ({ page, context }) => {
