@@ -5,6 +5,9 @@ Sentry.init({
   environment: process.env.NODE_ENV,
   // Inlining the build timestamp would change this chunk's hash on every deploy.
   release: document.documentElement.dataset.release,
+  // Fixed, not `true`: middleware.ts has to exclude it, and instrumentation.ts serves it.
+  tunnel:
+    process.env.NODE_ENV === 'production' ? { path: '/relay' } : undefined,
   tracesSampleRate: 0,
   dataCollection: { userInfo: false, cookies: false },
   debug: false,

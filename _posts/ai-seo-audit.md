@@ -15,7 +15,7 @@ categories: [AI, SEO, Productivity, Tools, Opinion]
 featured: false
 ---
 
-<Image src="seo.jpg" alt="Website analytics dashboard showing real-time user count, traffic graphs, revenue metrics, and top countries" priority={true} />
+<Image src="seo.jpg" alt="Website analytics dashboard showing real-time user count, traffic graphs, revenue metrics, and top countries" priority />
 
 I've been putting off an SEO audit of my blog for months. With **30+** articles and **20+** code snippets, the task felt overwhelming. Reviewing each meta description, checking for broken links, validating alt text — it's the kind of work that's _easy to procrastinate_ on indefinitely.
 

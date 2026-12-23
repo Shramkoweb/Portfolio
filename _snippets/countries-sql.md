@@ -14,7 +14,7 @@ table.
 Usually I use [mockaroo.com](https://www.mockaroo.com/) for mocking data. When you generate a schema like
 this:
 
-<Image src="mock-schema.png" alt="mockaroo.com example" />
+<Image src="mock-schema.png" priority alt="mockaroo.com example" />
 
 Unfortunately, in this case you get a lot of duplicates 🤯.
 

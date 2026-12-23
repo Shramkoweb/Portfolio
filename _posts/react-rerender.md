@@ -17,7 +17,7 @@ categories: [Advanced-React, Tutorial, JS, TS, React]
 featured: false
 ---
 
-<Image alt="Cartoon React atom character pointing at three components and saying 'You need to re-render'" src="react-rerender.png" priority={true} inverted />
+<Image alt="Cartoon React atom character pointing at three components and saying 'You need to re-render'" src="react-rerender.png" priority inverted />
 
 Hi, react [Andy](https://en.wiktionary.org/wiki/react_Andy)!
 

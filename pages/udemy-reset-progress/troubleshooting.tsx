@@ -113,6 +113,7 @@ function UdemyTroubleshootingPage() {
             className="rounded-lg border border-gray-200 dark:border-gray-800"
             alt='The Udemy Reset Progress popup after "Clear Progress" was clicked on a page without a course, showing a "Try Again" button and the red message "Open a Udemy course page first".'
             src={messageImage}
+            loading="eager"
             sizes={`${MEDIA_QUERIES.md} 768px, 100vw`}
           />
 

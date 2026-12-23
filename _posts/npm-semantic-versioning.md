@@ -25,7 +25,7 @@ featured: false
 Let's talk about version numbers in your `package.json`. You've probably seen versions like `1.2.3` or `^4.5.0`—but what
 do they _actually_ mean?
 
-<Image src="semver.jpg" alt="Pulp Fiction meme: 'Semantic Versioning — do you speak it?' with Samuel L. Jackson pointing a gun" />
+<Image src="semver.jpg" priority alt="Pulp Fiction meme: 'Semantic Versioning — do you speak it?' with Samuel L. Jackson pointing a gun" />
 
 ---
 

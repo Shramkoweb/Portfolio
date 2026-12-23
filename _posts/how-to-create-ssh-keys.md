@@ -19,7 +19,7 @@ categories: [Tutorial, Project-Setup]
 featured: false
 ---
 
-<Image src="keys.jpg" alt="Keys on white background" />
+<Image src="keys.jpg" priority alt="Keys on white background" />
 
 Hello everyone!
 

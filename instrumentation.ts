@@ -6,6 +6,7 @@ export function register() {
     environment: process.env.NODE_ENV,
     release: process.env.APP_RELEASE_VERSION,
     tracesSampleRate: 0.1,
+    integrations: [Sentry.serveTunnelIntegration({ path: '/relay' })],
     dataCollection: {
       userInfo: false,
       cookies: false,
