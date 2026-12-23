@@ -1,9 +1,12 @@
-import * as Sentry from '@sentry/nextjs';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 
+import { captureMessage } from '@/lib/sentry-client';
 import NotFoundPage from '@/pages/404';
 
-jest.mock('@sentry/nextjs');
+jest.mock('@/lib/sentry-client', () => ({ captureMessage: jest.fn() }));
+
+// The page loads Sentry on demand, so reports land after the first render.
+const renderPage = () => act(async () => render(<NotFoundPage />));
 
 describe('404 page', () => {
   afterEach(() => {
@@ -11,8 +14,8 @@ describe('404 page', () => {
     jest.restoreAllMocks();
   });
 
-  test('renders with correct heading', () => {
-    render(<NotFoundPage />);
+  test('renders with correct heading', async () => {
+    await renderPage();
 
     const heading = screen.getByRole('heading', {
       name: "YOU'RE IN THE WRONG PLACE",
@@ -21,24 +24,24 @@ describe('404 page', () => {
     expect(heading).toBeInTheDocument();
   });
 
-  test('send sentry message with path on render', () => {
-    render(<NotFoundPage />);
+  test('send sentry message with path on render', async () => {
+    await renderPage();
 
-    expect(Sentry.captureMessage).toHaveBeenCalledWith('404 not found', {
+    expect(captureMessage).toHaveBeenCalledWith('404 not found', {
       level: 'info',
       fingerprint: ['404'],
       tags: { path: window.location.pathname, referrer: 'direct' },
     });
   });
 
-  test('strips query and fragment from the referrer tag', () => {
+  test('strips query and fragment from the referrer tag', async () => {
     jest
       .spyOn(document, 'referrer', 'get')
       .mockReturnValue('https://shramko.dev/blog?token=secret#top');
 
-    render(<NotFoundPage />);
+    await renderPage();
 
-    expect(Sentry.captureMessage).toHaveBeenCalledWith(
+    expect(captureMessage).toHaveBeenCalledWith(
       '404 not found',
       expect.objectContaining({
         tags: expect.objectContaining({
@@ -48,9 +51,9 @@ describe('404 page', () => {
     );
   });
 
-  test('send sentry message only on initial render', () => {
-    render(<NotFoundPage />);
+  test('send sentry message only on initial render', async () => {
+    await renderPage();
 
-    expect(Sentry.captureMessage).toHaveBeenCalledTimes(1);
+    expect(captureMessage).toHaveBeenCalledTimes(1);
   });
 });

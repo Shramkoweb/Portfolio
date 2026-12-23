@@ -263,6 +263,10 @@ const sentryBuildOptions = {
   telemetry: false,
   // Fixed, not `true`: middleware.ts has to exclude it from its matcher.
   tunnelRoute: '/relay',
+  // Injecting the release changes client chunk hashes on every deploy; lib/sentry-client.ts reads it from <html>.
+  release: { inject: false },
+  // The hook only covers App Router navigations.
+  suppressOnRouterTransitionStartWarning: true,
   bundleSizeOptimizations: {
     excludeDebugStatements: true,
     excludeReplayShadowDom: true,

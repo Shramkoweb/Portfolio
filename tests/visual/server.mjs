@@ -6,6 +6,7 @@ const env = {
   ...process.env,
   TZ: 'UTC',
   VISUAL_TEST: '1',
+  SENTRY_RELEASE: 'visual-release',
   NEXT_TELEMETRY_DISABLED: '1',
   NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --require ${JSON.stringify(resolve('tests/visual/fixed-date.cjs'))}`,
 };
