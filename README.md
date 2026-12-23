@@ -217,7 +217,7 @@ A post is `_posts/<slug>.md`; copy the frontmatter from an existing post. Catego
 must exist in the `PostCategory` enum in `lib/types.ts` and in `categoryToSeoData` in
 `lib/utils.ts`, images go in `public/static/images/`, and `public/llms.txt` and
 `public/llms-full.txt` are updated by hand. The steps nothing checks and the hand-drawn
-illustration guide live in [AGENTS.md](AGENTS.md).
+illustration guide live in [.claude/rules/content.md](.claude/rules/content.md).
 
 ## Contributing
 

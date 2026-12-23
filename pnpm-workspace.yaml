@@ -41,8 +41,9 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 
-# pnpm >=11 enforces a release cooldown by default (minimumReleaseAge, 1440
-# minutes), so a version published less than a day ago will not resolve.
+# pnpm >=11 has a release cooldown by default (minimumReleaseAge, 1440
+# minutes), but unless that key is set here it doesn't block an exact pin:
+# the install succeeds and pnpm adds the fresh version to this list itself.
 # Every entry in this list waives that cooldown for one exact version.
 # The version-exact form is deliberate: it goes inert by itself once the pin
 # moves past it, unlike a bare name or a glob ('@types/*'), which would waive
