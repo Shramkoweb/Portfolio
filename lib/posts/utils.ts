@@ -42,13 +42,17 @@ export const filterByAdvanceReact = (post: Post | PostMetadata) =>
     .map((category) => category.toLowerCase())
     .includes(PostCategory.AdvancedReact.toLowerCase() as PostCategory);
 
-export type SeriesLink = { slug: string; heading: string };
+export type PostLink = { slug: string; heading: string };
+
+export const toPostLink = ({
+  data: { slug, heading },
+}: Post | PostMetadata): PostLink => ({ slug, heading });
 
 export type SeriesPosition = {
   part: number;
   total: number;
-  prev: SeriesLink | null;
-  next: SeriesLink | null;
+  prev: PostLink | null;
+  next: PostLink | null;
 };
 
 /** Reading order is publish order, so a new post joins the series without extra frontmatter. */
@@ -70,8 +74,8 @@ export const getSeriesPosition = (
     return null;
   }
 
-  const toLink = (post?: Post | PostMetadata): SeriesLink | null =>
-    post ? { slug: post.data.slug, heading: post.data.heading } : null;
+  const toLink = (post?: Post | PostMetadata): PostLink | null =>
+    post ? toPostLink(post) : null;
 
   return {
     part: index + 1,

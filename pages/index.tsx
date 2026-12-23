@@ -5,24 +5,25 @@ import Link from 'next/link';
 
 import { Avatar } from '@/components/avatar';
 import { BlogPostSquarePreview } from '@/components/blog-post-square-preview';
-import { getPosts } from '@/lib/posts/api';
+import { getPostsMetadata } from '@/lib/posts/api';
 import {
   getAdvancedReactSeries,
   filterByFeatured,
   filterByNotFeatured,
   isNewPost,
+  PostLink,
   sortByBirthtime,
+  toPostLink,
 } from '@/lib/posts/utils';
 import { Routes } from '@/lib/routes';
 import { generateWebSiteSchema, serializeJsonLd } from '@/lib/schema';
-import { Post } from '@/lib/types';
 import { generateGradient } from '@/lib/utils';
 import { useViewCounts } from '@/lib/views';
 
 interface IndexPageProps {
-  featuredPosts: Post[];
-  otherPosts: Post[];
-  advancedReactPosts: Post[];
+  featuredPosts: PostLink[];
+  otherPosts: PostLink[];
+  advancedReactPosts: PostLink[];
   newSlugs: string[];
 }
 
@@ -31,17 +32,17 @@ function IndexPage(props: IndexPageProps) {
 
   const { getViews, isLoading: viewsLoading } = useViewCounts();
 
-  const renderPostGrid = (posts: Post[]) => (
+  const renderPostGrid = (posts: PostLink[]) => (
     <div className="grid w-full auto-rows-fr gap-6 md:grid-cols-3">
       {posts.map((post) => (
         <BlogPostSquarePreview
-          heading={post.data.heading}
-          slug={post.data.slug}
-          classNames={generateGradient(post.data.slug)}
-          views={getViews(post.data.slug)}
+          heading={post.heading}
+          slug={post.slug}
+          classNames={generateGradient(post.slug)}
+          views={getViews(post.slug)}
           isLoading={viewsLoading}
-          isNew={newSlugs.includes(post.data.slug)}
-          key={post.data.slug}
+          isNew={newSlugs.includes(post.slug)}
+          key={post.slug}
         />
       ))}
     </div>
@@ -178,13 +179,13 @@ function IndexPage(props: IndexPageProps) {
         <div className="grid w-full auto-rows-fr gap-6 md:grid-cols-3">
           {otherPosts.map((post) => (
             <BlogPostSquarePreview
-              heading={post.data.heading}
-              slug={post.data.slug}
+              heading={post.heading}
+              slug={post.slug}
               classNames="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800"
-              views={getViews(post.data.slug)}
+              views={getViews(post.slug)}
               isLoading={viewsLoading}
-              isNew={newSlugs.includes(post.data.slug)}
-              key={post.data.slug}
+              isNew={newSlugs.includes(post.slug)}
+              key={post.slug}
             />
           ))}
         </div>
@@ -207,7 +208,7 @@ function IndexPage(props: IndexPageProps) {
 export async function getStaticProps(): Promise<
   GetStaticPropsResult<IndexPageProps>
 > {
-  const posts = await getPosts();
+  const posts = await getPostsMetadata();
   const otherPosts = posts
     .filter(filterByNotFeatured)
     .sort(sortByBirthtime)
@@ -217,9 +218,9 @@ export async function getStaticProps(): Promise<
 
   return {
     props: {
-      featuredPosts,
-      otherPosts,
-      advancedReactPosts,
+      featuredPosts: featuredPosts.map(toPostLink),
+      otherPosts: otherPosts.map(toPostLink),
+      advancedReactPosts: advancedReactPosts.map(toPostLink),
       // Not in render: once a post ages out, the browser's clock disagrees with the build's (React #418).
       newSlugs: posts
         .filter((post) => isNewPost(post))
