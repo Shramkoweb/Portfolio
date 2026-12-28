@@ -1,15 +1,12 @@
 overrides:
-  # advisory 1164783 (moderate, unzipSync infinite loop on malformed ZIP64,
-  # >=0.7.0 <0.7.5). satori@0.33.5 (via @vercel/og@1.0.3) pins fflate@0.7.3
-  # exactly, so the patched line is unreachable without an override.
-  # Drop when satori pins fflate >=0.7.5 on its own
-  fflate: ^0.7.5
-  # advisory 1243379 (moderate, quadratic complexity in flat selector parsing,
-  # CPU exhaustion, <6.1.5). @tailwindcss/typography@0.5.20 pins
-  # postcss-selector-parser@6.0.10 exactly; 6.1.5 is the 6.x backport, so the
-  # override stays on the major typography is written against.
-  # Drop when @tailwindcss/typography pins postcss-selector-parser >=6.1.5
-  postcss-selector-parser@6: ^6.1.5
+  # advisories 1243379 (moderate, quadratic complexity in flat selector parsing,
+  # CPU exhaustion, <6.1.5) and 1254467 (moderate, quadratic complexity in
+  # selector parsing, CPU exhaustion, >=4.0.0-rc.0 <6.1.6).
+  # @tailwindcss/typography@0.5.20 pins postcss-selector-parser@6.0.10 exactly;
+  # 6.1.6 is the 6.x backport, so the override stays on the major typography is
+  # written against.
+  # Drop when @tailwindcss/typography pins postcss-selector-parser >=6.1.6
+  postcss-selector-parser@6: ^6.1.6
   # advisories 1250742 (moderate, AbortSignal cancellation bypass allows
   # post-timeout filesystem traversal, >=9.0.0 <13.0.7), 1250818 (moderate,
   # `ignore` patterns lack the braceExpandMax limit, >=13.0.5 <=14.0.5) and
@@ -29,9 +26,20 @@ overrides:
   'minimatch@>=7.0.0 <11.0.10': ^11.0.10
   # advisory 1248071 (high, ReDoS in Schema.TemplateLiteral compiled regex,
   # <=3.22.0). @prisma/config@7.10.1 (via prisma) pins effect@3.20.0 exactly,
-  # and 7.10.1 is the newest stable prisma.
+  # and prisma 8 has no matching @prisma/client release yet.
   # Drop when @prisma/config pins effect >=3.22.1
   effect@3: ^3.22.1
+  # advisory 1253786 (high, SQL injection under the server's
+  # NO_BACKSLASH_ESCAPES SQL mode, <=3.24.6). prisma@7.10.1 pins mysql2@3.24.4
+  # exactly, and prisma 8 has no matching @prisma/client release yet.
+  # Drop when prisma pins mysql2 >=3.25.0
+  mysql2@3: ^3.25.0
+  # advisory 1253787 (high, denial of service through incorrect low-surrogate
+  # pairing, >=7.0.0 <8.1.1). jest-environment-jsdom@30.5.2 asks for jsdom ^26,
+  # which asks for parse5 ^7; no 7.x release fixes it.
+  # Drop when jest-environment-jsdom depends on a jsdom that asks for
+  # parse5 >=8.1.1
+  parse5@7: ^8.1.1
 
 allowBuilds:
   '@parcel/watcher': true
