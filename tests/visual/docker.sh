@@ -9,10 +9,16 @@ IMAGE='mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b
 
 cd "$(dirname "$0")/../.."
 
+# In a git worktree `.git` is a file pointing into the main checkout, which
+# the container cannot see unless it is mounted at the same path: without it
+# the `prepare` script's `git config` fails the install.
+GIT_COMMON_DIR="$(git rev-parse --path-format=absolute --git-common-dir)"
+
 # Named volumes keep Linux node_modules, the Prisma client and the build
 # separate from the host's macOS copies in the same checkout.
 exec docker run --rm --init --ipc=host --platform linux/amd64 \
   -v "$PWD":/work -w /work \
+  -v "$GIT_COMMON_DIR":"$GIT_COMMON_DIR" \
   -v portfolio-visual-node-modules:/work/node_modules \
   -v portfolio-visual-generated:/work/generated \
   -v portfolio-visual-next:/work/.next-visual \
