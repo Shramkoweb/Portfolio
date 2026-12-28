@@ -40,13 +40,22 @@ function next(args) {
 }
 
 const declarations = readFileSync('next-env.d.ts', 'utf8');
-try {
-  await next(['build']);
-} finally {
-  // Next rewrites this shared declaration even with a separate distDir.
-  if (readFileSync('next-env.d.ts', 'utf8').includes('.next-visual/')) {
-    writeFileSync('next-env.d.ts', declarations);
+// VISUAL_SKIP_BUILD reuses the last .next-visual build: the parity suite runs several times against one build.
+if (!process.env.VISUAL_SKIP_BUILD) {
+  try {
+    await next(['build']);
+  } finally {
+    // Next rewrites this shared declaration even with a separate distDir.
+    if (readFileSync('next-env.d.ts', 'utf8').includes('.next-visual/')) {
+      writeFileSync('next-env.d.ts', declarations);
+    }
   }
 }
 if (!stopping)
-  await next(['start', '--hostname', '127.0.0.1', '--port', '3100']);
+  await next([
+    'start',
+    '--hostname',
+    '127.0.0.1',
+    '--port',
+    process.env.VISUAL_PORT ?? '3100',
+  ]);
