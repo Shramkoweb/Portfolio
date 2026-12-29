@@ -1,14 +1,13 @@
-import { apiRoute, json, jsonError } from '@/lib/api/route';
+import { apiRoute, json, jsonError, NO_STORE } from '@/lib/api/route';
 import {
-  NO_STORE,
   validateSlugRouteRequest,
   type SlugContext,
 } from '@/lib/api/slug-route';
 import prisma from '@/lib/prisma';
-import { isCrossSiteRequest } from '@/lib/same-origin';
+import { isSameOriginRequest } from '@/lib/same-origin';
 
-const handler = apiRoute<SlugContext>(async (request, context) => {
-  try {
+const handler = apiRoute<SlugContext>(
+  async (request, context) => {
     const slug = await validateSlugRouteRequest(request, context);
     if (slug instanceof Response) return slug;
 
@@ -29,7 +28,7 @@ const handler = apiRoute<SlugContext>(async (request, context) => {
       );
     }
 
-    if (isCrossSiteRequest(request)) {
+    if (!isSameOriginRequest(request)) {
       return jsonError(403, 'Forbidden', NO_STORE);
     }
 
@@ -41,10 +40,9 @@ const handler = apiRoute<SlugContext>(async (request, context) => {
     });
 
     return json({ total: Number(views.count) }, { headers: NO_STORE });
-  } catch {
-    return jsonError(500, 'Internal Server Error', NO_STORE);
-  }
-});
+  },
+  { errorHeaders: NO_STORE },
+);
 
 export {
   handler as DELETE,

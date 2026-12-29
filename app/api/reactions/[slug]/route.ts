@@ -1,11 +1,10 @@
-import { apiRoute, json, jsonError } from '@/lib/api/route';
+import { apiRoute, json, jsonError, NO_STORE } from '@/lib/api/route';
 import {
-  NO_STORE,
   validateSlugRouteRequest,
   type SlugContext,
 } from '@/lib/api/slug-route';
 import prisma from '@/lib/prisma';
-import { isCrossSiteRequest, isJsonRequest } from '@/lib/same-origin';
+import { isSameOriginRequest, isJsonRequest } from '@/lib/same-origin';
 import {
   isValidReactionType,
   ReactionsResponse,
@@ -27,8 +26,8 @@ function toReactions(
   };
 }
 
-const handler = apiRoute<SlugContext>(async (request, context, body) => {
-  try {
+const handler = apiRoute<SlugContext>(
+  async (request, context, body) => {
     const slug = await validateSlugRouteRequest(request, context);
     if (slug instanceof Response) return slug;
 
@@ -43,7 +42,7 @@ const handler = apiRoute<SlugContext>(async (request, context, body) => {
       });
     }
 
-    if (isCrossSiteRequest(request)) {
+    if (!isSameOriginRequest(request)) {
       return jsonError(403, 'Forbidden', NO_STORE);
     }
 
@@ -57,23 +56,22 @@ const handler = apiRoute<SlugContext>(async (request, context, body) => {
       return jsonError(400, 'Invalid reaction type', NO_STORE);
     }
 
-    const [, reactions] = await prisma.$transaction([
-      prisma.reactions.upsert({
-        where: { slug_type: { slug, type } },
-        create: { slug, type, count: 1 },
-        update: { count: { increment: 1 } },
-      }),
-      prisma.reactions.findMany({
-        where: { slug },
-        select: reactionSelect,
-      }),
-    ]);
+    // Not a transaction: when a query times out inside one, the pg adapter hands
+    // the connection back to the pool while it is still busy.
+    await prisma.reactions.upsert({
+      where: { slug_type: { slug, type } },
+      create: { slug, type, count: 1 },
+      update: { count: { increment: 1 } },
+    });
+    const reactions = await prisma.reactions.findMany({
+      where: { slug },
+      select: reactionSelect,
+    });
 
     return json(toReactions(reactions), { headers: NO_STORE });
-  } catch {
-    return jsonError(500, 'Internal Server Error', NO_STORE);
-  }
-});
+  },
+  { errorHeaders: NO_STORE },
+);
 
 export {
   handler as DELETE,

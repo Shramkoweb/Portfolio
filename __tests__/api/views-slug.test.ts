@@ -37,7 +37,12 @@ type Options = {
   search?: string;
 };
 
-function send({ method = 'GET', headers, search = '', ...rest }: Options = {}) {
+function send({
+  method = 'GET',
+  headers = { 'sec-fetch-site': 'same-origin' },
+  search = '',
+  ...rest
+}: Options = {}) {
   const slug = 'slug' in rest ? rest.slug : 'test-post';
   return route[method](
     createRequest(`/api/views/${slug}${search}`, { method, headers }),
@@ -75,27 +80,17 @@ describe('API /api/views/[slug]', () => {
       expect(await response.json()).toEqual({ total: 7 });
     });
 
-    it('rejects a cross-site browser request with 403 and never writes', async () => {
-      const response = await send({
-        method: 'POST',
-        headers: { 'sec-fetch-site': 'cross-site' },
-      });
+    it.each<[string, Record<string, string>]>([
+      ['a cross-site page', { 'sec-fetch-site': 'cross-site' }],
+      ['a script that says nothing about its origin', {}],
+    ])('rejects %s with 403 and never writes', async (_name, headers) => {
+      const response = await send({ method: 'POST', headers });
 
       expect(mockUpsert).not.toHaveBeenCalled();
       expect(response.status).toBe(403);
       expect(await response.json()).toEqual({
         error: { message: 'Forbidden' },
       });
-    });
-
-    it('accepts a same-origin request', async () => {
-      mockUpsert.mockResolvedValue({ count: 1n });
-      const response = await send({
-        method: 'POST',
-        headers: { 'sec-fetch-site': 'same-origin' },
-      });
-
-      expect(response.status).toBe(200);
     });
 
     it('rejects an unknown slug with 404 and never writes', async () => {

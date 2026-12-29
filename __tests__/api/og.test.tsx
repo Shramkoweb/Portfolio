@@ -9,6 +9,11 @@ import { createRequest } from '../helpers/api-mocks';
 const mockImageResponse = jest.fn();
 const mockPng = Buffer.from('png');
 
+const mockCaptureRequestError = jest.fn();
+jest.mock('@sentry/nextjs', () => ({
+  captureRequestError: (...args: unknown[]) => mockCaptureRequestError(...args),
+}));
+
 jest.mock('@vercel/og', () => ({
   ImageResponse: function ImageResponse(
     element: ReactElement,
@@ -115,8 +120,10 @@ describe('API /api/og', () => {
   });
 
   it('answers a failed render with an uncacheable 500', async () => {
-    mockImageResponse.mockReturnValueOnce(new Error('resvg failed'));
+    const error = new Error('resvg failed');
+    mockImageResponse.mockReturnValueOnce(error);
     const response = await request();
+    expect(mockCaptureRequestError.mock.calls[0][0]).toBe(error);
     // Pins both headers, so neither image/png nor s-maxage can leak through.
     await expectTextError(response, 500, 'Internal Server Error');
   });
