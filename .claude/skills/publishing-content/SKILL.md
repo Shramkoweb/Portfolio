@@ -5,7 +5,7 @@ description: Use when adding, updating, renaming or removing a blog post or snip
 
 # Publishing Content
 
-A post is `_posts/<slug>.md`, a snippet `_snippets/<slug>.md`. The file name is the URL. Writing conventions for images and illustrations are in [.claude/rules/content.md](../../rules/content.md).
+A post is `_posts/<slug>.md`, a snippet `_snippets/<slug>.md`. The file name is the URL. Conventions for illustrations are in [.claude/rules/content.md](../../rules/content.md).
 
 ## Publish
 

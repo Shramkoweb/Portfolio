@@ -66,12 +66,12 @@ App runs at http://localhost:3000.
 No environment variables are required to browse the site locally. For the rest, copy
 [`.env.example`](.env.example) to `.env`:
 
-| Variable                 | Needed for                            | Where to get it                                                      |
-| ------------------------ | ------------------------------------- | -------------------------------------------------------------------- |
-| `DATABASE_URL`           | View counter, reactions and dashboard | Any Postgres, for example Neon                                       |
-| `GITHUB_TOKEN`           | GitHub cards on the dashboard         | A read-only personal access token; the `public_repo` scope is enough |
-| `NEXT_PUBLIC_SENTRY_DSN` | Production builds                     | Sentry project → Settings → Client Keys (DSN)                        |
-| `SENTRY_AUTH_TOKEN`      | Source-map upload in `pnpm build`     | Sentry → User Settings → Auth Tokens, scope `project:releases`       |
+| Variable                 | Needed for                                                                | Where to get it                                                   |
+| ------------------------ | ------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `DATABASE_URL`           | View counter, reactions and dashboard                                     | Any Postgres, for example Neon                                    |
+| `GITHUB_TOKEN`           | GitHub cards on the dashboard                                             | A fine-grained personal access token with public read-only access |
+| `NEXT_PUBLIC_SENTRY_DSN` | Error reporting                                                           | Sentry project → Settings → Client Keys (DSN)                     |
+| `SENTRY_AUTH_TOKEN`      | Source-map upload in `pnpm build`, with `SENTRY_ORG` and `SENTRY_PROJECT` | Sentry → User Settings → Auth Tokens, scope `project:releases`    |
 
 ## Project layout
 
@@ -112,84 +112,27 @@ proves which kind of change and how long each takes.
 
 ## Testing
 
-Unit, component and API tests use Jest with Testing Library. Run `pnpm test` for
-the Jest suite or `pnpm test:coverage` for a coverage report.
+Jest with Testing Library covers units, components and API routes: `pnpm test`. Unit tests sit
+next to the code, page and route tests in `__tests__/`. Coverage counts the logic layer only,
+as set in [`jest.config.js`](jest.config.js), and goes to
+[Qlty](https://qlty.sh/gh/Shramkoweb/projects/Portfolio).
 
-Unit tests sit next to the code they cover (`components/**/*.test.tsx`, `lib/**/*.test.ts`);
-page-level and API-route tests live in `__tests__/`. The tests in `__tests__/db/` run the
-real Prisma client and migrations in a Postgres container: `pnpm test:db`.
-
-Coverage is collected by `pnpm test:ci` and `pnpm test:coverage`, scoped by
-`collectCoverageFrom` in `jest.config.js` to the logic layer — `lib/`, `app/api/` and
-`middleware.ts`. Presentational pages and components render in the test suite but are not
-counted, so the number reports how well the logic is exercised rather than how much JSX
-was touched. Jest exits non-zero when coverage on that scope drops below the thresholds
-set in `jest.config.js`.
-CI publishes `coverage/lcov.info` to [Qlty](https://qlty.sh/gh/Shramkoweb/projects/Portfolio),
-which backs the coverage badge above.
-
-### Local visual regression tests
-
-Start Docker, then run the harness:
+Playwright checks behavior, accessibility (WCAG 2.2 AA) and small screenshots against a
+production build. It needs no database or credentials:
 
 ```bash
-pnpm test:visual
-pnpm test:visual:report
+pnpm test:visual                                    # in the Docker image CI uses
+pnpm test:visual engagement.spec.ts --grep 'optimistic reaction'
+pnpm test:visual:report                             # open the last report
+pnpm test:visual:native --ui                        # on the host, without screenshots
 ```
 
-[`tests/visual/docker.sh`](tests/visual/docker.sh) runs the suite in the pinned
-Playwright Linux image that CI also uses, as `linux/amd64` even on Apple silicon.
-Inside it, Playwright builds and starts an isolated production server on port 3100
-using `.next-visual/`. No database, API credentials or CI setup is required.
-Browser API requests use fixtures; external requests are blocked. Dates are fixed
-in prerendering and the browser. Runtime errors fail the tests.
+Screenshots are compared only in Docker, because text depends on the system fonts. After an
+intentional UI change, update the affected ones with `pnpm test:visual:update <spec>` and
+review the image diff before committing.
 
-The harness covers behavior and UI states, not full-page screenshots of content. Visual
-baselines capture small UI regions on mobile and desktop, in light and dark themes, plus
-the Open Graph images. Behavior tests exercise interactive flows such as search, theme
-switching, sharing, reactions and API loading and error states, and check redirects,
-headers and API error responses. An accessibility spec runs axe against WCAG 2.2 AA on
-every page template in both themes and checks keyboard focus. The specs in [`tests/visual/`](tests/visual) are the
-full list.
-
-For a shorter feedback loop, select a project, file or test:
-
-```bash
-pnpm test:visual --project=chromium-mobile-dark
-pnpm test:visual content.spec.ts
-pnpm test:visual --grep 'optimistic reaction'
-```
-
-`pnpm test:visual:native` runs the same specs on the host Chromium without Docker
-(install it once with `pnpm exec playwright install chromium`). It skips screenshot
-comparison and is the way to use `--ui`.
-
-Baselines live in `tests/visual/__screenshots__/linux`, per project. They render
-only inside the Docker image: text depends on the system font stack, and a macOS
-update once shifted 26 macOS baselines with no code change. Missing baselines fail
-ordinary runs; they are never silently accepted. After an intentional UI change,
-update only the affected screenshots and review the image diff before committing:
-
-```bash
-pnpm test:visual:update visual.spec.ts --grep 'copy control'
-```
-
-Commit baseline PNGs with the corresponding change. Reports, traces, actual and
-diff images remain local in `playwright-report/` and `test-results/`. CI runs the suite
-on every pull request in the same image, screenshots included.
-
-### Parity
-
-For a change that should not alter the site, such as a refactor or a framework upgrade:
-
-```bash
-pnpm parity:record     # the commit this branch left main at, or pass one
-pnpm test:parity
-```
-
-It compares the HTML, hydrated document, full-page screenshots and HTTP responses of every
-page, and fails on any difference that [`tests/parity/accepted.ts`](tests/parity/accepted.ts)
-does not name.
+For a change that should not alter the site, `pnpm parity:record` and then `pnpm test:parity`
+compare every page and response with an earlier commit.
 
 ## Security
 

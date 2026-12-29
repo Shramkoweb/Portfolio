@@ -15,7 +15,7 @@ Three jobs, done together: patch what `pnpm audit` reports, drop `overrides` tha
 pnpm audit --json | jq '.metadata.vulnerabilities, [.advisories[] | {id, title, module: .module_name, severity, vulnerable_versions, patched_versions, paths: [.findings[].paths[]]}]'
 ```
 
-CI fails only on high-severity production findings (`pnpm deps:audit`). This command also covers dev dependencies and lower severities.
+Pull requests fail only on high-severity production findings (`pnpm deps:audit`), the weekly audit on high-severity dev ones too. This command also covers dev dependencies and lower severities.
 
 ## 2. Patch a finding
 
@@ -34,16 +34,18 @@ Remove all of them at once and re-add only what the audit names. Don't pick cand
 ```bash
 TRY="$(mktemp -d)"
 cp package.json pnpm-lock.yaml pnpm-workspace.yaml "$TRY/"
-cd "$TRY"
+echo "testing in $TRY"
 
-# Delete the whole `overrides:` block from pnpm-workspace.yaml, then:
-pnpm install --lockfile-only --ignore-scripts
-pnpm audit --json | jq '.metadata.vulnerabilities, [.advisories[] | {id, title, module: .module_name, severity, vulnerable_versions}]'
+# Delete the whole `overrides:` block from the copy of pnpm-workspace.yaml, then:
+pnpm --dir "$TRY" install --lockfile-only --ignore-scripts
+pnpm --dir "$TRY" audit --json | jq '.metadata.vulnerabilities, [.advisories[] | {id, title, module: .module_name, severity, vulnerable_versions}]'
 ```
+
+In a new shell `$TRY` is empty, so use the printed path: in the repository itself the overrides still apply and the audit is always clean.
 
 Keep an override when the audit names its package, or better, bump the parent that pins the old version. Drop the rest, also when an older version resolves without them: deduplication is a separate decision, not a security one.
 
-Back in the repository, edit `pnpm-workspace.yaml` to match and run `pnpm install`.
+Edit `pnpm-workspace.yaml` in the repository to match and run `pnpm install`.
 
 ## 4. Cooldown waivers
 
