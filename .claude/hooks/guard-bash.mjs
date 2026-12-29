@@ -141,7 +141,11 @@ function checkGit(all) {
         return `This discards every uncommitted change. ${KEEP}`;
       break;
     case 'stash': {
-      const [action = 'push', entry] = operands;
+      // After `--` come paths: `git stash -- file` is an unnamed push.
+      const end = args.indexOf('--');
+      const [action = 'push', entry] = (
+        end === -1 ? args : args.slice(0, end)
+      ).filter((arg) => !arg.startsWith('-'));
       const unnamed =
         (/^(?:push|save)$/.test(action) &&
           !has(args, '-m', '--message') &&

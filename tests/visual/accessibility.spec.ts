@@ -75,7 +75,7 @@ for (const [path, status] of [
       () =>
         [
           ...document.querySelectorAll<HTMLElement>(
-            'a[href], button, input, video[controls], [tabindex]',
+            'a[href], button, input, select, textarea, summary, video[controls], [tabindex]',
           ),
         ].filter(
           (element) =>

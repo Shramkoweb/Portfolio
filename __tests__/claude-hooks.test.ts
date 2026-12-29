@@ -48,6 +48,7 @@ describe('guard-bash hook', () => {
     ['bash -c "git push --force"', '--force-with-lease'],
     ['timeout 60 git push -f', '--force-with-lease'],
     ['echo "$(git stash)"', 'share one stash'],
+    ['git stash -- lib/utils.ts', 'share one stash'],
     ['if true; then git reset --hard; fi', 'WIP commit'],
     ["cat <<'EOF' > x\ntext\nEOF\ngit push -f", '--force-with-lease'],
   ])('refuses %s', (command, advice) => {
