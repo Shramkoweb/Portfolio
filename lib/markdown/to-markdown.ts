@@ -1,11 +1,18 @@
 import { SITE_URL } from '@/lib/constants';
 
-export type MarkdownSource = {
+type MarkdownDocument = {
   title: string;
   description: string;
   url: string;
+  createDate?: number;
+  updateDate?: number | null;
+  /** Finished Markdown, placed below the title, description and byline. */
+  body: string;
+};
+
+export type MarkdownSource = Omit<MarkdownDocument, 'body' | 'createDate'> & {
   createDate: number;
-  updateDate: number | null;
+  /** MDX, converted to Markdown. */
   content: string;
 };
 
@@ -40,7 +47,7 @@ function toIsoDay(timestamp: number): string {
   return new Date(timestamp).toISOString().slice(0, 10);
 }
 
-function escapeLabel(text: string): string {
+export function escapeLabel(text: string): string {
   return text.replace(/[\\[\]]/g, '\\$&');
 }
 
@@ -135,12 +142,12 @@ function convertBody(content: string, url: string): string {
   );
 }
 
-export function toMarkdown(source: MarkdownSource): string {
-  const { title, description, url, createDate, updateDate, content } = source;
+export function renderDocument(document: MarkdownDocument): string {
+  const { title, description, url, createDate, updateDate, body } = document;
   const byline = [
     `Source: ${url}`,
     `Author: ${AUTHOR}`,
-    `Published: ${toIsoDay(createDate)}`,
+    ...(createDate ? [`Published: ${toIsoDay(createDate)}`] : []),
     ...(updateDate ? [`Updated: ${toIsoDay(updateDate)}`] : []),
   ].join(' · ');
 
@@ -151,7 +158,11 @@ export function toMarkdown(source: MarkdownSource): string {
     '',
     byline,
     '',
-    convertBody(content, url).trim(),
+    body.trim(),
     '',
   ].join('\n');
+}
+
+export function toMarkdown({ content, ...source }: MarkdownSource): string {
+  return renderDocument({ ...source, body: convertBody(content, source.url) });
 }

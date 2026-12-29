@@ -86,6 +86,7 @@ export function generateTechArticleSchema(
       '@type': 'WebPage',
       '@id': `${SITE_URL}/snippets/${snippet.slug}`,
     },
+    image: getSocialImage(snippet.heading).url,
     keywords: snippet.keywords,
     inLanguage: 'en',
     proficiencyLevel,
@@ -101,6 +102,7 @@ export function generateGuideSchema(guide: {
   heading: string;
   description: string;
   createDate: number;
+  updateDate?: number | null;
   keywords: string[];
 }) {
   const datePublished = toIsoDate(guide.createDate);
@@ -108,6 +110,8 @@ export function generateGuideSchema(guide: {
   if (!datePublished) {
     throw new Error(`Invalid createDate for guide "${guide.path}"`);
   }
+
+  const dateModified = toIsoDate(guide.updateDate);
 
   const url = `${SITE_URL}${guide.path}`;
 
@@ -119,6 +123,7 @@ export function generateGuideSchema(guide: {
     description: guide.description,
     url,
     datePublished,
+    ...(dateModified && { dateModified }),
     author,
     publisher: author,
     mainEntityOfPage: {

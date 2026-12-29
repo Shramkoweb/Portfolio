@@ -14,13 +14,17 @@ jobs:
         with:
           fetch-depth: 2
       # main takes squash merges, so the deployed commit holds the whole change.
-      # The key must match public/<key>.txt.
+      # The key must match public/<key>.txt. A project page is matched by its
+      # own file or by its Markdown copy, which is updated with it and is the
+      # only trace of a change to a page built from lib/ or a dynamic route.
       - run: |
           urls=$(git diff --name-only --no-renames HEAD^ HEAD | sed -nE \
             -e 's#^_posts/(.+)\.md$#https://shramko.dev/blog/\1#p' \
-            -e 's#^_snippets/(.+)\.md$#https://shramko.dev/snippets/\1#p')
+            -e 's#^_snippets/(.+)\.md$#https://shramko.dev/snippets/\1#p' \
+            -e 's#^app/((quizlet-list|udemy-reset-progress)(/[a-z-]+)*)/page\.tsx$#https://shramko.dev/\1#p' \
+            -e 's#^public/((quizlet-list|udemy-reset-progress)(/.+)?)\.md$#https://shramko.dev/\1#p' | sort -u)
           if [ -z "$urls" ]; then
-            echo "No posts or snippets changed."
+            echo "No submitted pages changed."
             exit 0
           fi
           echo "$urls"

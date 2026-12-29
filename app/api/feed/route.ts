@@ -1,9 +1,11 @@
-import { apiRoute } from '@/lib/api/route';
 import { generateRss } from '@/lib/feed';
 import { getPostsMetadata } from '@/lib/posts/api';
 import { sortByBirthtime } from '@/lib/posts/utils';
 
-const handler = apiRoute(async () => {
+// The posts only change with a deploy, so the feed is written at build time.
+export const dynamic = 'force-static';
+
+export async function GET() {
   const posts = await getPostsMetadata();
   const sortedPosts = posts.sort(sortByBirthtime);
 
@@ -20,14 +22,4 @@ const handler = apiRoute(async () => {
       'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
     },
   });
-});
-
-export {
-  handler as DELETE,
-  handler as GET,
-  handler as HEAD,
-  handler as OPTIONS,
-  handler as PATCH,
-  handler as POST,
-  handler as PUT,
-};
+}

@@ -1,8 +1,14 @@
 # Curated policy: block training/data harvesting; allow search and user requests.
-# Reviewed 2026-09-29 against ai-robots-txt/ai.robots.txt @ 987266f and provider docs.
+# Reviewed 2026-12-28 against ai-robots-txt/ai.robots.txt @ 652d973 and provider docs.
 # Keep Disallow: / groups in sync with lib/bot-blocklist/tokens.ts.
 # Google-Extended and Applebot-Extended are usage controls, not HTTP crawler UAs.
 # Google-Extended also opts out of Gemini grounding; Google Search is unaffected.
+# Content-Signal states the same policy per group: https://contentsignals.org
+
+# SHARED TRAINING OPT-OUT: a policy token, not a crawler, so the middleware ignores it.
+# https://datatracker.ietf.org/doc/draft-kelley-aipref-training-preference-signal/
+User-agent: __usage_ai-training
+Disallow: /
 
 # BLOCK: TRAINING & TRAINING DATASETS
 User-agent: AI2Bot
@@ -16,12 +22,14 @@ User-agent: ClaudeBot
 User-agent: cohere-training-data-crawler
 User-agent: Cotoyogi
 User-agent: DeepSeekBot
+User-agent: ElevenlabsCrawler
 User-agent: ERNIEBot
 User-agent: FacebookBot
 User-agent: Factset_spyderbot
 User-agent: FriendlyCrawler
 User-agent: Google-Extended
 User-agent: GPTBot
+User-agent: Hunyuan
 User-agent: ICC-Crawler
 User-agent: img2dataset
 User-agent: ISSCyberRiskCrawler
@@ -32,6 +40,7 @@ User-agent: LAIONDownloader
 User-agent: Linguee Bot
 User-agent: Meta-ExternalAgent
 User-agent: MistralAI-Training
+User-agent: MoonshotBot
 User-agent: PanguBot
 User-agent: QwenBot
 User-agent: SBIntuitionsBot
@@ -40,6 +49,7 @@ User-agent: TikTokSpider
 User-agent: Timpibot
 User-agent: VelenPublicWebCrawler
 User-agent: webzio-extended
+User-agent: YiBot
 Disallow: /
 
 # BLOCK: BULK SCRAPING & DATA COLLECTION
@@ -74,6 +84,7 @@ User-agent: omgilibot
 User-agent: Panscient
 User-agent: Poseidon Research Crawler
 User-agent: Scrapy
+User-agent: SunriseTranscriptionReach
 User-agent: Thinkbot
 User-agent: WARDBot
 User-agent: YaK
@@ -91,7 +102,6 @@ User-agent: Amzn-User
 User-agent: Manus-User
 User-agent: Gemini-Deep-Research
 User-agent: Google-GeminiNotebook
-User-agent: Google-NotebookLM
 User-agent: NotebookLM
 User-agent: Google-Agent
 User-agent: GoogleAgent-Mariner
@@ -114,6 +124,12 @@ User-agent: Kimi-User
 User-agent: Kimi-Agent
 User-agent: Shap-User
 User-agent: kagi-fetcher
+User-agent: ElevenlabsBot
+User-agent: ExaUser
+User-agent: Keenable-User
+User-agent: Liner-User
+User-agent: Sofya-User
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Disallow: /api/
 
 # ALLOW: SEARCH INDEXING & RETRIEVAL
@@ -140,6 +156,10 @@ User-agent: HenkBot
 User-agent: AIWebIndex
 User-agent: LinerBot
 User-agent: PhindBot
+User-agent: GeneralRetrievalBot
+User-agent: KeenableBot
+User-agent: SofyaBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Disallow: /api/
 
 # ALLOW: STANDARD SEARCH ENGINES
@@ -147,14 +167,17 @@ User-agent: Googlebot
 User-agent: Bingbot
 User-agent: DuckDuckBot
 User-agent: YandexBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Disallow: /api/
 
 # The longer token overrides the AI2Bot robots group; purpose is undocumented.
 User-agent: AI2Bot-DeepResearchEval
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Disallow: /api/
 
 # Other clients, including social link previews and undocumented agents.
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Disallow: /api/
 
 Sitemap: https://shramko.dev/sitemap.xml
