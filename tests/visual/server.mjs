@@ -45,12 +45,16 @@ const shared = ['next-env.d.ts', 'tsconfig.json'].map((file) => ({
   file,
   content: readFileSync(file, 'utf8'),
 }));
-try {
-  await next(['build']);
-} finally {
-  for (const { file, content } of shared) {
-    if (readFileSync(file, 'utf8').includes('.next-visual/')) {
-      writeFileSync(file, content);
+// VISUAL_SKIP_BUILD reuses the last .next-visual build: the parity suite is
+// often rerun against one build while a difference is being looked at.
+if (!process.env.VISUAL_SKIP_BUILD) {
+  try {
+    await next(['build']);
+  } finally {
+    for (const { file, content } of shared) {
+      if (readFileSync(file, 'utf8').includes('.next-visual/')) {
+        writeFileSync(file, content);
+      }
     }
   }
 }
