@@ -85,7 +85,7 @@ export function MobileMenu() {
           className={clsx(
             styles.menu,
             styles.menuRendered,
-            'flex flex-col absolute bg-gray-100 dark:bg-gray-900',
+            'absolute flex flex-col bg-gray-100 dark:bg-gray-900',
           )}
         >
           {MENU_LINKS.map(({ href, text }) => (

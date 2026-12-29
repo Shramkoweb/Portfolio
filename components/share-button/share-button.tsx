@@ -14,7 +14,7 @@ export function ShareButton(props: PropsWithChildren<ShareButtonProps>) {
 
   return (
     <button
-      className="flex items-center justify-center w-[44px] h-[44px] cursor-pointer text-gray-600 dark:text-gray-400 hover:scale-110 hover:text-gray-900 dark:hover:text-gray-100 active:scale-[0.97] transition-[color,transform] duration-200 ease-out-expo"
+      className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center text-gray-600 transition-[color,transform] duration-200 ease-out-expo hover:scale-110 hover:text-gray-900 active:scale-[0.97] dark:text-gray-400 dark:hover:text-gray-100"
       onClick={handleButtonClick}
       type="button"
       aria-label={ariaLabel}

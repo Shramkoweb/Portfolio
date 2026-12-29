@@ -351,7 +351,7 @@ export function Starfield() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed top-0 left-0 -z-10 text-gray-300 will-change-transform print:hidden forced-colors:hidden dark:text-gray-500"
+      className="pointer-events-none fixed top-0 left-0 -z-10 text-gray-300 will-change-transform dark:text-gray-500 print:hidden forced-colors:hidden"
     />
   );
 }

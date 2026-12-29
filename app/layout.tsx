@@ -72,7 +72,7 @@ export default function RootLayout({ children }: PropsWithChildren) {
           name="msapplication-config"
         />
       </head>
-      <body className="bg-gray-50 dark:bg-gray-900 text-black dark:text-white">
+      <body className="bg-gray-50 text-black dark:bg-gray-900 dark:text-white">
         <Providers>
           <SiteShell>{children}</SiteShell>
         </Providers>

@@ -82,7 +82,7 @@ export function HeaderNav() {
       <span
         ref={highlightRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 rounded-lg bg-gray-200 opacity-0 transition-[transform,width,height,opacity] duration-300 ease-out-expo dark:bg-gray-800"
+        className="pointer-events-none absolute top-0 left-0 rounded-lg bg-gray-200 opacity-0 transition-[transform,width,height,opacity] duration-300 ease-out-expo dark:bg-gray-800"
       />
       {NAV_LINKS.map((link) => (
         <HeaderLink key={link.href} href={link.href} text={link.text} />

@@ -88,55 +88,46 @@ export function FloatingReactions(props: FloatingReactionsProps) {
             <button
               type="button"
               onClick={() => handleReaction(type)}
-              className="flex items-center justify-center w-[44px] h-[44px] relative group cursor-pointer hover:scale-110 active:scale-[0.97] transition-transform duration-200 ease-out-expo"
+              className="group relative flex h-[44px] w-[44px] cursor-pointer items-center justify-center transition-transform duration-200 ease-out-expo hover:scale-110 active:scale-[0.97]"
               aria-label={`${label}${count > 0 ? `, ${count} reaction${count !== 1 ? 's' : ''}` : ''}`}
             >
               {isAnimating && (
                 <>
                   <span
-                    className={`absolute w-2 h-2 rounded-full ${bgColor} animate-burst-1`}
+                    className={`absolute h-2 w-2 rounded-full ${bgColor} animate-burst-1`}
                   />
                   <span
-                    className={`absolute w-2 h-2 rounded-full ${bgColor} animate-burst-2`}
+                    className={`absolute h-2 w-2 rounded-full ${bgColor} animate-burst-2`}
                   />
                   <span
-                    className={`absolute w-1.5 h-1.5 rounded-full ${bgColor} animate-burst-3`}
+                    className={`absolute h-1.5 w-1.5 rounded-full ${bgColor} animate-burst-3`}
                   />
                   <span
-                    className={`absolute w-1.5 h-1.5 rounded-full ${bgColor} animate-burst-4`}
+                    className={`absolute h-1.5 w-1.5 rounded-full ${bgColor} animate-burst-4`}
                   />
                   <span
-                    className={`absolute w-1 h-1 rounded-full ${bgColor} animate-burst-5`}
+                    className={`absolute h-1 w-1 rounded-full ${bgColor} animate-burst-5`}
                   />
                   <span
-                    className={`absolute w-1 h-1 rounded-full ${bgColor} animate-burst-6`}
+                    className={`absolute h-1 w-1 rounded-full ${bgColor} animate-burst-6`}
                   />
                 </>
               )}
               {isAnimating && (
                 <span
-                  className={`absolute w-8 h-8 rounded-full border-2 ${color.replace('text-', 'border-')} animate-ring-burst`}
+                  className={`absolute h-8 w-8 rounded-full border-2 ${color.replace('text-', 'border-')} animate-ring-burst`}
                 />
               )}
               <Icon
                 aria-hidden="true"
                 size={24}
                 strokeWidth={2}
-                className={`
-                  transition-colors duration-200 ease-out-expo
-                  ${isAnimating ? `${color} scale-125` : 'text-gray-600 dark:text-gray-400'}
-                  group-hover:text-gray-900 dark:group-hover:text-gray-100
-                `}
+                className={`transition-colors duration-200 ease-out-expo ${isAnimating ? `${color} scale-125` : 'text-gray-600 dark:text-gray-400'} group-hover:text-gray-900 dark:group-hover:text-gray-100`}
               />
               {count > 0 && (
                 <span
                   aria-live="polite"
-                  className={`
-                    absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 text-[10px] font-medium
-                    bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300
-                    rounded-full flex items-center justify-center
-                    ${isAnimating ? 'animate-bounce-pop' : ''}
-                  `}
+                  className={`absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gray-200 px-1 text-[10px] font-medium text-gray-700 dark:bg-gray-700 dark:text-gray-300 ${isAnimating ? 'animate-bounce-pop' : ''} `}
                 >
                   {count > 99 ? '99+' : count}
                 </span>

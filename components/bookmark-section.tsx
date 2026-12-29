@@ -20,7 +20,7 @@ export function BookmarkSection(props: BookmarkSectionProps) {
     <section id={id}>
       <hgroup className="mb-6">
         <div className="flex items-center gap-2">
-          <h2 className="text-2xl font-bold tracking-tight text-black dark:text-white md:text-4xl">
+          <h2 className="text-2xl font-bold tracking-tight text-black md:text-4xl dark:text-white">
             {title}
           </h2>
           <span aria-hidden="true">

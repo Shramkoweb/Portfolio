@@ -13,7 +13,7 @@ export function YearSeparator(props: YearSeparatorProps) {
       <Heading className="text-2xl font-bold text-gray-900 dark:text-gray-100">
         {year}
       </Heading>
-      <div className="flex-1 h-px bg-gray-200 dark:bg-gray-800" />
+      <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
     </div>
   );
 }

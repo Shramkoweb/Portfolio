@@ -97,26 +97,26 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           { name: heading, url: `https://shramko.dev/blog/${slug}` },
         ])}
       />
-      <article className="flex w-full max-w-3xl mx-auto mb-16 relative">
+      <article className="relative mx-auto mb-16 flex w-full max-w-3xl">
         <div className="hidden shrink-0 lg:block lg:w-11">
-          <aside className="share text-gray-600 dark:text-gray-400 hidden lg:flex flex-col items-center justify-center">
+          <aside className="share hidden flex-col items-center justify-center text-gray-600 lg:flex dark:text-gray-400">
             <ul className="flex min-h-37 flex-col gap-2">
               <ArticleReactions slug={slug} />
             </ul>
-            <div className="w-8 border-t border-gray-300 dark:border-gray-700 my-4" />
+            <div className="my-4 w-8 border-t border-gray-300 dark:border-gray-700" />
             <ul className="flex flex-col gap-2">
               <ShareItems />
             </ul>
           </aside>
         </div>
 
-        <section className="lg:-ml-11 w-full">
+        <section className="w-full lg:-ml-11">
           {series && <SeriesLabel series={series} />}
           <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
             {heading}
           </h1>
           <TableOfContent headings={headings} />
-          <ul className="text-sm flex gap-2 mt-4 mb-4 flex-wrap">
+          <ul className="mt-4 mb-4 flex flex-wrap gap-2 text-sm">
             {categories.map((category) => (
               <li key={category}>
                 <Tag
@@ -127,21 +127,21 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               </li>
             ))}
           </ul>
-          <div className="flex flex-col items-start justify-between w-full mt-2 md:flex-row">
+          <div className="mt-2 flex w-full flex-col items-start justify-between md:flex-row">
             <div className="flex flex-col items-start">
               <ArticleDates createDate={createDate} updateDate={updateDate} />
             </div>
-            <p className="mt-2 text-xs text-gray-600 dark:text-gray-400 min-w-32 md:mt-0">
+            <p className="mt-2 min-w-32 text-xs text-gray-600 md:mt-0 dark:text-gray-400">
               {readTime}
               <ViewCounter key={slug} slug={slug} />
             </p>
           </div>
-          <div className="w-full mt-4 prose dark:prose-dark max-w-none">
+          <div className="prose mt-4 w-full max-w-none dark:prose-dark">
             {content}
           </div>
           {series && <SeriesNav series={series} />}
 
-          <div className="flex lg:hidden text-gray-600 dark:text-gray-400 items-center mt-16">
+          <div className="mt-16 flex items-center text-gray-600 lg:hidden dark:text-gray-400">
             <p>Share it:</p>
             <ul className="flex gap-2">
               <ShareItems />

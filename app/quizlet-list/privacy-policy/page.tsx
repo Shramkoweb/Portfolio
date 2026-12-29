@@ -64,12 +64,12 @@ export default function PrivacyPolicy() {
           },
         }}
       />
-      <section className="flex flex-col justify-center items-start max-w-3xl border-gray-200 dark:border-gray-700 mx-auto pb-16">
-        <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-4 text-black dark:text-white">
+      <section className="mx-auto flex max-w-3xl flex-col items-start justify-center border-gray-200 pb-16 dark:border-gray-700">
+        <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
           Privacy Policy - Quizlet QuickList Web Extension
         </h1>
 
-        <div className="mb-8 prose dark:prose-dark leading-6 text-gray-700 dark:text-gray-200">
+        <div className="prose mb-8 leading-6 text-gray-700 dark:prose-dark dark:text-gray-200">
           <p>
             Effective Date:{' '}
             <strong>
