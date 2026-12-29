@@ -1,5 +1,7 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
+  // Hooks for coding agents: scripts run by path, with their own tests.
+  "ignorePatterns": [".claude/**"],
   "entry": [
     // Loaded through NODE_OPTIONS --require by tests/visual/server.mjs.
     "tests/visual/fixed-date.cjs",

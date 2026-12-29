@@ -6,7 +6,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    # The same wait as .ncurc.json.
+    # The same wait as .ncurc.cjs.
     cooldown:
       default-days: 7
     groups:

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type APIRequestContext } from '@playwright/test';
 
 import { posts } from '../visual/routes';
+import { RECORD } from './recording.mjs';
 import { notFoundPages, pages, projectMarkdownPages } from './routes';
 import { check } from './store';
 
@@ -352,8 +353,8 @@ for (const [group, probes] of Object.entries(groups)) {
   });
 }
 
-// next-sitemap writes this file from the build output in `postbuild`.
 test('sitemap lists the same pages', async ({ request }) => {
+  test.skip(RECORD, 'checks the site rather than recording it');
   const response = await request.get('/sitemap.xml');
   expect(response.status()).toBe(200);
   const locations = [
