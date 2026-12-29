@@ -31,7 +31,7 @@ in the repo, so a post ships through the same pipeline as a code change.
 
 | Layer         | Tools                                                                   |
 | ------------- | ----------------------------------------------------------------------- |
-| Framework     | Next.js (Pages Router), React                                           |
+| Framework     | Next.js (App Router), React                                             |
 | Language      | TypeScript (strict)                                                     |
 | Styling       | Tailwind CSS, `@tailwindcss/typography`, `next-themes` for dark mode    |
 | Content       | MDX via `next-mdx-remote`, Shiki for syntax highlighting, `gray-matter` |
@@ -73,8 +73,8 @@ Sentry variables only matter for production builds.
 
 | Path            | Purpose                                                       |
 | --------------- | ------------------------------------------------------------- |
+| `app/`          | Page routes and the root layout                               |
 | `app/api/`      | API endpoints (Route Handlers)                                |
-| `pages/`        | Page routes                                                   |
 | `components/`   | Shared React components, with unit tests alongside them       |
 | `lib/`          | Utilities, JSON-LD schema, GitHub/feed helpers, bot blocklist |
 | `_posts/`       | Blog post MDX sources                                         |
@@ -175,9 +175,9 @@ image, screenshots included.
 - **Response headers** — CSP, HSTS with preload, `X-Frame-Options: DENY`, `nosniff`,
   `Referrer-Policy` and a `Permissions-Policy` that denies camera, microphone and
   geolocation. All defined in [`next.config.js`](next.config.js).
-- **CSP drift check** — the production CSP allow-lists inline scripts by hash.
-  `pnpm csp:check` compares those hashes against the built output and runs in CI on every
-  pull request, so a new inline script can't silently ship behind a stale policy.
+- **CSP check** — the production CSP allows no `eval` and no foreign origin. The
+  Playwright suite runs against a production build and fails any test whose page reports
+  a CSP violation, in CI on every pull request.
 - **AI crawler policy** — training and scraping crawlers are declined in
   [`robots.txt`](public/robots.txt) and get a 403 from edge middleware. Search engines,
   AI search, link previews and assistants fetching a page for a user are allowed. The

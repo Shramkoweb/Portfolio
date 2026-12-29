@@ -6,7 +6,6 @@
   "scripts": {
     "build": "prisma generate && next build",
     "clean": "rm -rf .next coverage",
-    "csp:check": "node lib/scripts/check-csp-hashes.js",
     "deps:audit": "pnpm audit --prod --audit-level=high",
     "dev": "next dev",
     "format": "oxfmt --write",

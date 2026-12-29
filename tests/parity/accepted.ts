@@ -100,14 +100,12 @@ function dom(value: string, name: string): string {
 const RECORDED_SCRIPT_SRC =
   "script-src 'self' 'unsafe-eval' 'sha256-cd+HpnSsLaEz1lKWBNn+k+xOe1m2p5ZgfjoyNvHy9eU='";
 const MIGRATED_SCRIPT_SRC = "script-src 'self' 'unsafe-inline'";
-// TODO(app-router): remove once pages/ is gone and the policy drops 'unsafe-eval'.
-const TRANSITIONAL_SCRIPT_SRC =
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
-
 // Pages that had no getStaticProps. The Pages Router sent them without
 // Cache-Control; the App Router sends every prerendered page with the value
 // the pages that had getStaticProps already carried.
 const AUTO_STATIC_PAGES = new Set([
+  // The literal URL /404 is the prerendered not-found document itself.
+  '/404',
   '/about',
   '/bookmarks',
   '/dashboard',
@@ -150,9 +148,10 @@ function responses(value: Responses): Responses {
     }
     const policy = headers['content-security-policy'];
     if (policy)
-      headers['content-security-policy'] = policy
-        .replace(RECORDED_SCRIPT_SRC, MIGRATED_SCRIPT_SRC)
-        .replace(TRANSITIONAL_SCRIPT_SRC, MIGRATED_SCRIPT_SRC);
+      headers['content-security-policy'] = policy.replace(
+        RECORDED_SCRIPT_SRC,
+        MIGRATED_SCRIPT_SRC,
+      );
   }
   return value;
 }

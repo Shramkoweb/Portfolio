@@ -9,12 +9,12 @@ import matter from 'gray-matter';
 // hash list covers them, and a nonce would force every page to render per
 // request. Revisit when Next can emit documents without inline scripts
 // (`experimental.externalBrowserRuntime` is the first step towards that).
-// TODO(app-router): drop 'unsafe-eval' from production once pages/ is gone;
-// only the Pages Router's MDXRemote evaluates code in the browser.
+// Nothing evaluates code in the browser (MDX renders on the server), so
+// production goes without 'unsafe-eval'; the visual suite fails on a violation.
 const isProduction = process.env.NODE_ENV === 'production';
 const vercelAnalyticsDebugScript = 'https://va.vercel-scripts.com/';
 const scriptSrc = isProduction
-  ? `'self' 'unsafe-inline' 'unsafe-eval'`
+  ? `'self' 'unsafe-inline'`
   : `'self' 'unsafe-eval' 'unsafe-inline' ${vercelAnalyticsDebugScript}`;
 
 // Only production uses the /relay tunnel (lib/sentry-client.ts); dev posts straight to the DSN host.
@@ -143,6 +143,7 @@ const projectMarkdownRewrites = projectMarkdownPaths.map((path) => ({
 
 // Static files miss the headers the blog's Markdown route sets: the canonical
 // keeps the .md out of search results, Vary keeps caches from mixing formats.
+// Vary reaches the Markdown answer only: a prerendered page sets its own.
 const projectMarkdownHeaders = projectMarkdownPaths.flatMap((path) => [
   { source: path, headers: [{ key: 'Vary', value: 'Accept' }] },
   {
@@ -172,10 +173,6 @@ const nextConfig = {
   },
   experimental: {
     optimizePackageImports: ['lucide-react', 'swr'],
-    // true inlines a per-page bootstrap script that the hash-based CSP blocks, so pages never hydrate
-    turbopackSharedRuntime: false,
-    // Dev MDX output carries source positions that production lacks, so the default 128 kB limit misfires there.
-    ...(!isProduction && { largePageDataBytes: 256_000 }),
   },
   outputFileTracingIncludes: {
     '/api/markdown/**': ['./_posts/*.md', './_snippets/*.md'],
@@ -267,7 +264,8 @@ const sentryBuildOptions = {
   telemetry: false,
   // Injecting the release changes client chunk hashes on every deploy; lib/sentry-client.ts reads it from <html>.
   release: { inject: false },
-  // The hook only covers App Router navigations.
+  // The hook reports navigations to tracing, which the browser SDK runs
+  // without (tracesSampleRate: 0 in lib/sentry-client.ts).
   suppressOnRouterTransitionStartWarning: true,
   bundleSizeOptimizations: {
     excludeDebugStatements: true,
