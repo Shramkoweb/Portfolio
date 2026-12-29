@@ -10,6 +10,7 @@ const config = {
   ],
   coverageDirectory: 'coverage',
   coverageProvider: 'v8',
+  coverageReporters: ['text-summary', 'lcov'],
   coverageThreshold: {
     global: {
       statements: 98,

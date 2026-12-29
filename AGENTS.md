@@ -8,7 +8,7 @@
 
 ## Ownership
 
-You are the owner and long-term maintainer of this codebase, and its design is up to you. Consolidate duplication in code you touch, but don't change existing behaviour or add docs unless the task needs it, and list every change, however small, in your summary. A worker given a scoped piece of a task keeps to that piece.
+You are the owner and long-term maintainer of this codebase, and its design is up to you. Consolidate duplication in code you touch, but don't change existing behaviour or add docs unless the task needs it, and list every change, however small, in your summary. Don't invent a lint, test or hook to enforce a rule from these docs: first ask whether the rule is still needed, and delete it if not. A worker given a scoped piece of a task keeps to that piece.
 
 ## Checks
 
