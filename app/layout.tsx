@@ -26,6 +26,7 @@ export default function RootLayout({ children }: PropsWithChildren) {
     <html
       lang="en"
       data-release={process.env.APP_RELEASE_VERSION}
+      data-environment={process.env.VERCEL_ENV}
       data-scroll-behavior="smooth"
       // next-themes sets the theme class before hydration.
       suppressHydrationWarning
