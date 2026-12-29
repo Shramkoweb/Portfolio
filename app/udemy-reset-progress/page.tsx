@@ -1,12 +1,12 @@
-import Head from 'next/head';
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect } from 'react';
 
 import { InstallLinks } from '@/components/install-links';
-import { PageMeta } from '@/components/page-meta';
+import { JsonLd } from '@/components/json-ld';
 import { StoreRating } from '@/components/store-rating';
 import { UdemyPacingModes } from '@/components/udemy-pacing-modes';
+import { ViewTracker } from '@/components/view-tracker';
 import { MEDIA_QUERIES } from '@/lib/breakpoints';
 import {
   UDEMY_RESET_APP_OG_IMAGE,
@@ -15,9 +15,9 @@ import {
   SITE_URL,
 } from '@/lib/constants';
 import { Routes } from '@/lib/routes';
-import { generateAggregateRatingSchema, serializeJsonLd } from '@/lib/schema';
+import { generateAggregateRatingSchema } from '@/lib/schema';
+import { buildMetadata } from '@/lib/seo';
 import { withStoreUtm } from '@/lib/store-links';
-import { registerView, whenVisible } from '@/lib/views';
 
 import popupImage from '../../public/static/images/udemy-progress-reset/udemy-reset-progress-popup.png';
 import speedModesImage from '../../public/static/images/udemy-progress-reset/udemy-reset-progress-speed-modes.png';
@@ -25,154 +25,135 @@ import speedModesImage from '../../public/static/images/udemy-progress-reset/ude
 const storeLink = (url: string) =>
   withStoreUtm(url, 'landing', 'udemy-reset-progress');
 
-function UdemyResetProgressPage() {
-  useEffect(
-    () =>
-      whenVisible(() => {
-        void registerView('udemy-reset-progress-page');
-      }),
-    [],
-  );
+export const metadata: Metadata = {
+  ...buildMetadata({
+    title: 'How to Reset Udemy Course Progress: By Hand or in One Click',
+    description:
+      'Udemy has no button that resets a whole course. Uncheck lectures one by one, or clear every checkbox in one click with a free, open-source extension for Chrome, Firefox and Edge.',
+    socialDescription:
+      'Udemy has no reset button. How to uncheck lectures by hand, and how to clear a whole course in one click with a free extension.',
+    path: Routes.UdemyResetProgress(),
+    image: {
+      url: UDEMY_RESET_APP_OG_IMAGE,
+      width: 1280,
+      height: 800,
+      type: 'image/png',
+      alt: 'Udemy Reset Progress browser extension',
+    },
+    keywords:
+      'reset Udemy course progress, Udemy reset progress, how to reset Udemy course, restart Udemy course, clear Udemy progress, uncheck Udemy lectures, Udemy course reset tool',
+    markdown: true,
+  }),
+  authors: [{ name: 'Serhii Shramko' }],
+};
 
+export default function UdemyResetProgressPage() {
   return (
     <>
-      <PageMeta
-        title="How to Reset Udemy Course Progress: By Hand or in One Click"
-        description="Udemy has no button that resets a whole course. Uncheck lectures one by one, or clear every checkbox in one click with a free, open-source extension for Chrome, Firefox and Edge."
-        socialDescription="Udemy has no reset button. How to uncheck lectures by hand, and how to clear a whole course in one click with a free extension."
-        image={{
-          url: UDEMY_RESET_APP_OG_IMAGE,
-          width: 1280,
-          height: 800,
-          type: 'image/png',
-          alt: 'Udemy Reset Progress browser extension',
+      <ViewTracker slug="udemy-reset-progress-page" />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'SoftwareApplication',
+          name: 'Udemy Reset Progress',
+          description:
+            'A browser extension that clears, or marks complete, every lecture checkbox in a Udemy course with one click.',
+          url: 'https://shramko.dev/udemy-reset-progress',
+          image: UDEMY_RESET_APP_OG_IMAGE,
+          license: 'https://www.gnu.org/licenses/agpl-3.0.html',
+          screenshot: [
+            `${SITE_URL}/static/images/udemy-progress-reset/udemy-reset-progress-popup.png`,
+            `${SITE_URL}/static/images/udemy-progress-reset/udemy-reset-progress-speed-modes.png`,
+          ],
+          featureList: [
+            'Clear every lecture checkbox in a course',
+            'Mark every lecture complete',
+            'Speed modes: Turbo, Balanced, Safe and Auto, plus your own delay and batch size',
+            'Runs only on the tab you have open',
+            'Keeps its settings in the browser and makes no network requests of its own',
+            'Open source under AGPL-3.0',
+          ],
+          author: {
+            '@type': 'Person',
+            '@id': 'https://shramko.dev/#person',
+            name: 'Serhii Shramko',
+            url: 'https://shramko.dev/about',
+          },
+          aggregateRating: generateAggregateRatingSchema(
+            UDEMY_RESET_APP_RATING,
+          ),
+          operatingSystem: 'Chrome, Firefox, Edge',
+          applicationCategory: ['BrowserApplication', 'EducationalApplication'],
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: 'USD',
+            price: '0.00',
+            availability: 'https://schema.org/InStock',
+            url: UDEMY_RESET_APP_STORES.chrome,
+          },
+          downloadUrl: [
+            UDEMY_RESET_APP_STORES.chrome,
+            UDEMY_RESET_APP_STORES.firefox,
+            UDEMY_RESET_APP_STORES.edge,
+          ],
         }}
       />
-      <Head>
-        <link
-          rel="alternate"
-          type="text/markdown"
-          href="https://shramko.dev/udemy-reset-progress.md"
-        />
-        <meta
-          name="keywords"
-          key="keywords"
-          content="reset Udemy course progress, Udemy reset progress, how to reset Udemy course, restart Udemy course, clear Udemy progress, uncheck Udemy lectures, Udemy course reset tool"
-        />
-        <meta name="author" key="author" content="Serhii Shramko" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd({
-              '@context': 'https://schema.org',
-              '@type': 'SoftwareApplication',
-              name: 'Udemy Reset Progress',
-              description:
-                'A browser extension that clears, or marks complete, every lecture checkbox in a Udemy course with one click.',
-              url: 'https://shramko.dev/udemy-reset-progress',
-              image: UDEMY_RESET_APP_OG_IMAGE,
-              license: 'https://www.gnu.org/licenses/agpl-3.0.html',
-              screenshot: [
-                `${SITE_URL}/static/images/udemy-progress-reset/udemy-reset-progress-popup.png`,
-                `${SITE_URL}/static/images/udemy-progress-reset/udemy-reset-progress-speed-modes.png`,
-              ],
-              featureList: [
-                'Clear every lecture checkbox in a course',
-                'Mark every lecture complete',
-                'Speed modes: Turbo, Balanced, Safe and Auto, plus your own delay and batch size',
-                'Runs only on the tab you have open',
-                'Keeps its settings in the browser and makes no network requests of its own',
-                'Open source under AGPL-3.0',
-              ],
-              author: {
-                '@type': 'Person',
-                '@id': 'https://shramko.dev/#person',
-                name: 'Serhii Shramko',
-                url: 'https://shramko.dev/about',
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'Is there a built-in way to reset progress on Udemy?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: "No. As of October 2026, Udemy's help describes only unchecking lectures one by one.",
               },
-              aggregateRating: generateAggregateRatingSchema(
-                UDEMY_RESET_APP_RATING,
-              ),
-              operatingSystem: 'Chrome, Firefox, Edge',
-              applicationCategory: [
-                'BrowserApplication',
-                'EducationalApplication',
-              ],
-              offers: {
-                '@type': 'Offer',
-                priceCurrency: 'USD',
-                price: '0.00',
-                availability: 'https://schema.org/InStock',
-                url: UDEMY_RESET_APP_STORES.chrome,
+            },
+            {
+              '@type': 'Question',
+              name: 'Is this extension safe to use?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'It runs only when you press a button in its popup, and only on the tab you have open. It keeps its settings in your browser and makes no network requests of its own.',
               },
-              downloadUrl: [
-                UDEMY_RESET_APP_STORES.chrome,
-                UDEMY_RESET_APP_STORES.firefox,
-                UDEMY_RESET_APP_STORES.edge,
-              ],
-            }),
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd({
-              '@context': 'https://schema.org',
-              '@type': 'FAQPage',
-              mainEntity: [
-                {
-                  '@type': 'Question',
-                  name: 'Is there a built-in way to reset progress on Udemy?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: "No. As of October 2026, Udemy's help describes only unchecking lectures one by one.",
-                  },
-                },
-                {
-                  '@type': 'Question',
-                  name: 'Is this extension safe to use?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'It runs only when you press a button in its popup, and only on the tab you have open. It keeps its settings in your browser and makes no network requests of its own.',
-                  },
-                },
-                {
-                  '@type': 'Question',
-                  name: 'Will this affect my Udemy account?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'It clicks the same checkboxes you can click by hand. Udemy\'s Terms of Use do not allow "automated means of any kind to access the Services" and let Udemy restrict accounts that break them. They do not mention browser extensions, and Udemy has not said how it treats one like this. If that worries you, uncheck lectures by hand.',
-                  },
-                },
-                {
-                  '@type': 'Question',
-                  name: 'Does it work in the Udemy mobile app?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'No. It is a browser extension, so it works on the Udemy website in Chrome, Firefox or Edge.',
-                  },
-                },
-                {
-                  '@type': 'Question',
-                  name: 'Can I use it on other learning platforms?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'No. It is built for the Udemy interface and works only on Udemy.',
-                  },
-                },
-                {
-                  '@type': 'Question',
-                  name: 'Is this an official Udemy tool?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'No. It is an independent extension I built, and it is not affiliated with or endorsed by Udemy.',
-                  },
-                },
-              ],
-            }),
-          }}
-        />
-      </Head>
+            },
+            {
+              '@type': 'Question',
+              name: 'Will this affect my Udemy account?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'It clicks the same checkboxes you can click by hand. Udemy\'s Terms of Use do not allow "automated means of any kind to access the Services" and let Udemy restrict accounts that break them. They do not mention browser extensions, and Udemy has not said how it treats one like this. If that worries you, uncheck lectures by hand.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Does it work in the Udemy mobile app?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'No. It is a browser extension, so it works on the Udemy website in Chrome, Firefox or Edge.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Can I use it on other learning platforms?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'No. It is built for the Udemy interface and works only on Udemy.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Is this an official Udemy tool?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'No. It is an independent extension I built, and it is not affiliated with or endorsed by Udemy.',
+              },
+            },
+          ],
+        }}
+      />
 
       <section className="prose dark:prose-dark flex flex-col justify-center items-start max-w-3xl border-gray-200 dark:border-gray-700 mx-auto pb-16">
         <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-4 text-black dark:text-white">
@@ -590,5 +571,3 @@ function UdemyResetProgressPage() {
     </>
   );
 }
-
-export default UdemyResetProgressPage;
