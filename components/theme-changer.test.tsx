@@ -25,7 +25,9 @@ describe('ThemeChanger', () => {
     const button = screen.getByRole('button', {
       name: 'Switch to light mode',
     });
-    expect(button).toHaveAttribute('aria-pressed', 'true');
+    // The label already says what a press does; a pressed state would
+    // contradict it.
+    expect(button).not.toHaveAttribute('aria-pressed');
 
     await user.click(button);
 
@@ -41,7 +43,6 @@ describe('ThemeChanger', () => {
     const button = screen.getByRole('button', {
       name: 'Switch to dark mode',
     });
-    expect(button).toHaveAttribute('aria-pressed', 'false');
 
     await user.click(button);
 
@@ -57,6 +58,5 @@ describe('ThemeChanger', () => {
     expect(html).toContain('<button');
     expect(html).not.toContain('svg');
     expect(html).toContain('aria-label="Switch to dark mode"');
-    expect(html).toContain('aria-pressed="false"');
   });
 });
