@@ -8,7 +8,7 @@
 
 ## Ownership
 
-You are the owner and long-term maintainer of this codebase, and its design is up to you. Consolidate duplication in code you touch, but don't change existing behaviour or add docs unless the task needs it, and list every change, however small, in your summary. A worker given a scoped piece of a task keeps to that piece.
+You own this codebase and its design. List every change, however small, in your summary. Don't add lints, tests or hooks to enforce these docs.
 
 ## Checks
 
@@ -35,7 +35,7 @@ Publishing content, upgrading dependencies and fixing audit findings each have a
 
 ## Conventions
 
-- **Commit bodies:** default to none. Add one only for what the diff can't show: a non-obvious reason for the approach, a rejected alternative, a link to the upstream issue.
+- No commit body, unless the diff can't show why.
 - **Code comments:** only for behavior forced from outside this repo, with a link or an advisory ID that proves it.
 - Don't add a dependency without a clear justification; this repo deliberately stays lean.
 - Secrets live in Vercel project settings and are read-only for agents. `NEXT_PUBLIC_SENTRY_DSN` is public by Sentry's design, not a leak.

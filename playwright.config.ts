@@ -21,7 +21,7 @@ export default defineConfig({
   ignoreSnapshots: !process.env.CI && !process.env.VISUAL_DOCKER,
   snapshotPathTemplate:
     '{testDir}/__screenshots__/{platform}/{projectName}/{testFilePath}/{arg}{ext}',
-  reporter: [['list'], ['html', { open: 'never' }]],
+  reporter: [['dot'], ['html', { open: 'never' }]],
   expect: {
     timeout: 10_000,
     toHaveScreenshot: {
