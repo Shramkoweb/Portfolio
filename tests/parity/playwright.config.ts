@@ -1,11 +1,23 @@
 import { defineConfig } from '@playwright/test';
 
-import { PARITY_DIR, RECORD } from './store';
+import { describeRecording, PARITY_DIR, RECORD } from './recording.mjs';
 
-// Parity harness: records what the site serves and renders before a
-// structural change (PARITY=record) and fails on any difference afterwards.
-// Unlike tests/visual it runs on the host: both sides of a comparison render
-// with the same fonts, so the pinned Linux image is not needed.
+// Parity harness: `pnpm parity:record` saves what a commit serves and renders,
+// and a plain run fails on any difference from it. Unlike tests/visual it runs
+// on the host: both sides of a comparison render with the same fonts, so the
+// pinned Linux image is not needed.
+
+// Here and not in globalSetup, which only runs after the site is built. Workers
+// load this file too.
+if (!RECORD && !process.env.TEST_WORKER_INDEX) {
+  // It would overrule `updateSnapshots` below and write the changed site into
+  // the recording.
+  if (process.argv.some((arg) => /^(?:-u|--update-snapshots)/.test(arg))) {
+    throw new Error('Only `pnpm parity:record` writes to the recording.');
+  }
+  console.log(describeRecording());
+}
+
 const port = process.env.VISUAL_PORT ?? '3200';
 const baseURL = `http://127.0.0.1:${port}`;
 
@@ -67,7 +79,9 @@ export default defineConfig({
   ),
   webServer: {
     command: 'node tests/visual/server.mjs',
-    cwd: '../..',
+    // The checkout being recorded or compared: record.mjs runs this config from
+    // a checkout of another commit.
+    cwd: process.cwd(),
     url: baseURL,
     reuseExistingServer: false,
     timeout: 300_000,
@@ -78,6 +92,9 @@ export default defineConfig({
       // same way on both sides instead of depending on the machine.
       DATABASE_URL: 'postgres://parity:parity@127.0.0.1:1/parity',
       GITHUB_TOKEN: '',
+      // A developer's .env must not set one side apart, nor upload source maps.
+      NEXT_PUBLIC_SENTRY_DSN: '',
+      SENTRY_AUTH_TOKEN: '',
     },
   },
 });

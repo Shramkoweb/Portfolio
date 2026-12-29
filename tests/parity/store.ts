@@ -1,16 +1,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 import { accept } from './accepted';
-
-// Outside the checkout, so every worktree of this repo compares against the
-// same recording.
-export const PARITY_DIR =
-  process.env.PARITY_DIR ?? join(homedir(), '.cache', 'portfolio-parity');
-export const RECORD = process.env.PARITY === 'record';
+import { PARITY_DIR, RECORD } from './recording.mjs';
 
 const ACTUAL_DIR = join('test-results', 'parity-actual');
 
@@ -24,23 +18,8 @@ function fileName(name: string) {
 }
 
 /**
- * Saves numbers that are expected to move (payload sizes) without comparing
- * them; tests/parity/metrics.mjs prints the recording next to the latest run.
- */
-export function report(name: string, metrics: Record<string, number>) {
-  write(
-    join(
-      RECORD ? join(PARITY_DIR, 'data') : ACTUAL_DIR,
-      'metrics',
-      `${fileName(name)}.json`,
-    ),
-    `${JSON.stringify(metrics, null, 2)}\n`,
-  );
-}
-
-/**
- * Records `actual` under `group/name` when PARITY=record, otherwise compares
- * it with the recording. The actual value is always written to
+ * Saves `actual` under `group/name` while `pnpm parity:record` runs, otherwise
+ * compares it with the recording. The actual value is always written to
  * test-results/parity-actual so two files can be diffed outside the report.
  */
 export function check(group: string, name: string, actual: unknown) {
@@ -62,9 +41,10 @@ export function check(group: string, name: string, actual: unknown) {
   try {
     expected = readFileSync(baseline, 'utf8');
   } catch {
-    throw new Error(
-      `No recording for ${group}/${name}. Record one from the pre-change commit with PARITY=record.`,
-    );
+    // A recording is only kept when it is complete, so this page is new. It
+    // still has to be accepted in http/pages, which lists every page.
+    test.skip(true, `the recorded commit does not serve ${name}`);
+    return;
   }
   expect
     .soft(
@@ -72,4 +52,16 @@ export function check(group: string, name: string, actual: unknown) {
       `${group}/${name} differs from the recording (${baseline})`,
     )
     .toBe(accept(group, name, expected));
+}
+
+/** While recording, passes over a page that is newer than the commit. */
+export function skipMissingWhenRecording(
+  path: string,
+  expected: number,
+  actual: number,
+) {
+  test.skip(
+    RECORD && expected === 200 && actual === 404,
+    `the recorded commit does not serve ${path}`,
+  );
 }
