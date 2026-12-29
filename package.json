@@ -68,7 +68,6 @@
     "jest-environment-jsdom": "30.5.2",
     "oxfmt": "0.84.0",
     "oxlint": "1.99.0",
-    "postcss": "8.5.35",
     "prisma": "7.10.1",
     "rehype-autolink-headings": "7.1.0",
     "rehype-code-titles": "1.2.1",
