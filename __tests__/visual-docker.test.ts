@@ -15,15 +15,12 @@ import { join } from 'node:path';
 
 import { scripts } from '../package.json';
 
-// Stands in for Docker: logs every call and lists one volume whose checkout is
-// gone and one whose checkout exists.
 const DOCKER = `#!/bin/sh
 echo "$@" >> "$DOCKER_LOG"
 [ "$1 $2" = "volume ls" ] && printf 'stale /missing/checkout\\nlive /\\n'
 exit 0
 `;
 
-// `--update-snapshots <file>` would read the file as the update mode and fail.
 it('test:visual:update can be given a file', () => {
   expect(scripts['test:visual:update']).toMatch(/ --update-snapshots=\w+$/);
 });

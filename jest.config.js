@@ -1,12 +1,6 @@
 /** @type {import('jest').Config} */
 const config = {
   clearMocks: true,
-  // Scope coverage to the logic layer. Without an explicit list Jest reports
-  // only the files a test happens to import, so untested files vanish from
-  // the report and the percentages read far higher than they are.
-  // Presentational pages and components are deliberately out of scope: this
-  // number is about logic, and folding untested JSX into it would say more
-  // about rendering than about the code the tests actually exercise.
   collectCoverageFrom: [
     'lib/**/*.{ts,tsx}',
     'app/api/**/*.{ts,tsx}',
@@ -16,8 +10,6 @@ const config = {
   ],
   coverageDirectory: 'coverage',
   coverageProvider: 'v8',
-  // Just under what the suite reaches, so untested logic fails the run. Only
-  // runs with --coverage (`pnpm test:ci`) check it: a single file never could.
   coverageThreshold: {
     global: {
       statements: 98,
@@ -36,7 +28,6 @@ const config = {
     '/node_modules/',
     '/.next/',
     '/.next-visual/',
-    // Needs Docker: `pnpm test:db`.
     '/__tests__/db/',
     '/__tests__/helpers/',
     '/tests/',

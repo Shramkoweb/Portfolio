@@ -5,9 +5,6 @@ import { expect, test, visit } from './fixtures';
 
 const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-// One page per template; posts that between them have every kind of content:
-// a table of contents, series links, an update note, tables, long code lines
-// and both syntax colors that lib/scripts/compiler.ts replaces.
 const article = '/blog/react-rerender';
 const templates = [
   '/',
@@ -37,7 +34,6 @@ async function expectAccessible(page: Page) {
   const { violations, passes } = await new AxeBuilder({ page })
     .options({
       runOnly: { type: 'tag', values: WCAG_22_AA },
-      // Not tagged WCAG, but it is what catches a role that hides alt text.
       rules: { 'aria-allowed-role': { enabled: true } },
     })
     .analyze();
@@ -51,9 +47,10 @@ async function expectAccessible(page: Page) {
       })),
     ),
   ).toEqual([]);
-  // Axe skips text whose background it can't work out, so a full-page overlay
-  // would turn the contrast check off without failing it.
-  expect(passes.map(({ id }) => id)).toContain('color-contrast');
+  expect(
+    passes.map(({ id }) => id),
+    'axe skips contrast without failing when it cannot work out a background',
+  ).toContain('color-contrast');
 }
 
 for (const [path, status] of [
@@ -98,8 +95,6 @@ for (const [path, status] of [
           const { outlineStyle, outlineWidth } = getComputedStyle(element);
           const box = element.getBoundingClientRect();
           const found: string[] = [];
-          // The player's own controls are several stops inside one element, and
-          // the browser draws their focus ring.
           const same = before === element;
           if (!same && (outlineStyle === 'none' || outlineWidth === '0px'))
             found.push('has no focus outline');
@@ -148,8 +143,10 @@ test('accessibility of the open table of contents', async ({ page }) => {
   await visit(page, article);
   const nav = page.getByRole('navigation', { name: 'Table of contents' });
   await nav.getByRole('button').click();
-  // Axe leaves out transparent text, and the list fades in.
-  await expect(nav.getByRole('list')).toHaveCSS('opacity', '1');
+  await expect(
+    nav.getByRole('list'),
+    'axe leaves out text that is still fading in',
+  ).toHaveCSS('opacity', '1');
   await expectAccessible(page);
 });
 

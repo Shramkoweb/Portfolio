@@ -29,7 +29,6 @@ const SPAN_SIZES: Record<Span, string> = {
   half: `${MEDIA_QUERIES.md} 368px, 100vw`,
 };
 
-/* Wide shots break the rows, so the squares between them come in pairs. */
 const FRAMES: Frame[] = [
   {
     src: studio,

@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 import { HeaderNav } from '@/components/header-nav';
 import { MobileMenu } from '@/components/mobile-menu/mobile-menu';
 import { SoundToggle } from '@/components/sound-toggle';
@@ -22,16 +20,14 @@ export function Header() {
           <HeaderNav />
         </div>
         <div className="flex items-center justify-center">
-          <Link
+          <a
             href={Routes.Resume()}
-            // A Link in view is prefetched as a page, and this one is a file.
-            prefetch={false}
             download
             title="PDF document. Serhii Shramko - Resume. 105 KB"
             className="ml-8 hidden rounded-lg border border-gray-200 p-1 transition-[color,background-color,transform] duration-200 ease-out-expo hover:bg-gray-200 active:scale-[0.97] sm:px-3 sm:py-2 md:inline-block dark:border-gray-800 dark:hover:bg-gray-800"
           >
             Resume
-          </Link>
+          </a>
           <div className="ml-1 flex items-center gap-1">
             <StarfieldToggle />
             <SoundToggle />

@@ -8,7 +8,6 @@ jest.mock('@/lib/sentry-client', () => ({ captureException: jest.fn() }));
 test('reports the error and offers a way on', async () => {
   const error = new Error('render failed');
   const retry = jest.fn();
-  // Sentry is loaded on demand, so the report lands after the first render.
   await act(async () => render(<ErrorPage error={error} retry={retry} />));
 
   expect(captureException).toHaveBeenCalledTimes(1);

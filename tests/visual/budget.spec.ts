@@ -2,13 +2,8 @@ import type { Response } from '@playwright/test';
 
 import { expect, test, visit } from './fixtures';
 
-// Decoded kilobytes of JavaScript a first visit may download. Decoded, because
-// the browser parses all of it and compression would hide repetitive code.
-// Pages sat between 760 and 788 when this was written. Raise it only for a
-// reason worth the bytes, and lower it after a change that saves a lot.
 const BUDGET = 850;
 
-// One page per kind.
 for (const path of [
   '/',
   '/blog',
@@ -24,7 +19,6 @@ for (const path of [
         scripts.push(response);
     });
     await visit(page, path);
-    // Includes what loads after hydration, such as Sentry.
     await page.waitForLoadState('networkidle');
 
     const sizes = await Promise.all(

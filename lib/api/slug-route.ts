@@ -5,7 +5,6 @@ import { isKnownSlug } from '@/lib/valid-slugs';
 
 export type SlugContext = { params: Promise<{ slug: string }> };
 
-/** Resolves to the slug, or to the response that rejects the request. */
 export async function validateSlugRouteRequest(
   request: NextRequest,
   { params }: SlugContext,
@@ -19,7 +18,6 @@ export async function validateSlugRouteRequest(
     return jsonError(404, 'Unknown slug', NO_STORE);
   }
 
-  // `?slug=` never counted as unexpected: the route parameter overrides it.
   if ([...request.nextUrl.searchParams.keys()].some((key) => key !== 'slug')) {
     return jsonError(400, 'Unexpected query parameter', NO_STORE);
   }

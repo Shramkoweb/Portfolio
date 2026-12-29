@@ -45,7 +45,7 @@ Follow the skill, also when your tool does not load skills by itself:
 
 - **Commit messages** are linted by commitlint, and so are PR titles, which `main` squash-merges: `type: lowercase subject`, whole header ≤ 50 characters. A PR title also has to leave room for the ` (#123)` GitHub appends.
 - **Commit bodies:** default to none. Add one only for what the diff can't show: a non-obvious reason for the approach, a rejected alternative, a link to the upstream issue.
-- **Code comments:** comment the _why_, not the _what_: a constraint, a workaround, a gotcha the next reader would otherwise "clean up".
+- **Code comments:** the code explains itself without them. The only ones left are for behavior forced from outside this repo, with a link or an advisory ID that proves it.
 - Don't add a dependency without a clear justification; this repo deliberately stays lean.
 - Secrets live in Vercel project settings and are read-only for agents. `NEXT_PUBLIC_SENTRY_DSN` is public by Sentry's design, not a leak.
 - `CLAUDE.md` is a symlink to this file. Edit `AGENTS.md`.

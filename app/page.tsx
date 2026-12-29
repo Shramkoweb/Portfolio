@@ -28,7 +28,6 @@ export const metadata = buildMetadata({
         react developer`,
 });
 
-// Drops an expired "New" badge without a deploy.
 export const revalidate = 86_400;
 
 export default async function HomePage() {

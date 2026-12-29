@@ -1,12 +1,9 @@
 version: 2
-# Actions only: they are pinned by SHA and nothing else moves them. npm
-# packages are updated by hand on purpose.
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
-    # The same wait as .ncurc.cjs.
     cooldown:
       default-days: 7
     groups:

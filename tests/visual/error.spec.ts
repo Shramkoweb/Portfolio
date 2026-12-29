@@ -1,12 +1,10 @@
 import { expect, test } from './fixtures';
 
-// React logs the error it hands to the boundary.
 test.use({ expectedConsoleError: /^Error: render failed/ });
 
 test('a render error keeps the site around the page and can be retried', async ({
   page,
 }) => {
-  // The view counts are formatted while the list renders.
   await page.addInitScript(() => {
     const { prototype } = Intl.NumberFormat;
     const original = Object.getOwnPropertyDescriptor(prototype, 'format')!;

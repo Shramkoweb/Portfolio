@@ -11,7 +11,6 @@ interface ErrorPageProps {
   retry: () => void;
 }
 
-/** Shown in place of a page that failed to render, inside the site's layout. */
 export default function ErrorPage({ error, retry }: ErrorPageProps) {
   useErrorReport(error);
 

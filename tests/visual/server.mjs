@@ -39,14 +39,10 @@ function next(args) {
   });
 }
 
-// Next points these shared files at the build's distDir: it rewrites
-// next-env.d.ts, and with an app directory adds .next-visual to tsconfig.json.
 const shared = ['next-env.d.ts', 'tsconfig.json'].map((file) => ({
   file,
   content: readFileSync(file, 'utf8'),
 }));
-// VISUAL_SKIP_BUILD reuses the last .next-visual build: the parity suite is
-// often rerun against one build while a difference is being looked at.
 if (!process.env.VISUAL_SKIP_BUILD) {
   try {
     await next(['build']);

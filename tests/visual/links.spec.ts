@@ -3,15 +3,10 @@ import { posts, snippets } from './routes';
 
 const origin = 'https://shramko.dev';
 
-// Slugs get renamed and headings reworded; nothing else notices the links that
-// still use the old ones. A redirect counts as broken: it hides the rename
-// from the source and costs the reader a round trip.
 test('every internal link leads to an existing page and heading', async ({
   page,
   request,
 }) => {
-  // Not only the sitemap: this server serves the committed file, which does
-  // not know a post that was just added.
   const sitemap = await (await request.get('/sitemap.xml')).text();
   const pages = new Set([
     ...[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(

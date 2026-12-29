@@ -18,8 +18,6 @@
   @apply outline-2 outline-offset-2 outline-gray-400 dark:outline-gray-500;
 }
 
-/* Zero-specificity fallback: gives inline links a subtle rounding on focus.
-   Any explicit rounded-* Tailwind class overrides this. */
 :where(:focus-visible) {
   border-radius: 0.25rem;
 }
@@ -35,7 +33,6 @@ html {
   }
 }
 
-/* No background on the layout or main: it would cover the -z-10 starfield. */
 body {
   display: flex;
   flex-direction: column;
@@ -117,8 +114,6 @@ body {
 }
 
 .dark img.inverted {
-  /* hue-rotate keeps accent colours intact while flipping lightness;
-     greyscale diagrams are unaffected by it */
   filter: invert(1) hue-rotate(180deg);
 }
 
@@ -158,7 +153,6 @@ pre {
   @apply mt-0 rounded-t-none;
 }
 
-/* Remove Safari input shadow on mobile */
 input[type='text'],
 input[type='email'] {
   -webkit-appearance: none;
@@ -302,13 +296,6 @@ input[type='email'] {
   }
 }
 
-/* Employer links swap the cursor for the company mark, rasterised from each
-   company's own vector asset. A cursor takes no srcset, so `image-set` is the
-   only way to hand a retina screen more pixels; the plain `url()` above it is
-   the fallback. 32 CSS px is the size that still reads while the pointer
-   moves, and it keeps the 3x file under the 128px cursor ceiling.
-   BetterMe and MacPaw ship light-on-dark variants; the other two marks carry
-   their own background and work on either theme. */
 @media (hover: hover) and (pointer: fine) {
   .cursor-betterme {
     cursor:
@@ -366,7 +353,6 @@ input[type='email'] {
       pointer;
   }
 
-  /* Not a link, unlike the marks above, so the fallback stays `text`. */
   .cursor-ukraine {
     cursor:
       url(/static/images/cursors/ukraine.png) 16 16,

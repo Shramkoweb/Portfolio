@@ -81,7 +81,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     source,
     MDXComponents,
   );
-  // Only series posts pay for reading every post's frontmatter.
   const series = filterByAdvanceReact({ data })
     ? getSeriesPosition(await getPostsMetadata(), slug)
     : null;

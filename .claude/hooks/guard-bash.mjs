@@ -1,28 +1,22 @@
-// PreToolUse hook for Bash: refuses commands that destroy work or write to a
-// database by accident, and says what to do instead. Patterns in settings.json
-// cannot tell a commit message that mentions `--force` from a forced push, and
-// cannot explain. The patterns that remain there are a fallback: they still
-// apply when this script cannot run. A guard against slips, not a security
-// boundary.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const HEREDOC =
   /<<-?\s*(['"]?)([\w-]+)\1([^\n]*)\n(?:[\s\S]*?\n)??[ \t]*\2(?=\n|$)/g;
 const WORD = String.raw`(?:\\.|'[^']*'|"(?:\\.|[^"\\])*"|[^\s;&|()<>'"\\${'`'}])+`;
-// In order: line continuation, comment, redirection (its target is not an
-// argument), word, operator.
+const LINE_CONTINUATION = String.raw`\\\n`;
+const COMMENT = String.raw`(?<![^\s;&|(])#[^\n]*`;
+const REDIRECTION = String.raw`\d?[<>]{1,3}\|?(?:&[\d-]+|[ \t]*${WORD})`;
+const OPERATOR = String.raw`[;&|()\n${'`'}]`;
 const TOKEN = new RegExp(
-  String.raw`\\\n|(?<![^\s;&|(])#[^\n]*|\d?[<>]{1,3}\|?(?:&[\d-]+|[ \t]*${WORD})|(${WORD})|([;&|()\n${'`'}])`,
+  `${LINE_CONTINUATION}|${COMMENT}|${REDIRECTION}|(${WORD})|(${OPERATOR})`,
   'gs',
 );
 const QUOTED = /'([^']*)'|"((?:\\.|[^"\\])*)"|\\(.)/gs;
 
-/** Splits a command line into simple commands, each a list of words. */
-function parse(source) {
+function splitIntoCommands(source) {
   const commands = [[]];
   const nested = [];
-  // The body of a heredoc is data; the rest of its first line is not.
   for (const [, raw, operator] of source
     .replace(HEREDOC, '$3')
     .matchAll(TOKEN)) {
@@ -31,11 +25,10 @@ function parse(source) {
     commands.at(-1).push(
       raw.replace(QUOTED, (_, single, double, escaped) => {
         if (double) {
-          // Substitutions run inside double quotes, unless escaped.
           for (const [, dollar, tick] of double
             .replace(/\\./gs, '')
             .matchAll(/\$\(([^)]*)\)|`([^`]*)`/g)) {
-            nested.push(...parse(dollar ?? tick));
+            nested.push(...splitIntoCommands(dollar ?? tick));
           }
         }
         return single ?? double?.replace(/\\(["\\$`])/g, '$1') ?? escaped;
@@ -51,15 +44,15 @@ const WRAPPERS = new Set(
   ),
 );
 const ASSIGNMENT = /^\w+=/;
+const FLAG_OR_TIMEOUT_DURATION = /^(?:-|\d+[smh]?$)/;
+const COMMIT_FLAGS_WITH_NO_VERIFY = /^-[a-lo-zA-Z]*n/;
 
-/** Drops what can stand before the program: assignments, runners, flags. */
-function unwrap(words) {
+function dropWrappers(words) {
   const start = words.findIndex(
     (word) =>
       !WRAPPERS.has(word) &&
       !ASSIGNMENT.test(word) &&
-      // Flags, and the duration `timeout` takes.
-      !/^(?:-|\d+[smh]?$)/.test(word),
+      !FLAG_OR_TIMEOUT_DURATION.test(word),
   );
   if (start === -1) return null;
   return {
@@ -69,7 +62,6 @@ function unwrap(words) {
   };
 }
 
-/** `-f` also matches inside a group such as `-fd`. */
 function has(args, ...flags) {
   const end = args.indexOf('--');
   return (end === -1 ? args : args.slice(0, end)).some((arg) =>
@@ -86,7 +78,6 @@ const KEEP =
   'Set work aside with a WIP commit instead; undo single files by name.';
 
 function checkGit(all) {
-  // Options before the subcommand: `git -C dir -c key=value push`.
   let index = 0;
   while (all[index]?.startsWith('-')) {
     index += /^-[Cc]$|^--(?:git-dir|work-tree)$/.test(all[index]) ? 2 : 1;
@@ -96,9 +87,8 @@ function checkGit(all) {
 
   if (
     has(args, '--no-verify') ||
-    // Letters after `m` in a group are the message.
     (subcommand === 'commit' &&
-      args.some((arg) => /^-[a-lo-zA-Z]*n/.test(arg))) ||
+      args.some((arg) => COMMIT_FLAGS_WITH_NO_VERIFY.test(arg))) ||
     all.slice(0, index).some((arg) => /^core\.hookspath=/i.test(arg))
   ) {
     return 'The git hooks are the checks this repo relies on. Fix what they report.';
@@ -141,7 +131,6 @@ function checkGit(all) {
         return `This discards every uncommitted change. ${KEEP}`;
       break;
     case 'stash': {
-      // After `--` come paths: `git stash -- file` is an unnamed push.
       const end = args.indexOf('--');
       const [action = 'push', entry] = (
         end === -1 ? args : args.slice(0, end)
@@ -179,10 +168,9 @@ function checkPrisma(args, env) {
   }
 }
 
-/** The reason to refuse `command`, or undefined. */
 export function refusal(command) {
-  for (const words of parse(command)) {
-    const simple = unwrap(words);
+  for (const words of splitIntoCommands(command)) {
+    const simple = dropWrappers(words);
     if (!simple) continue;
     const { env, program, args } = simple;
     let reason;

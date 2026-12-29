@@ -74,7 +74,6 @@ test('SEO: every sitemap page has unique prerendered metadata', async ({
             canonical: [
               ...doc.head.querySelectorAll('link[rel="canonical"]'),
             ].map((el) => el.getAttribute('href')),
-            // Crawlers read JSON-LD from <body> as well as <head>.
             schemas: [
               ...doc.querySelectorAll('script[type="application/ld+json"]'),
             ].map((el) => JSON.parse(el.textContent)),
@@ -84,7 +83,6 @@ test('SEO: every sitemap page has unique prerendered metadata', async ({
     );
 
     for (const { path, tags, title, canonical, schemas } of metadata) {
-      // The Metadata API prints the root URL without its trailing slash.
       expect(canonical, path).toEqual([
         path === '/' ? origin : `${origin}${path}`,
       ]);

@@ -2,7 +2,6 @@ import { Rss } from 'lucide-react';
 
 import { Categories } from '@/components/categories';
 import { JsonLd } from '@/components/json-ld';
-import { Link } from '@/components/link';
 import { BlogSearch } from '@/components/post-search';
 import { getBlogPosts } from '@/lib/posts/blog';
 import {
@@ -10,6 +9,7 @@ import {
   isYearSeparator,
   toPostPreview,
 } from '@/lib/posts/utils';
+import { Routes } from '@/lib/routes';
 import { buildMetadata } from '@/lib/seo';
 
 export const metadata = buildMetadata({
@@ -44,15 +44,13 @@ export default async function BlogPage() {
         <p className="mb-4 text-gray-600 dark:text-gray-400">
           Guides and deep dives on JavaScript, TypeScript, React, and Next.js —
           from practical patterns to production pitfalls.{' '}
-          <Link
-            href="/feed.xml"
-            // A Link in view is prefetched as a page, and this one is a file.
-            prefetch={false}
+          <a
+            href={Routes.Feed()}
             className="inline-flex items-center gap-1 text-gray-900 underline decoration-gray-300 decoration-1 underline-offset-[3px] transition-[text-decoration-color] duration-150 ease-out-expo hover:decoration-gray-500 dark:text-white dark:decoration-gray-600 dark:hover:decoration-gray-400"
           >
             <Rss size={14} aria-hidden="true" />
             RSS
-          </Link>
+          </a>
         </p>
         <BlogSearch items={items}>
           <Categories categories={categories} />

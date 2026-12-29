@@ -6,13 +6,11 @@ type MarkdownDocument = {
   url: string;
   createDate?: number;
   updateDate?: number | null;
-  /** Finished Markdown, placed below the title, description and byline. */
   body: string;
 };
 
 export type MarkdownSource = Omit<MarkdownDocument, 'body' | 'createDate'> & {
   createDate: number;
-  /** MDX, converted to Markdown. */
   content: string;
 };
 
@@ -116,7 +114,6 @@ function mapOutsideFences(
   return result + transform(text.slice(cursor));
 }
 
-// Masked rather than split out, so an <Update> body can still hold inline code.
 function withInlineCodeMasked(
   text: string,
   transform: (masked: string) => string,

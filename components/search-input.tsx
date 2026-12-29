@@ -3,7 +3,6 @@ import { Search } from 'lucide-react';
 interface SearchInputProps {
   onChange: (value: string) => void;
   placeholder?: string;
-  /** Omit to leave the input uncontrolled. */
   value?: string;
 }
 

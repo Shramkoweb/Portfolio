@@ -56,8 +56,7 @@ const handler = apiRoute<SlugContext>(
       return jsonError(400, 'Invalid reaction type', NO_STORE);
     }
 
-    // Not a transaction: when a query times out inside one, the pg adapter hands
-    // the connection back to the pool while it is still busy.
+    // In a transaction, a timed-out query returns its busy connection to the pool: https://github.com/prisma/prisma/blob/7.10.1/packages/adapter-pg/src/pg.ts#L151-L156
     await prisma.reactions.upsert({
       where: { slug_type: { slug, type } },
       create: { slug, type, count: 1 },

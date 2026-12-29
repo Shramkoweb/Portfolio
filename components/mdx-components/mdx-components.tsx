@@ -24,7 +24,6 @@ function CustomLink(
     );
   }
   if (href?.startsWith('#')) {
-    // next/link would fetch the page that is already open.
     return (
       <a href={href} className={className}>
         {children}
@@ -46,7 +45,6 @@ function CustomLink(
   );
 }
 
-// What an article writes: a file name, not next/image's `src`.
 type RoundedImageProps = Omit<ImageProps, 'alt' | 'priority' | 'src'> & {
   src: string;
   alt?: string;

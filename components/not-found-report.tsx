@@ -8,7 +8,6 @@ function referrerTag() {
   return origin + pathname;
 }
 
-/** Reports a 404 to Sentry once the page is shown. Renders nothing. */
 export function NotFoundReport() {
   useEffect(() => {
     const tags = {

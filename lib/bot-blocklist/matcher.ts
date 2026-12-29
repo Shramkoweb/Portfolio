@@ -61,7 +61,6 @@ function buildProductPattern(): RegExp | null {
     (t) => escapeRegExp(t.value),
   );
   if (values.length === 0) return null;
-  // A hyphen starts a different product name, not a version of this crawler.
   return new RegExp(`(?:^|[\\s;(])(${values.join('|')})(?=[/\\s;)]|$)`, 'i');
 }
 

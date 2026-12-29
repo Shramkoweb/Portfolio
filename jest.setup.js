@@ -13,8 +13,6 @@ beforeEach(() => {
   jest.resetAllMocks();
 });
 
-// React reports act() mistakes, bad props and hydration mismatches only on the
-// console. A test that expects a message mocks the method itself.
 let consoleMessages = [];
 for (const method of ['error', 'warn']) {
   console[method] = (...args) => {
@@ -22,9 +20,10 @@ for (const method of ['error', 'warn']) {
   };
 }
 
-// Testing Library unmounts in an afterEach of its own, registered on import.
-// Loaded first, so that what an unmount logs belongs to its test.
-if (typeof window !== 'undefined') require('@testing-library/react');
+function registerUnmountBeforeConsoleCheck() {
+  if (typeof window !== 'undefined') require('@testing-library/react');
+}
+registerUnmountBeforeConsoleCheck();
 
 afterEach(() => {
   const messages = consoleMessages;

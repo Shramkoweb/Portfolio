@@ -11,7 +11,6 @@ const FloatingReactions = dynamic(() =>
   ),
 );
 
-/** Narrow screens neither show the reactions nor download them. */
 export function ArticleReactions({ slug }: { slug: string }) {
   const showReactions = useMediaQuery(MEDIA_QUERIES.lg);
 

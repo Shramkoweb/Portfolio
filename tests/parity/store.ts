@@ -17,11 +17,6 @@ function fileName(name: string) {
   return name === '/' ? 'index' : name.replace(/^\//, '').replace(/\//g, '__');
 }
 
-/**
- * Saves `actual` under `group/name` while `pnpm parity:record` runs, otherwise
- * compares it with the recording. The actual value is always written to
- * test-results/parity-actual so two files can be diffed outside the report.
- */
 export function check(group: string, name: string, actual: unknown) {
   const text =
     typeof actual === 'string'
@@ -41,8 +36,6 @@ export function check(group: string, name: string, actual: unknown) {
   try {
     expected = readFileSync(baseline, 'utf8');
   } catch {
-    // A recording is only kept when it is complete, so this page is new. It
-    // still has to be accepted in http/pages, which lists every page.
     test.skip(true, `the recorded commit does not serve ${name}`);
     return;
   }
@@ -54,7 +47,6 @@ export function check(group: string, name: string, actual: unknown) {
     .toBe(accept(group, name, expected));
 }
 
-/** While recording, passes over a page that is newer than the commit. */
 export function skipMissingWhenRecording(
   path: string,
   expected: number,

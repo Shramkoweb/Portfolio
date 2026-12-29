@@ -124,7 +124,6 @@ describe('API /api/og', () => {
     mockImageResponse.mockReturnValueOnce(error);
     const response = await request();
     expect(mockCaptureRequestError.mock.calls[0][0]).toBe(error);
-    // Pins both headers, so neither image/png nor s-maxage can leak through.
     await expectTextError(response, 500, 'Internal Server Error');
   });
 

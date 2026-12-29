@@ -1,10 +1,6 @@
 #!/usr/bin/env sh
 set -e
 
-# Formats what is staged and stages the result. A file that also has unstaged
-# changes is left alone, because adding it again would commit those as well:
-# the pre-push hook still checks its format. Paths are NUL-separated, for names
-# with spaces, and literal, for route folders like `[slug]`.
 export GIT_LITERAL_PATHSPECS=1
 git diff --cached --name-only -z --diff-filter=ACMR |
   xargs -0 sh -c '

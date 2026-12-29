@@ -34,8 +34,6 @@
     "typescript/no-explicit-any": "error",
     "typescript/no-misused-promises": [
       "error",
-      // An async event handler is fine: a floating promise inside one is still
-      // reported.
       { "checksVoidReturn": { "attributes": false } }
     ],
     "typescript/prefer-nullish-coalescing": "error",
@@ -46,16 +44,10 @@
     "import/namespace": ["error", { "allowComputed": true }],
     "oxc/no-barrel-file": ["error", { "threshold": 0 }],
 
-    // Reports every cast of a mock, a parsed response or a DOM lookup.
     "typescript/no-unsafe-type-assertion": "off",
-    // String enums only take a raw string through a cast, so this is the rule
-    // above again.
     "typescript/no-unsafe-enum-assignment": "off",
-    // Refuses effects that return a cleanup from one branch only.
-    // `noImplicitReturns` in tsconfig.json covers the real mistake.
     "typescript/consistent-return": "off",
     "unicorn/consistent-function-scoping": "off",
-    // Every sorted array here is a fresh copy.
     "unicorn/no-array-sort": "off",
     "unicorn/no-array-reverse": "off",
     "import/no-named-as-default": "off",
@@ -76,12 +68,10 @@
   "overrides": [
     { "files": ["**/*.test.{ts,tsx}"], "plugins": ["jest"] },
     {
-      // Sentry hooks window.onerror, so this test has to set it.
       "files": ["__tests__/instrumentation-client.test.ts"],
       "rules": { "unicorn/prefer-add-event-listener": "off" }
     },
     {
-      // Playwright's fixture callback `use` is not React's hook.
       "files": ["tests/**"],
       "rules": { "react/rules-of-hooks": "off" }
     }

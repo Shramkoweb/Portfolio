@@ -49,7 +49,6 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     filterPostsByCategory(allPosts, category) as PostMetadata[]
   ).sort(sortByBirthtime);
   const postsLength = posts.length;
-  // The URL is lowercase; the heading keeps the casing of the frontmatter.
   const displayCategory = formatCategoryName(
     categories.find((item) => item.toLowerCase() === category)!,
   );

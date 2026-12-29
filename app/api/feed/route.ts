@@ -2,7 +2,6 @@ import { generateRss } from '@/lib/feed';
 import { getPostsMetadata } from '@/lib/posts/api';
 import { sortByBirthtime } from '@/lib/posts/utils';
 
-// The posts only change with a deploy, so the feed is written at build time.
 export const dynamic = 'force-static';
 
 export async function GET() {

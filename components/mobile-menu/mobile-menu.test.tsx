@@ -28,8 +28,8 @@ describe('MobileMenu', () => {
     render(<MobileMenu />);
     const btn = screen.getByRole('button', { name: 'Toggle menu' });
 
-    await user.click(btn); // open
-    await user.click(btn); // close
+    await user.click(btn);
+    await user.click(btn);
 
     expect(document.body.style.overflow).toBe('');
   });

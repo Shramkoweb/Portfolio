@@ -23,7 +23,6 @@ const groups = robots
   }))
   .filter(({ agents }) => agents.length > 0);
 
-// Names a use of the content, not a crawler, so no request carries it.
 const TRAINING_POLICY_TOKEN = '__usage_ai-training';
 
 describe('robots.txt and request filtering agree', () => {

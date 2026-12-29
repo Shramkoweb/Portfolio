@@ -14,8 +14,6 @@ interface ViewCounterProps {
   slug: string;
 }
 
-// The registered total is tied to its slug, so it never carries over to another
-// post even if the component outlives a navigation.
 export function ViewCounter(props: ViewCounterProps) {
   const { slug } = props;
   const { mutate } = useSWRConfig();
@@ -26,19 +24,19 @@ export function ViewCounter(props: ViewCounterProps) {
   }>();
 
   useEffect(() => {
+    const seedListCardCount = (total: number) =>
+      mutate(`/api/views/${slug}`, { total }, false);
     let stopWaiting = () => {};
     const register = () => {
       stopWaiting = whenVisible(() => {
         void registerView(slug).then((total) => {
           if (total === undefined) return;
           setRegistered({ slug, total });
-          // Seeds the per-slug key that list cards floor their count with.
-          void mutate(`/api/views/${slug}`, { total }, false);
+          void seedListCardCount(total);
         });
       });
     };
 
-    // Defer to idle time to avoid blocking INP
     if ('requestIdleCallback' in window) {
       const id = requestIdleCallback(register);
       return () => {

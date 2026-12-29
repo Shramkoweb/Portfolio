@@ -17,6 +17,7 @@ export const Routes = {
   Bookmarks: () => '/bookmarks',
 
   Resume: () => '/static/serhii_shramko_frontend.pdf',
+  Feed: () => '/feed.xml',
   GitHub: () => 'https://github.com/Shramkoweb',
   LinkTree: () => 'https://links.shramko.dev/',
 } as const;

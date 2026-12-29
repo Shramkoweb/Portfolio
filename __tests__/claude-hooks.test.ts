@@ -1,8 +1,6 @@
 /** @jest-environment node */
 import { spawnSync } from 'node:child_process';
 
-// Runs the hook the way Claude Code does: the call on stdin, the decision on
-// stdout.
 function refusal(command: string) {
   const { stdout, stderr } = spawnSync(
     process.execPath,

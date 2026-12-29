@@ -8,8 +8,6 @@ import { Providers } from './providers';
 
 import '../styles/globals.css';
 
-// Pages describe themselves with buildMetadata (lib/seo.ts); nothing else is
-// inherited from here.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
 };
@@ -28,7 +26,6 @@ export default function RootLayout({ children }: PropsWithChildren) {
       data-release={process.env.APP_RELEASE_VERSION}
       data-environment={process.env.VERCEL_ENV}
       data-scroll-behavior="smooth"
-      // next-themes sets the theme class before hydration.
       suppressHydrationWarning
     >
       <head>
@@ -39,7 +36,7 @@ export default function RootLayout({ children }: PropsWithChildren) {
           href={`${SITE_URL}/feed.xml`}
         />
         <link href="/static/favicons/favicon.ico" rel="shortcut icon" />
-        {/* Manifests are fetched without cookies by default; Vercel's checkpoint then answers 429. */}
+        {/* Vercel answers a manifest request without cookies with 429: https://github.com/Shramkoweb/Portfolio/pull/550 */}
         <link
           href="/static/favicons/site.webmanifest"
           rel="manifest"

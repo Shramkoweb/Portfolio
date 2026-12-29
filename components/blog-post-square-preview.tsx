@@ -40,7 +40,6 @@ export function BlogPostSquarePreview(props: BlogPostPreviewProps) {
           </h3>
           {isNew && <Badge label="New" />}
         </div>
-        {/* `invisible` keeps the row's height when there is no count to show. */}
         <div
           className={clsx(
             'flex items-center text-gray-500 dark:text-gray-400',

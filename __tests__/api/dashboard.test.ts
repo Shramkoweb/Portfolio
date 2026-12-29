@@ -45,7 +45,6 @@ describe('API /api/dashboard', () => {
       stars: 42,
       followers: 100,
     });
-    // Both succeeded → long cache
     expect(response.headers.get('Cache-Control')).toBe(
       's-maxage=300, stale-while-revalidate=3600',
     );
@@ -60,7 +59,6 @@ describe('API /api/dashboard', () => {
 
     expect(captureRequestError).toHaveBeenCalledTimes(1);
     expect(jest.mocked(captureRequestError).mock.calls[0]![0]).toBe(error);
-    // Views fallback to 0
     expect(await response.json()).toEqual({
       totalViews: 0,
       stars: 10,

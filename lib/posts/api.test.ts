@@ -62,7 +62,6 @@ const DEFAULT_MATTER_RESULT = {
   content: 'Test content',
 };
 
-// Configurable mock — tests can override return value via matter.mockReturnValue
 jest.mock('gray-matter', () => {
   const fn = jest.fn(() => DEFAULT_MATTER_RESULT);
   return { __esModule: true, default: fn };

@@ -5,10 +5,8 @@ import type { AllViewsResponse, Views } from '@/lib/types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SEEN_KEY = 'views:seen';
-// Set to '1' in a browser to stop it counting views (e.g. the author's own).
 const IGNORE_KEY = 'views:ignore';
 
-// 'trunc' so a rounded count never overstates the real one (1,299 → 1.2K).
 const countFormat = new Intl.NumberFormat('en', {
   notation: 'compact',
   roundingMode: 'trunc',
@@ -30,7 +28,6 @@ function readSeen(now = Date.now()): SeenViews {
       window.localStorage.getItem(SEEN_KEY) ?? '{}',
     );
     if (!parsed || typeof parsed !== 'object') return Object.create(null);
-    // No prototype, so a slug like "constructor" isn't already "seen".
     const fresh: SeenViews = Object.create(null);
     for (const [slug, entry] of Object.entries(
       parsed as Record<string, { at?: unknown; total?: unknown } | null>,
@@ -55,9 +52,7 @@ function writeSeen(slug: string, total: number) {
     const seen = readSeen(now);
     seen[slug] = { at: now, total };
     window.localStorage.setItem(SEEN_KEY, JSON.stringify(seen));
-  } catch {
-    // Storage blocked: fall back to counting every visit.
-  }
+  } catch {}
 }
 
 function isIgnored(): boolean {
@@ -68,10 +63,6 @@ function isIgnored(): boolean {
   }
 }
 
-/**
- * Counts one view per browser per slug per day. Resolves to the fresh total,
- * or undefined when the view was not counted (already seen, ignored, failed).
- */
 export async function registerView(slug: string): Promise<number | undefined> {
   if (isIgnored() || readSeen()[slug]) return undefined;
 
@@ -92,10 +83,6 @@ function isVisible(doc: VisibleDocument) {
   return !doc.prerendering && doc.visibilityState === 'visible';
 }
 
-/**
- * Runs `callback` once the page is shown to the reader, so prerendered pages
- * and background tabs don't count as views. Returns a cancel function.
- */
 export function whenVisible(callback: () => void): () => void {
   const doc = document as VisibleDocument;
   if (isVisible(doc)) {
@@ -122,11 +109,6 @@ function highest(...counts: (number | undefined)[]): number | undefined {
   return known.length ? Math.max(...known) : undefined;
 }
 
-/**
- * Reads view counts from the shared, CDN-cached `/api/views` map, floored by
- * what this browser saw when it registered a view. Counts only grow, so the
- * highest value is the freshest: the list never shows less than the post did.
- */
 export function useViewCounts() {
   const { cache } = useSWRConfig();
   const { data, error, isLoading } = useSWR<AllViewsResponse>(
@@ -134,7 +116,6 @@ export function useViewCounts() {
     fetcher,
   );
   const views = data?.views;
-  // Wait for the map so the first client render matches the server HTML.
   const seen: SeenViews = views ? readSeen() : Object.create(null);
 
   const getViews = (slug: string): number | undefined => {

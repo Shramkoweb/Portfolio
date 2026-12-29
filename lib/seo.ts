@@ -37,21 +37,16 @@ interface ArticleDetails {
 interface PageMetadata {
   title: string;
   description: string;
-  /** Site-relative path, e.g. `/blog`. Omit only where the URL is unknown (404). */
   path?: string;
   socialTitle?: string;
   socialDescription?: string;
   image?: SocialImage;
   keywords?: string;
   robots?: string;
-  /** The page has a Markdown twin at `${path}.md`. */
   markdown?: boolean;
   article?: ArticleDetails;
 }
 
-// Nested metadata fields replace their parent's instead of merging, so every
-// page states the whole set through this builder rather than inheriting part
-// of it from the root layout.
 export function buildMetadata({
   title,
   description,
@@ -64,7 +59,6 @@ export function buildMetadata({
   markdown = false,
   article,
 }: PageMetadata): Metadata {
-  // The home page is `${SITE_URL}/`; every other path has no trailing slash.
   const url = path === undefined ? undefined : `${SITE_URL}${path}`;
 
   return {

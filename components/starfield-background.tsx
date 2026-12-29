@@ -13,7 +13,6 @@ const Starfield = dynamic(
 
 export function StarfieldBackground() {
   const starfieldEnabled = useStarfieldEnabled();
-  // Separate queries: a browser without forced-colors would fail a combined one.
   const wide = useMediaQuery(MEDIA_QUERIES.lg);
   const forcedColors = useMediaQuery('(forced-colors: active)');
 

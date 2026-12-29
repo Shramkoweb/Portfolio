@@ -7,8 +7,8 @@ import { calendarDurationBetween } from '@/lib/calendar';
 
 const CAREER_START_DATE = new Date('2018-08-01');
 
-function subscribeToClock() {
-  return function unsubscribe() {}; // the value only changes at midnight
+function neverResubscribe() {
+  return function unsubscribe() {};
 }
 
 function getFormattedDuration() {
@@ -20,17 +20,15 @@ function getFormattedDuration() {
   return `${years}y, ${months}m, ${days}d`;
 }
 
-// The page is statically prerendered, so a day-precise value baked into the
-// HTML would mismatch on hydration.
-function getServerSnapshot() {
+function omitFromPrerenderedHtml() {
   return undefined;
 }
 
 export function TimeAsSoftwareEngineer() {
   const formattedDuration = useSyncExternalStore<string | undefined>(
-    subscribeToClock,
+    neverResubscribe,
     getFormattedDuration,
-    getServerSnapshot,
+    omitFromPrerenderedHtml,
   );
 
   return (

@@ -8,8 +8,6 @@ import { getSnippetsMetadata } from '@/lib/snippets/api';
 
 const CONTENT_ENTRY = /^- \[(.+)\]\(\S+\/(?:blog|snippets)\/[^)\s]+\): /;
 
-// llms.txt links to Markdown, as its convention asks: several agents never
-// send `Accept: text/markdown`. llms-full.txt is curated and links to pages.
 describe.each([
   { file: 'llms.txt', extension: '.md' },
   { file: 'llms-full.txt', extension: '' },

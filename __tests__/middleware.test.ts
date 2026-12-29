@@ -5,7 +5,6 @@ import { NextRequest } from 'next/server';
 
 import { config, middleware } from '../middleware';
 
-// Next's own matcher compiler; it is exported at runtime but not typed.
 const { getMiddlewareMatchers } = jest.requireActual<{
   getMiddlewareMatchers: (
     matcher: unknown,
@@ -97,5 +96,12 @@ describe('middleware', () => {
     expect(matchers.some(({ regexp }) => new RegExp(regexp).test(path))).toBe(
       true,
     );
+  });
+
+  it('stays off the Sentry tunnel, where it breaks client events', () => {
+    const matchers = getMiddlewareMatchers(config.matcher, {});
+    expect(
+      matchers.some(({ regexp }) => new RegExp(regexp).test('/relay')),
+    ).toBe(false);
   });
 });

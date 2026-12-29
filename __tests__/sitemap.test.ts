@@ -17,7 +17,6 @@ import { getPostsMetadata } from '@/lib/posts/api';
 import { getCategories } from '@/lib/posts/utils';
 import { getSnippetsMetadata } from '@/lib/snippets/api';
 
-// The sitemap reads the guides' dates from their pages, which import images.
 jest.mock(
   '../public/static/images/quizlet-list/quizlet-quicklist-reading.png',
   () => ({}),

@@ -13,14 +13,10 @@ type Probe = {
   method?: string;
   headers?: Record<string, string>;
   data?: string;
-  // 'text' stores the body, 'hash' its digest; HTML documents are compared
-  // structurally by html.spec.ts, so they store nothing here.
   body?: 'text' | 'hash';
   label?: string;
 };
 
-// Headers that describe one particular response or the server build rather
-// than the site's behavior.
 const VOLATILE_HEADERS = new Set([
   'date',
   'etag',
@@ -32,8 +28,6 @@ const VOLATILE_HEADERS = new Set([
   'content-encoding',
 ]);
 
-// The App Router varies every document on its own request headers, in
-// addition to whatever the site sets.
 const ROUTER_VARY = new Set([
   'rsc',
   'next-router-state-tree',
@@ -71,8 +65,6 @@ async function probe(request: APIRequestContext, probes: Probe[]) {
       data,
       maxRedirects: 0,
     });
-    // An HTML document embeds build-specific asset names; html.spec.ts
-    // compares documents structurally instead.
     const isHtml = response.headers()['content-type']?.includes('text/html');
     const bytes = body && !isHtml ? await response.body() : null;
     const key =
@@ -105,11 +97,9 @@ const blockedBot = userAgents.find(({ blocked }) => blocked)!;
 const allowedBot = userAgents.find(({ blocked }) => !blocked)!;
 
 const groups: Record<string, Probe[]> = {
-  // Status, caching and security headers of every page.
   pages: [...pages, ...notFoundPages].map((path) => ({ path })),
 
   routing: [
-    // Redirects from next.config.js.
     { path: '/blog/category/clean%20code' },
     { path: '/snippets/bem-classes' },
     { path: '/static/serhii-shramko-resume.pdf' },
@@ -118,7 +108,6 @@ const groups: Record<string, Probe[]> = {
     { path: '/blog/category/useful-resources' },
     { path: '/blog/category/jamstack' },
     { path: '/rebookmark' },
-    // Trailing slashes and case.
     { path: '/blog/' },
     { path: '/about/' },
     { path: `${post}/` },
@@ -230,9 +219,6 @@ const groups: Record<string, Probe[]> = {
     { path, method: 'DELETE', body: 'text' },
   ]),
 
-  // The database is unreachable here, so these record validation, method and
-  // origin handling, and how a storage failure is reported. Success paths are
-  // covered by the Jest suite with a mocked client.
   api: [
     { path: '/api/views', body: 'text' },
     { path: '/api/views', method: 'POST', body: 'text' },
@@ -315,8 +301,6 @@ const groups: Record<string, Probe[]> = {
     { path: '/api' },
   ],
 
-  // Training crawlers get the policy response from the middleware everywhere
-  // except the paths its matcher excludes.
   bots: [blockedBot, allowedBot].flatMap(({ name, userAgent }): Probe[] =>
     [
       '/',

@@ -25,8 +25,6 @@ describe('ThemeChanger', () => {
     const button = screen.getByRole('button', {
       name: 'Switch to light mode',
     });
-    // The label already says what a press does; a pressed state would
-    // contradict it.
     expect(button).not.toHaveAttribute('aria-pressed');
 
     await user.click(button);

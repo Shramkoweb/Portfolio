@@ -57,10 +57,7 @@ function getContentDate(path: string) {
   return updated.toISOString();
 }
 
-/** Throwing on a bad date fails the build, before a wrong lastmod is served. */
 function contentEntries(directory: string, route: (slug: string) => string) {
-  // Runs only while the build prerenders the sitemap, so the server bundle
-  // needs none of these files; without the hint it would trace the whole repo.
   const root = join(/* turbopackIgnore: true */ process.cwd(), directory);
 
   return readdirSync(root)
@@ -88,14 +85,11 @@ function guideEntry(path: string, { openGraph }: Metadata) {
 }
 
 function entry(path: string, lastModified?: string) {
-  // The home page is listed without its trailing slash, like its canonical.
   const url = `${SITE_URL}${path === '/' ? '' : path}`;
 
   return lastModified ? { url, lastModified } : { url };
 }
 
-// `lastModified` is set only where the page declares a date: search engines
-// stop trusting it on a site that reports build times.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const categories = getCategories(await getPostsMetadata());
 
@@ -115,7 +109,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry(Routes.Snippets()),
     ...contentEntries('_snippets', Routes.Snippet),
     entry(Routes.QuizletList()),
-    // The page keeps this date inside its JSON-LD; a test compares the two.
     entry('/quizlet-list/privacy-policy', '2024-10-30'),
     guideEntry(Routes.QuizletChromeExtension(), quizletChromeExtension),
     guideEntry(Routes.QuizletImportCsv(), quizletImportCsv),

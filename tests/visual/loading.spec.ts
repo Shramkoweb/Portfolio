@@ -1,6 +1,5 @@
 import { expect, test, visit } from './fixtures';
 
-// What a page downloads before anyone asks for it.
 test('only the header prefetches pages nobody pointed at', async ({ page }) => {
   const prefetched = new Set<string>();
   page.on('request', (request) => {
@@ -44,7 +43,6 @@ test('an anchor link does not fetch its own page', async ({ page }) => {
 
 for (const reducedMotion of ['reduce', 'no-preference'] as const) {
   test.describe(`motion: ${reducedMotion}`, () => {
-    // Short enough to leave the video below the fold.
     test.use({ reducedMotion, viewport: { width: 1280, height: 500 } });
     test('the demo video loads in view and respects the preference', async ({
       page,

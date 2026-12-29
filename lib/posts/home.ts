@@ -13,7 +13,6 @@ import { generateGradient } from '@/lib/utils';
 const PLAIN_CARD =
   'bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800';
 
-// Only what a card shows crosses to the client, not the whole frontmatter.
 function toCard(post: PostMetadata, classNames?: string): PostCard {
   const { slug, heading } = post.data;
 
@@ -21,8 +20,6 @@ function toCard(post: PostMetadata, classNames?: string): PostCard {
     slug,
     heading,
     classNames: classNames ?? generateGradient(slug),
-    // Decided on the server: a browser clock past the window would disagree
-    // with the prerendered badge.
     isNew: isNewPost(post),
   };
 }

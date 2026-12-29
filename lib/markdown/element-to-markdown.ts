@@ -20,7 +20,6 @@ function convertLink(children: string, { href }: Props): string {
   const label = children.trim();
   const url = new URL(String(href), SITE_URL).href;
   const [, hashes, title] = /^(#+ )(.+)$/.exec(label) ?? [];
-  // Markdown has no link around a heading, only a link inside one.
   return title
     ? block(`${hashes}[${title}](${url})`, {})
     : `[${label}](${url})`;
@@ -40,13 +39,11 @@ const TAGS: Record<string, Convert> = {
   h2: heading(2),
   h3: heading(3),
   hr: () => block('---', {}),
-  // Indented, so that blocks inside an item stay part of it.
   li: (children) => `- ${tidy(children).replace(/\n(?=[^\n])/g, '\n  ')}\n`,
   ol: block,
   p: block,
   section: block,
   span: inline,
-  // Spaces belong outside the markers: `** 100 million**` is not bold.
   strong: (children) =>
     children.replace(/^(\s*)([\s\S]*?)(\s*)$/, '$1**$2**$3'),
   time: inline,
@@ -72,7 +69,6 @@ async function convertChildren(children: ReactNode[]): Promise<string> {
   let result = '';
   let previous: ReactNode;
   for (const child of children) {
-    // Styles, not text, keep neighbouring elements apart on the page.
     if (
       isValidElement(previous) &&
       isValidElement(child) &&
@@ -97,8 +93,6 @@ async function convert(node: ReactNode): Promise<string> {
   }
 
   const { props } = node;
-  // Not only what its type says: React's own components, such as Suspense, are
-  // symbols.
   const type: unknown = node.type;
   if (type === JsonLd) return '';
   if (type === Image) return convertImage(props);
@@ -115,11 +109,6 @@ async function convert(node: ReactNode): Promise<string> {
   );
 }
 
-/**
- * Markdown for a page whose text lives in its JSX, so the page stays the only
- * copy. Only server components can be rendered this way; anything else throws
- * and fails the build.
- */
 export async function elementToMarkdown(element: ReactNode): Promise<string> {
   return `${tidy(await convert(element))}\n`;
 }
