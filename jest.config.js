@@ -36,6 +36,8 @@ const config = {
     '/node_modules/',
     '/.next/',
     '/.next-visual/',
+    // Needs Docker: `pnpm test:db`.
+    '/__tests__/db/',
     '/__tests__/helpers/',
     '/tests/',
   ],
