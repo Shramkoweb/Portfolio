@@ -38,7 +38,7 @@ in the repo, so a post ships through the same pipeline as a code change.
 | Data          | Prisma with `@prisma/adapter-pg`, Postgres (Neon in production)      |
 | State / Fetch | SWR                                                                  |
 | Monitoring    | Sentry, Checkly, UptimeRobot, Vercel Analytics                       |
-| Testing       | Jest, Testing Library, Playwright (Chromium)                         |
+| Testing       | Jest, Testing Library, Playwright (Chromium), axe                    |
 | Tooling       | oxlint, Fallow, oxfmt, commitlint, pnpm                              |
 | Hosting       | Vercel                                                               |
 
@@ -145,7 +145,8 @@ The harness covers behavior and UI states, not full-page screenshots of content.
 baselines capture small UI regions on mobile and desktop, in light and dark themes, plus
 the Open Graph images. Behavior tests exercise interactive flows such as search, theme
 switching, sharing, reactions and API loading and error states, and check redirects,
-headers and API error responses. The specs in [`tests/visual/`](tests/visual) are the
+headers and API error responses. An accessibility spec runs axe against WCAG 2.2 AA on
+every page template in both themes and checks keyboard focus. The specs in [`tests/visual/`](tests/visual) are the
 full list.
 
 For a shorter feedback loop, select a project, file or test:
