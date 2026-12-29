@@ -7,6 +7,10 @@ import { Post, PostCategory, PostMetadata } from '@/lib/types';
 
 jest.mock('@/lib/posts/api');
 jest.mock('@/components/categories');
+jest.mock('@/lib/views', () => ({
+  ...jest.requireActual('@/lib/views'),
+  useViewCounts: () => ({ getViews: () => 0, isLoading: false }),
+}));
 
 const CATEGORIES = [PostCategory.JS, PostCategory.React];
 const POSTS: Post[] = [
