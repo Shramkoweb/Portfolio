@@ -1,6 +1,9 @@
 import rehypeShikiFromHighlighter from '@shikijs/rehype/core';
 import { transformerStyleToClass } from '@shikijs/transformers';
-import { serialize } from 'next-mdx-remote/serialize';
+import {
+  compileMDX as compileRemoteMDX,
+  type MDXRemoteProps,
+} from 'next-mdx-remote/rsc';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeCodeTitles from 'rehype-code-titles';
 import rehypeSlug from 'rehype-slug';
@@ -52,61 +55,60 @@ const highlighterPromise = getSingletonHighlighter({
 // the page data. Nothing else on the site uses classes starting with `_`.
 const transformer = transformerStyleToClass({ classPrefix: '_' });
 const highlightCache = new Map();
-const STRING_LITERAL = /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g;
 
-export async function compileMDX(content: string) {
+/**
+ * Compiles and renders MDX on the server, so the browser gets markup and never
+ * the source or a compiler.
+ */
+export async function compileMDX(
+  source: string,
+  components: MDXRemoteProps['components'],
+) {
   const highlighter = await highlighterPromise;
   let headings: Heading[] = [];
 
-  const mdx = await serialize(content, {
-    mdxOptions: {
-      remarkPlugins: [remarkGfm],
-      rehypePlugins: [
-        rehypeImageSize,
-        rehypeSlug,
-        () => (tree: HastNode) => {
-          headings = collectHeadings(tree);
-        },
-        rehypeCodeTitles,
-        [
-          rehypeShikiFromHighlighter,
-          highlighter,
-          {
-            themes: {
-              light: 'github-light',
-              dark: 'github-dark',
-            },
-            defaultColor: false,
-            transformers: [transformer],
-            cache: highlightCache,
+  const { content } = await compileRemoteMDX({
+    source,
+    components,
+    options: {
+      mdxOptions: {
+        remarkPlugins: [remarkGfm],
+        rehypePlugins: [
+          rehypeImageSize,
+          rehypeSlug,
+          () => (tree: HastNode) => {
+            headings = collectHeadings(tree);
           },
-        ],
-        [
-          rehypeAutolinkHeadings,
-          {
-            behavior: 'wrap',
-            properties: {
-              className: ['anchor'],
+          rehypeCodeTitles,
+          [
+            rehypeShikiFromHighlighter,
+            highlighter,
+            {
+              themes: {
+                light: 'github-light',
+                dark: 'github-dark',
+              },
+              defaultColor: false,
+              transformers: [transformer],
+              cache: highlightCache,
             },
-          },
+          ],
+          [
+            rehypeAutolinkHeadings,
+            {
+              behavior: 'wrap',
+              properties: {
+                className: ['anchor'],
+              },
+            },
+          ],
         ],
-      ],
-      format: 'mdx',
+        format: 'mdx',
+      },
     },
   });
 
-  // Indentation is about a quarter of the page data. Dropping it is safe because
-  // serialize blocks JS by default, so the output is generated code whose string
-  // literals escape their newlines; only a template literal could span lines.
-  // Backticks inside strings are common (code blocks), so only one outside a
-  // string literal skips the strip. Don't pass `blockJS: false` without
-  // revisiting this: user JS could bring regex literals the scanner can't see.
-  const code = mdx.compiledSource.replace(STRING_LITERAL, '');
-  if (!code.includes('`')) {
-    mdx.compiledSource = mdx.compiledSource.replace(/\n[ \t]+/g, '\n');
-  }
-
   const shikiCSS = transformer.getCSS();
 
-  return { mdx, shikiCSS, headings };
+  return { content, shikiCSS, headings };
 }

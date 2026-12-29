@@ -7,8 +7,9 @@
     "react-dom",
     // Tailwind consumes this plugin while compiling styles/globals.css.
     "@tailwindcss/typography",
-    // MDX compilation only runs in getStaticProps: both content routes use
-    // fallback: false without revalidation. Revisit if they adopt SSR or ISR.
+    // MDX compilation only runs while the build prerenders: both content routes
+    // set dynamicParams = false without revalidation. Revisit if they adopt
+    // dynamic rendering or ISR.
     "@shikijs/rehype",
     "@shikijs/transformers",
     "rehype-autolink-headings",
