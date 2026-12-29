@@ -47,7 +47,7 @@ describe('API /api/views', () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ views: { a: 10, b: 0 } });
     expect(response.headers.get('Cache-Control')).toBe(
-      's-maxage=60, stale-while-revalidate=120, stale-if-error=86400',
+      's-maxage=60, stale-while-revalidate=86400, stale-if-error=86400',
     );
   });
 
