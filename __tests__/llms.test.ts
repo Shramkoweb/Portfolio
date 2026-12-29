@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { SITE_URL } from '@/lib/constants';
@@ -8,7 +8,12 @@ import { getSnippetsMetadata } from '@/lib/snippets/api';
 
 const CONTENT_ENTRY = /^- \[(.+)\]\(\S+\/(?:blog|snippets)\/[^)\s]+\): /;
 
-describe.each(['llms.txt', 'llms-full.txt'])('public/%s', (file) => {
+// llms.txt links to Markdown, as its convention asks: several agents never
+// send `Accept: text/markdown`. llms-full.txt is curated and links to pages.
+describe.each([
+  { file: 'llms.txt', extension: '.md' },
+  { file: 'llms-full.txt', extension: '' },
+])('public/$file', ({ file, extension }) => {
   const lines = readFileSync(join(process.cwd(), 'public', file), 'utf8').split(
     '\n',
   );
@@ -23,7 +28,7 @@ describe.each(['llms.txt', 'llms-full.txt'])('public/%s', (file) => {
       ...snippets.map(({ data }) => ({ ...data, type: 'snippets' })),
     ].map(
       ({ title, type, slug, description }) =>
-        `- [${title}](${SITE_URL}/${type}/${slug}): ${description}`,
+        `- [${title}](${SITE_URL}/${type}/${slug}${extension}): ${description}`,
     );
 
     expect(lines.filter((line) => CONTENT_ENTRY.test(line)).sort()).toEqual(
@@ -48,4 +53,23 @@ describe.each(['llms.txt', 'llms-full.txt'])('public/%s', (file) => {
 
     expect(sections).toEqual(sorted);
   });
+});
+
+it('public/llms.txt links to the Markdown twin of every project page it lists', () => {
+  const llms = readFileSync(join(process.cwd(), 'public/llms.txt'), 'utf8');
+  const projects = llms.slice(
+    llms.indexOf('## Projects'),
+    llms.indexOf('## Blog Posts'),
+  );
+  const paths = [
+    ...projects.matchAll(/\]\(https:\/\/shramko\.dev(\S+)\): /g),
+  ].map(([, path]) => path);
+
+  expect(paths.length).toBeGreaterThan(0);
+  for (const path of paths) {
+    expect([path, existsSync(join(process.cwd(), 'public', path))]).toEqual([
+      expect.stringMatching(/\.md$/),
+      true,
+    ]);
+  }
 });
