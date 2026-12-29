@@ -1,71 +1,69 @@
-import Head from 'next/head';
+import type { Metadata } from 'next';
 
-import { PageMeta } from '@/components/page-meta';
+import { JsonLd } from '@/components/json-ld';
 import { QUIZLET_APP_OG_IMAGE } from '@/lib/constants';
-import { serializeJsonLd } from '@/lib/schema';
+import { buildMetadata } from '@/lib/seo';
 
-function PrivacyPolicy() {
+export const metadata: Metadata = {
+  ...buildMetadata({
+    title: 'Privacy Policy | Quizlet QuickList Web Extension',
+    description:
+      'Privacy policy for the Quizlet QuickList Web Extension. Learn how we handle your data and keep your privacy secure.',
+    path: '/quizlet-list/privacy-policy',
+    socialDescription:
+      'This is the privacy policy for the Quizlet QuickList Web Extension, explaining what data is collected, how it is used, and your rights as a user.',
+    image: {
+      url: QUIZLET_APP_OG_IMAGE,
+      width: 880,
+      height: 560,
+      type: 'image/jpeg',
+      alt: 'Quizlet QuickList browser extension',
+    },
+    keywords:
+      'privacy policy, Quizlet QuickList, Web extension, Web extension user data, permissions, security',
+  }),
+  authors: [{ name: 'Serhii Shramko' }],
+};
+
+export default function PrivacyPolicy() {
   return (
     <>
-      <PageMeta
-        title="Privacy Policy | Quizlet QuickList Web Extension"
-        description="Privacy policy for the Quizlet QuickList Web Extension. Learn how we handle your data and keep your privacy secure."
-        socialDescription="This is the privacy policy for the Quizlet QuickList Web Extension, explaining what data is collected, how it is used, and your rights as a user."
-        image={{
-          url: QUIZLET_APP_OG_IMAGE,
-          width: 880,
-          height: 560,
-          type: 'image/jpeg',
-          alt: 'Quizlet QuickList browser extension',
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: 'Privacy Policy | Quizlet QuickList Web Extension',
+          description:
+            'Privacy policy for the Quizlet QuickList Web Extension explaining how we handle user data and privacy.',
+          url: 'https://shramko.dev/quizlet-list/privacy-policy',
+          inLanguage: 'en',
+          datePublished: '2024-10-30',
+          dateModified: '2024-10-30',
+          author: {
+            '@type': 'Person',
+            '@id': 'https://shramko.dev/#person',
+            name: 'Serhii Shramko',
+            url: 'https://shramko.dev/about',
+          },
+          breadcrumb: {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Quizlet QuickList',
+                item: 'https://shramko.dev/quizlet-list',
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Privacy Policy',
+                item: 'https://shramko.dev/quizlet-list/privacy-policy',
+              },
+            ],
+          },
         }}
       />
-      <Head>
-        <meta
-          content="privacy policy, Quizlet QuickList, Web extension, Web extension user data, permissions, security"
-          name="keywords"
-          key="keywords"
-        />
-        <meta name="author" content="Serhii Shramko" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd({
-              '@context': 'https://schema.org',
-              '@type': 'WebPage',
-              name: 'Privacy Policy | Quizlet QuickList Web Extension',
-              description:
-                'Privacy policy for the Quizlet QuickList Web Extension explaining how we handle user data and privacy.',
-              url: 'https://shramko.dev/quizlet-list/privacy-policy',
-              inLanguage: 'en',
-              datePublished: '2024-10-30',
-              dateModified: '2024-10-30',
-              author: {
-                '@type': 'Person',
-                '@id': 'https://shramko.dev/#person',
-                name: 'Serhii Shramko',
-                url: 'https://shramko.dev/about',
-              },
-              breadcrumb: {
-                '@type': 'BreadcrumbList',
-                itemListElement: [
-                  {
-                    '@type': 'ListItem',
-                    position: 1,
-                    name: 'Quizlet QuickList',
-                    item: 'https://shramko.dev/quizlet-list',
-                  },
-                  {
-                    '@type': 'ListItem',
-                    position: 2,
-                    name: 'Privacy Policy',
-                    item: 'https://shramko.dev/quizlet-list/privacy-policy',
-                  },
-                ],
-              },
-            }),
-          }}
-        />
-      </Head>
       <section className="flex flex-col justify-center items-start max-w-3xl border-gray-200 dark:border-gray-700 mx-auto pb-16">
         <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-4 text-black dark:text-white">
           Privacy Policy - Quizlet QuickList Web Extension
@@ -198,5 +196,3 @@ function PrivacyPolicy() {
     </>
   );
 }
-
-export default PrivacyPolicy;
