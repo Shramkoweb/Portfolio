@@ -65,7 +65,6 @@ describe('generateGradient', () => {
   });
 
   it('should ensure from and to colors have sufficient contrast', () => {
-    // Run many slugs — none should have from/to within 1 index of each other
     const slugs = Array.from({ length: 50 }, (_, i) => `test-slug-${i}`);
 
     for (const slug of slugs) {
@@ -74,7 +73,6 @@ describe('generateGradient', () => {
       const fromColor = parts[1]!;
       const toColor = parts[3]!;
 
-      // from and to should not be identical
       const fromBase = fromColor.replace('from-', '');
       const toBase = toColor.replace('to-', '');
       expect(fromBase).not.toBe(toBase);

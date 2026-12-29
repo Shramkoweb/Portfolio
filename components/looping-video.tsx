@@ -12,15 +12,11 @@ type LoopingVideoProps = Pick<
   height: number;
 };
 
-/**
- * A silent clip that plays like an animated image. It starts, and is
- * downloaded, only once it scrolls into view, and stays on its poster for
- * visitors who ask for reduced motion. `controls` lets everyone pause it.
- */
+function keepPosterWhenPlaybackIsRefused() {}
+
 export function LoopingVideo({ src, children, ...props }: LoopingVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
 
-  // `autoPlay` would ignore both the viewport and the motion preference.
   useEffect(() => {
     const video = ref.current;
     if (
@@ -32,10 +28,8 @@ export function LoopingVideo({ src, children, ...props }: LoopingVideoProps) {
 
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
-      // Once: scrolling back must not restart what the visitor paused.
       observer.disconnect();
-      // Refused in some power-saving modes; the poster and controls remain.
-      video.play().catch(() => {});
+      video.play().catch(keepPosterWhenPlaybackIsRefused);
     });
     observer.observe(video);
 

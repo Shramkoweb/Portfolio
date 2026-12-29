@@ -5,8 +5,6 @@ import { notFoundPages, pages } from './routes';
 import { snapshotDocument } from './snapshot';
 import { check, skipMissingWhenRecording } from './store';
 
-// What a reader gets after hydration, with the API fixtures answering: the
-// live document and a full-page screenshot, per viewport and theme.
 for (const [path, status] of [
   ...pages.map((page) => [page, 200] as const),
   ...notFoundPages.map((page) => [page, 404] as const),
@@ -15,7 +13,6 @@ for (const [path, status] of [
     const served = await page.request.get(path);
     skipMissingWhenRecording(path, status, served.status());
     await visit(page, path, status);
-    // View counts, reactions and lazily loaded chunks have all arrived.
     await page.waitForLoadState('networkidle');
     await page.evaluate(
       () =>
@@ -29,7 +26,6 @@ for (const [path, status] of [
     check(`rendered-head/${group}`, path, head);
     check(`rendered-dom/${group}`, path, `${dom}\n`);
 
-    // Images below the fold load lazily; a full-page screenshot needs them all.
     await page.evaluate(async () => {
       for (const image of document.images) image.loading = 'eager';
       await Promise.all(

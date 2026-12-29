@@ -16,7 +16,6 @@ export const filterByFeatured = (post: Post | PostMetadata) =>
 
 const NEW_POST_WINDOW_DAYS = 14;
 
-/** Future dates count as new, so a scheduled post is marked before it is due. */
 export const isNewPost = (
   post: Post | PostMetadata,
   now: Date = new Date(),
@@ -42,7 +41,6 @@ export const filterByAdvanceReact = (post: Post | PostMetadata) =>
     .map((category) => category.toLowerCase())
     .includes(PostCategory.AdvancedReact.toLowerCase());
 
-/** Every category in use, in the order the posts mention them. */
 export const getCategories = (posts: PostMetadata[]): PostCategory[] => [
   ...new Set(posts.flatMap((post) => post.data.categories)),
 ];
@@ -53,7 +51,6 @@ const toPostLink = ({
   data: { slug, heading },
 }: Post | PostMetadata): PostLink => ({ slug, heading });
 
-/** What a post list shows; everything else in the frontmatter stays on the server. */
 export type PostPreview = {
   data: Pick<PostMetadata['data'], 'slug' | 'heading' | 'description'>;
 };
@@ -69,7 +66,6 @@ export type SeriesPosition = {
   next: PostLink | null;
 };
 
-/** Reading order is publish order, so a new post joins the series without extra frontmatter. */
 export const getAdvancedReactSeries = <T extends Post | PostMetadata>(
   posts: T[],
 ): T[] =>
@@ -114,7 +110,6 @@ export const parsePostDate = (
   return Number.isNaN(timestamp) ? null : timestamp;
 };
 
-/** UTC: the prerendered day must not shift with the reader's timezone. */
 export const formatPostDate = (timestamp: number): string =>
   new Date(timestamp).toLocaleDateString('en-us', {
     dateStyle: 'medium',

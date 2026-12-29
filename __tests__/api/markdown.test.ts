@@ -10,8 +10,6 @@ import { getSnippetSlugs } from '@/lib/snippets/api';
 import * as route from '../../app/api/markdown/[...path]/route';
 import { createContext, createRequest } from '../helpers/api-mocks';
 
-// The page imports its photos, which Jest cannot load. The build renders the
-// real one and fails if it has no Markdown form.
 jest.mock('@/app/about/page', () => ({
   __esModule: true,
   metadata: { title: 'About | Test', description: 'About description' },
@@ -121,7 +119,6 @@ describe('API /api/markdown/[...path]', () => {
     );
   });
 
-  // Next answers 404 for any path that is not in this list.
   it('prerenders exactly the published content and the index pages', async () => {
     const paths = (await route.generateStaticParams()).map(({ path }) =>
       path.join('/'),

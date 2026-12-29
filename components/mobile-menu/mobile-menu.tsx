@@ -26,9 +26,7 @@ const ITEM_CLASS =
 
 export function MobileMenu() {
   const pathname = usePathname();
-  // The menu belongs to the page it was opened on, so a navigation closes it.
   const [openedOn, setOpenedOn] = useState<string | null>(null);
-  // Forgotten as soon as that page is left, or coming back would reopen it.
   if (openedOn !== null && openedOn !== pathname) setOpenedOn(null);
   const isMenuOpen = openedOn === pathname;
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -36,7 +34,6 @@ export function MobileMenu() {
   useEffect(() => {
     if (!isMenuOpen) return;
 
-    // The menu covers everything below the header.
     const covered = document.querySelectorAll('main, footer');
 
     function handleKeyDown(event: KeyboardEvent) {
@@ -60,8 +57,7 @@ export function MobileMenu() {
     setOpenedOn(isMenuOpen ? null : pathname);
   }
 
-  function handleLinkClick(href: string) {
-    // A link to the current page leaves the pathname as it is.
+  function closeIfAlreadyOn(href: string) {
     if (href === pathname) setOpenedOn(null);
   }
 
@@ -93,23 +89,21 @@ export function MobileMenu() {
               <Link
                 href={href}
                 className="flex w-auto pb-4"
-                onClick={() => handleLinkClick(href)}
+                onClick={() => closeIfAlreadyOn(href)}
               >
                 {text}
               </Link>
             </li>
           ))}
           <li className={ITEM_CLASS}>
-            <Link
+            <a
               href={Routes.Resume()}
-              // A Link in view is prefetched as a page, and this one is a file.
-              prefetch={false}
               download
               className="flex w-auto pb-4"
               title="PDF document. Serhii Shramko - Resume. 105 KB"
             >
               Resume
-            </Link>
+            </a>
           </li>
         </ul>
       )}

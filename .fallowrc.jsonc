@@ -1,30 +1,20 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
-  // Hooks for coding agents: scripts run by path, with their own tests.
   "ignorePatterns": [".claude/**"],
   "entry": [
-    // Loaded through NODE_OPTIONS --require by tests/visual/server.mjs.
     "tests/visual/fixed-date.cjs",
-    // Named as a path by the bundler rules in next.config.js.
     "lib/scripts/sentry-client-loader.cjs",
-    // Injected by the parity suite while it takes screenshots.
     "tests/parity/screenshot.css",
   ],
   "overrides": [
     {
-      // API routes export one handler under every method they answer.
       "files": ["app/api/**/route.{ts,tsx}"],
       "rules": { "duplicate-export-aliases": "off" },
     },
   ],
   "ignoreDependencies": [
-    // Next.js requires this peer at runtime; only tests import it here.
     "react-dom",
-    // Only a type in .ncurc.cjs. The tool runs through npx.
     "npm-check-updates",
-    // MDX compilation only runs while the build prerenders: both content routes
-    // set dynamicParams = false without revalidation. Revisit if they adopt
-    // dynamic rendering or ISR.
     "@shikijs/rehype",
     "@shikijs/transformers",
     "rehype-autolink-headings",

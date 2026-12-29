@@ -44,14 +44,12 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/feed.xml"
-                  // A Link in view is prefetched as a page, and this one is a file.
-                  prefetch={false}
+                <a
+                  href={Routes.Feed()}
                   className="text-gray-600 transition-[color,transform] duration-200 ease-out-expo hover:text-gray-900 active:scale-[0.97] dark:text-gray-400 dark:hover:text-white"
                 >
                   RSS Feed
-                </Link>
+                </a>
               </li>
             </ul>
             <ul className="flex flex-col space-y-4">

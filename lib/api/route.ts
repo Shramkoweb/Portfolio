@@ -68,11 +68,6 @@ async function withEtag(
     : new Response(body, { status, headers });
 }
 
-/**
- * Reports an error the caller answers for. Next hands `onRequestError` only
- * the ones nobody caught, so anything caught in a route has to come through
- * here or it is never heard of.
- */
 export function reportApiError(error: unknown, request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   captureRequestError(
@@ -92,15 +87,6 @@ type Handler<Context> = (
   body: unknown,
 ) => Response | Promise<Response>;
 
-/**
- * Adds what Pages Router API routes did for every request and Route Handlers
- * do not: a malformed or oversized body is refused before the handler sees the
- * request, and responses carry an ETag, so feed readers and agents that poll
- * get a 304. An error the handler throws is reported and answered with a 500
- * that carries `errorHeaders`.
- * Export the result under every HTTP method the handler answers:
- * for a missing one Next sends its own empty 405.
- */
 export function apiRoute<Context>(
   handler: Handler<Context>,
   {
@@ -114,7 +100,6 @@ export function apiRoute<Context>(
       if (bodyParser) body = await parseBody(request);
     } catch (error) {
       if (!(error instanceof BodyError)) throw error;
-      // Encoded, because a string body would add a Content-Type.
       return new Response(new TextEncoder().encode(error.message), {
         status: error.status,
       });

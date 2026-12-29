@@ -2,16 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 import { describeRecording, PARITY_DIR, RECORD } from './recording.mjs';
 
-// Parity harness: `pnpm parity:record` saves what a commit serves and renders,
-// and a plain run fails on any difference from it. Unlike tests/visual it runs
-// on the host: both sides of a comparison render with the same fonts, so the
-// pinned Linux image is not needed.
-
-// Here and not in globalSetup, which only runs after the site is built. Workers
-// load this file too.
 if (!RECORD && !process.env.TEST_WORKER_INDEX) {
-  // It would overrule `updateSnapshots` below and write the changed site into
-  // the recording.
   if (process.argv.some((arg) => /^(?:-u|--update-snapshots)/.test(arg))) {
     throw new Error('Only `pnpm parity:record` writes to the recording.');
   }
@@ -25,6 +16,8 @@ const viewports = {
   desktop: { width: 1440, height: 900 },
   mobile: { width: 390, height: 844 },
 };
+
+const UNREACHABLE_DATABASE_URL = 'postgres://parity:parity@127.0.0.1:1/parity';
 
 export default defineConfig({
   testDir: '.',
@@ -64,7 +57,6 @@ export default defineConfig({
   projects: Object.entries(viewports).flatMap(([device, viewport]) =>
     (['light', 'dark'] as const).map((colorScheme) => ({
       name: `${device}-${colorScheme}`,
-      // Responses and prerendered HTML do not depend on the viewport or theme.
       testMatch:
         device === 'desktop' && colorScheme === 'light'
           ? '**/*.spec.ts'
@@ -79,8 +71,6 @@ export default defineConfig({
   ),
   webServer: {
     command: 'node tests/visual/server.mjs',
-    // The checkout being recorded or compared: record.mjs runs this config from
-    // a checkout of another commit.
     cwd: process.cwd(),
     url: baseURL,
     reuseExistingServer: false,
@@ -88,11 +78,8 @@ export default defineConfig({
     gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
     env: {
       VISUAL_PORT: port,
-      // An unroutable database and no GitHub token: DB-backed routes fail the
-      // same way on both sides instead of depending on the machine.
-      DATABASE_URL: 'postgres://parity:parity@127.0.0.1:1/parity',
+      DATABASE_URL: UNREACHABLE_DATABASE_URL,
       GITHUB_TOKEN: '',
-      // A developer's .env must not set one side apart, nor upload source maps.
       NEXT_PUBLIC_SENTRY_DSN: '',
       SENTRY_AUTH_TOKEN: '',
     },

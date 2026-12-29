@@ -28,7 +28,6 @@ for (const apiState of ['loading', 'error', 'empty'] as const) {
         if (path === '/' && apiState !== 'loading')
           await expect(page.locator('main .animate-pulse')).toHaveCount(0);
         if (path !== '/dashboard') {
-          // No placeholder glyphs: an unknown or zero count renders nothing.
           await expect(page.getByText('---', { exact: true })).toHaveCount(0);
           await expect(
             page.locator('main').getByText(/^[\d.]+K? views?$/),

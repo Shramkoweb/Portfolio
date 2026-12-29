@@ -9,7 +9,6 @@ function replayEarlyEvents() {
   window.removeEventListener('error', queueEarlyEvent);
   window.removeEventListener('unhandledrejection', queueEarlyEvent);
 
-  // Sentry hooks these two handlers, so replayed events get its usual filtering and grouping.
   for (const event of earlyEvents.splice(0)) {
     if ('reason' in event) {
       window.onunhandledrejection?.(event);
@@ -20,9 +19,13 @@ function replayEarlyEvents() {
   }
 }
 
+function preventFailedImportFromRequeueingItself() {}
+
 function startSentry() {
-  // An unhandled failure here would be queued as an early event and retried forever.
-  import('@/lib/sentry-client').then(replayEarlyEvents, () => {});
+  import('@/lib/sentry-client').then(
+    replayEarlyEvents,
+    preventFailedImportFromRequeueingItself,
+  );
 }
 
 window.addEventListener('error', queueEarlyEvent);

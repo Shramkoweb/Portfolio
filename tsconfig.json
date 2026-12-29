@@ -22,8 +22,6 @@
     "forceConsistentCasingInFileNames": true,
     "noEmit": true,
     "module": "preserve",
-    // Implied by "preserve", but Prisma reads it to pick the import extensions
-    // of the generated client, and Turbopack cannot resolve its fallback.
     "moduleResolution": "bundler",
     "moduleDetection": "force",
     "verbatimModuleSyntax": true,

@@ -213,7 +213,6 @@ function audio(): AudioContext | undefined {
   const { audioSession } = navigator as Navigator & {
     audioSession?: { type: string };
   };
-  // 'ambient' mixes with the visitor's music and obeys the iOS silent switch.
   if (audioSession) audioSession.type = 'ambient';
   try {
     shared = new AudioContext({ latencyHint: 'interactive' });

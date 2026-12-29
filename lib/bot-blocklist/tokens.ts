@@ -1,14 +1,4 @@
-// Curated from ai-robots-txt/ai.robots.txt @ 652d973 (2026-12-28).
-// Upstream includes search and user agents; never import its deny list wholesale.
-// Sources: https://github.com/ai-robots-txt/ai.robots.txt/blob/652d9737778fb677a892b7fb7546b245707c9e3a/robots.json
-// https://developers.openai.com/api/docs/bots
-// https://docs.mistral.ai/robots
-// https://www.kimi.ai/policies/kimi-crawlers
-// https://elevenlabs.io/docs/bots
-// Keep the Disallow: / groups in public/robots.txt in sync (covered by tests).
-// Unknown agents, search indexing and user-directed browsing are allowed.
-// GrokBot and xAI-Grok count as unknown: xAI does not document either, and
-// upstream only infers that they collect training data.
+// Training and scraping crawlers only; the upstream list also has search and user agents: https://github.com/ai-robots-txt/ai.robots.txt/blob/652d9737778fb677a892b7fb7546b245707c9e3a/robots.json
 
 type BlockToken =
   | { value: string; kind: 'substring' }
@@ -18,7 +8,6 @@ type BlockToken =
 export type BlockGroup = 'training' | 'scraping';
 
 export const TRAINING_CRAWLER_TOKENS: readonly BlockToken[] = [
-  // The separately named DeepResearchEval client is not documented as training.
   { value: 'ai2bot', kind: 'product' },
   { value: 'ai2bot-dolma', kind: 'substring' },
   { value: 'amazonbot', kind: 'substring' },
@@ -37,7 +26,6 @@ export const TRAINING_CRAWLER_TOKENS: readonly BlockToken[] = [
   { value: 'friendlycrawler', kind: 'substring' },
   { value: 'google-extended', kind: 'substring' },
   { value: 'gptbot', kind: 'substring' },
-  // Also the name of Tencent's assistant, so only the bare product matches.
   { value: 'hunyuan', kind: 'product' },
   { value: 'icc-crawler', kind: 'substring' },
   { value: 'img2dataset', kind: 'substring' },
@@ -65,14 +53,10 @@ export const SCRAPING_CRAWLER_TOKENS: readonly BlockToken[] = [
   { value: 'agentdatabot', kind: 'substring' },
   { value: 'agenttimes', kind: 'substring' },
   { value: 'aihitbot', kind: 'substring' },
-  // Customer-directed bulk imports into private indexes/knowledge bases.
-  // https://docs.aws.amazon.com/kendra/latest/dg/stop-web-crawler.html
   { value: 'amazon-kendra', kind: 'substring' },
   { value: 'apifybot', kind: 'substring' },
   { value: 'apifywebsitecontentcrawler', kind: 'substring' },
   { value: 'awario', kind: 'substring' },
-  // Covers bedrockbot-UUID and optional customer User-Agent suffixes.
-  // https://docs.aws.amazon.com/bedrock/latest/userguide/webcrawl-data-source-connector.html
   { value: 'bedrockbot', kind: 'substring' },
   { value: 'bixelbot', kind: 'substring' },
   { value: 'brightbot', kind: 'substring' },

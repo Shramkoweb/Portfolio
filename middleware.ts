@@ -1,12 +1,4 @@
-// Kept as `middleware` (not `proxy`) for the edge runtime: bots are rejected at
-// each POP without invoking a Node function on nearly every request. `proxy` is
-// Node-only, and the v16 upgrade guide ("`middleware` to `proxy`") says to keep
-// `middleware` for edge. The build's deprecation warning is expected and can't
-// be silenced (having both files errors). Migrate when `proxy` supports edge, the
-// warning becomes an error, or at the next major: lib/bot-blocklist is
-// runtime-agnostic, so it's a rename plus updating the tests that import
-// `middleware`: __tests__/middleware.test.ts and
-// lib/bot-blocklist/user-agents.test.ts.
+// Next deprecates `middleware`, but `proxy` cannot run on the edge: https://nextjs.org/docs/app/guides/upgrading/version-16#middleware-to-proxy
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { isBlockedUserAgent } from '@/lib/bot-blocklist/matcher';
@@ -35,7 +27,6 @@ export function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
-// relay is the Sentry tunnel: under Turbopack, client events fail if it runs here.
 export const config = {
   matcher: [
     '/((?!_next/static|_next/image|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$|feed\\.xml$|api/feed$|relay/?$).*)',

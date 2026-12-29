@@ -6,8 +6,6 @@ const CODE = /```[\s\S]*?```|`[^`\n]*`/g;
 const EXPRESSION_ATTRIBUTE = /<[A-Z]\w*\s[^>]*?=\{[^}]*\}/g;
 
 describe.each(['_posts', '_snippets'])('%s', (directory) => {
-  // An expression attribute is evaluated at build time and is easy to get
-  // wrong in prose: write `priority` or `width="400"`.
   it('has no JSX attributes written as expressions', () => {
     const found = readdirSync(directory)
       .filter((file) => file.endsWith('.md'))

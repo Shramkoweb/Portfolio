@@ -1,7 +1,4 @@
 name: Audit
-# Advisories appear without a commit, so CI alone would report one only on the
-# next push. This run also covers dev dependencies: they run in CI, in the
-# deployment build and on developer machines.
 on:
   schedule:
     - cron: '17 6 * * 1'

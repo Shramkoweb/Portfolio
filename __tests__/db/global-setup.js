@@ -7,6 +7,18 @@ const IMAGE =
 const docker = (...args) =>
   execFileSync('docker', args, { encoding: 'utf8', stdio: 'pipe' }).trim();
 
+async function waitUntilReadyOverTcp(container) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      docker('exec', container, 'pg_isready', '--host', '127.0.0.1');
+      return;
+    } catch (error) {
+      if (attempt === 60) throw error;
+      await setTimeout(250);
+    }
+  }
+}
+
 export default async function globalSetup() {
   const container = docker(
     'run',
@@ -23,20 +35,9 @@ export default async function globalSetup() {
   globalThis.stopDatabase = () => docker('stop', '--time', '1', container);
 
   try {
-    // Over TCP: the image's init phase already answers on the Unix socket.
-    for (let attempt = 1; ; attempt += 1) {
-      try {
-        docker('exec', container, 'pg_isready', '--host', '127.0.0.1');
-        break;
-      } catch (error) {
-        if (attempt === 60) throw error;
-        await setTimeout(250);
-      }
-    }
+    await waitUntilReadyOverTcp(container);
 
     const address = docker('port', container, '5432/tcp');
-    // Always the container, never a DATABASE_URL from the environment: these
-    // tests write, and a developer's shell may point at real data.
     process.env.DATABASE_URL = `postgres://postgres:test@${address}/postgres`;
     execFileSync('pnpm', ['exec', 'prisma', 'migrate', 'deploy'], {
       encoding: 'utf8',

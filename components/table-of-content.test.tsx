@@ -11,7 +11,6 @@ it('hides the collapsed list from everyone until it is opened', async () => {
   const button = screen.getByRole('button', { name: 'Table of Contents' });
   const list = document.getElementById('toc-list');
 
-  // jsdom keeps inert content in its accessibility tree, so check the attribute.
   expect(list).toHaveAttribute('inert');
 
   await user.click(button);

@@ -47,7 +47,6 @@ const POSTS: Post[] = [
 ];
 
 async function renderBlogPage(posts: PostMetadata[] = POSTS) {
-  // A copy: the loader sorts in place.
   jest.mocked(getPostsMetadata).mockResolvedValue([...posts]);
   render(await BlogPage());
 }
@@ -100,12 +99,10 @@ describe('Blog Page', () => {
       await renderBlogPage();
       const input = screen.getByLabelText('Search articles');
 
-      // Type a query that won't match anything
       await act(async () => {
         fireEvent.change(input, { target: { value: 'no-match-anywhere' } });
       });
 
-      // Before the debounce expires, the unfiltered list is still shown
       await act(async () => {
         jest.advanceTimersByTime(299);
       });
@@ -113,7 +110,6 @@ describe('Blog Page', () => {
         screen.queryByText(/We couldn't find any articles matching/),
       ).not.toBeInTheDocument();
 
-      // After 300ms the filter applies and the empty-state appears
       await act(async () => {
         jest.advanceTimersByTime(1);
       });
@@ -131,7 +127,6 @@ describe('Blog Page', () => {
         jest.advanceTimersByTime(300);
       });
 
-      // No article links remain — only the RSS link in the page chrome
       const links = screen.getAllByRole('link');
       const articleLinks = links.filter((a) =>
         a.getAttribute('href')?.startsWith('/blog/'),
@@ -192,7 +187,6 @@ describe('Blog Page — getBlogPosts (business logic)', () => {
     const result = await getBlogPosts();
 
     expect(result.jsonLd.blogPost).toHaveLength(25);
-    // Newest first — last seeded post should be first in jsonLd
     expect(result.jsonLd.blogPost[0]!.url).toBe('https://shramko.dev/blog/p29');
   });
 
@@ -244,7 +238,6 @@ describe('Blog Page — JSON-LD render path', () => {
       ],
     });
 
-    // Page chrome still renders alongside the structured data
     expect(
       screen.getByRole('heading', { level: 1, name: /Blog/ }),
     ).toBeInTheDocument();

@@ -5,9 +5,9 @@ const viewports = {
   desktop: { width: 1440, height: 900 },
 };
 
-// tests/visual/server.mjs listens on the same port; set VISUAL_PORT to run two
-// checkouts side by side.
 const baseURL = `http://127.0.0.1:${process.env.VISUAL_PORT ?? '3100'}`;
+
+const UNREACHABLE_DATABASE_URL = 'postgres://visual:visual@127.0.0.1:1/visual';
 
 export default defineConfig({
   testDir: './tests/visual',
@@ -18,8 +18,6 @@ export default defineConfig({
   workers: 3,
   timeout: 60_000,
   updateSnapshots: 'none',
-  // Baselines are rendered in the Linux image from tests/visual/docker.sh;
-  // anywhere else fonts differ, so a native run checks behavior only.
   ignoreSnapshots: !process.env.CI && !process.env.VISUAL_DOCKER,
   snapshotPathTemplate:
     '{testDir}/__screenshots__/{platform}/{projectName}/{testFilePath}/{arg}{ext}',
@@ -78,9 +76,7 @@ export default defineConfig({
     timeout: 180_000,
     gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
     env: {
-      // http.spec.ts calls the real API: a developer's .env must not lead it
-      // to a real database or account.
-      DATABASE_URL: 'postgres://visual:visual@127.0.0.1:1/visual',
+      DATABASE_URL: UNREACHABLE_DATABASE_URL,
       GITHUB_TOKEN: '',
     },
   },

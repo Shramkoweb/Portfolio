@@ -2,8 +2,6 @@ import { getMarkdownPaths, getMarkdownTwin } from '@/lib/markdown/documents';
 
 type Context = { params: Promise<{ path: string[] }> };
 
-// Written at build time, like the pages these are twins of. An unknown path is
-// a 404 before the handler runs, so a crafted one never reaches the file system.
 export const dynamic = 'force-static';
 export const dynamicParams = false;
 

@@ -12,7 +12,6 @@
   },
   "overrides": [
     {
-      // The code samples in posts are the author's, class order included.
       "files": ["**/*.md"],
       "options": { "sortTailwindcss": false }
     }

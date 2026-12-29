@@ -5,7 +5,6 @@ import { posts, snippets } from './routes';
 type ApiState = 'ready' | 'loading' | 'error' | 'empty';
 type Options = {
   apiState: ApiState;
-  // For a test that provokes a failure the page reports on the console.
   expectedConsoleError: RegExp | null;
 };
 type MockApi = {
@@ -22,9 +21,6 @@ export const test = base.extend<Options & { api: MockApi }>({
   page: async ({ page, baseURL, api, expectedConsoleError }, use) => {
     const pageErrors: string[] = [];
     const unknownApis: string[] = [];
-    // The server sends the production policy, so anything it blocks (an
-    // inline script, eval, a foreign origin) shows up here on any page a test
-    // opens. Chromium reports a blocked resource only on the console.
     const cspViolations: string[] = [];
     const consoleErrors: string[] = [];
     const missingAssets: string[] = [];
@@ -32,9 +28,6 @@ export const test = base.extend<Options & { api: MockApi }>({
     page.on('console', (message) => {
       if (message.text().includes('Content Security Policy'))
         cspViolations.push(message.text());
-      // Chromium also logs every failed request, including the API failures
-      // and foreign origins the tests cause themselves; the response listener
-      // below covers the ones that matter.
       else if (
         message.type() === 'error' &&
         !message.text().startsWith('Failed to load resource') &&
@@ -48,7 +41,6 @@ export const test = base.extend<Options & { api: MockApi }>({
         response.status() >= 400 &&
         url.origin === baseURL &&
         !url.pathname.startsWith('/api/') &&
-        // A page that answers 404 is checked by visit().
         !response.request().isNavigationRequest()
       )
         missingAssets.push(`${response.status()} ${url.pathname}${url.search}`);
@@ -157,8 +149,6 @@ export async function visit(page: Page, path: string, status = 200) {
   await ready(page);
 }
 
-// Resolves once the shared views map has been answered and rendered, so
-// "nothing is shown" assertions can't pass before the data arrives.
 export function viewsSettled(page: Page) {
   const response = page.waitForResponse(
     (res) => new URL(res.url()).pathname === '/api/views',

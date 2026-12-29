@@ -32,7 +32,6 @@ jest.mock('@/lib/prisma', () => ({
 type Options = {
   method?: keyof typeof route;
   headers?: Record<string, string>;
-  // Not only a string: a malformed parameter must be refused too.
   slug?: unknown;
   search?: string;
 };

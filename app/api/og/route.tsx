@@ -8,10 +8,11 @@ import { apiRoute, NO_STORE, reportApiError, text } from '@/lib/api/route';
 import { categoryToSeoData } from '@/lib/utils';
 
 const MAX_TITLE_LENGTH = 100;
-// @vercel/og refuses to fetch loopback and private hosts, so never load this over HTTP
-const background = `data:image/jpeg;base64,${readFileSync(
+const inlinedBackground = `data:image/jpeg;base64,${readFileSync(
   path.join(process.cwd(), 'public/static/images/og-background.jpg'),
 ).toString('base64')}`;
+const REVALIDATE_HOURLY_IN_BROWSER_KEEP_UNTIL_DEPLOY_ON_CDN =
+  'public, no-transform, max-age=3600, s-maxage=31536000';
 const allowedTitles = new Set<string>([
   'Serhii Shramko',
   'About | Serhii Shramko',
@@ -58,7 +59,7 @@ async function renderOg(request: NextRequest): Promise<Response> {
         alignItems: 'flex-start',
         justifyContent: 'center',
         backgroundColor: '#000',
-        backgroundImage: `url(${background})`,
+        backgroundImage: `url(${inlinedBackground})`,
         backgroundSize: '100% 100%',
         padding: '60px 80px',
       }}
@@ -87,18 +88,12 @@ async function renderOg(request: NextRequest): Promise<Response> {
     {
       width: 1200,
       height: 630,
-      // @vercel/og's default omits s-maxage, which the CDN needs to cache this.
-      // The CDN cache key includes the deployment, so a template change lands
-      // on the next deploy; the short max-age bounds browser staleness.
       headers: {
-        'cache-control':
-          'public, no-transform, max-age=3600, s-maxage=31536000',
+        'cache-control': REVALIDATE_HOURLY_IN_BROWSER_KEEP_UNTIL_DEPLOY_ON_CDN,
       },
     },
   );
 
-  // Render before responding, so a failure cannot go out as a year-long
-  // cacheable PNG.
   let body: ArrayBuffer;
   try {
     body = await image.arrayBuffer();
@@ -112,8 +107,6 @@ async function renderOg(request: NextRequest): Promise<Response> {
   });
 }
 
-// The method check must decide before the body parser can reject a malformed
-// POST body with 400.
 const handler = apiRoute(renderOg, { bodyParser: false });
 
 export {

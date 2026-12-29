@@ -51,7 +51,6 @@ function scanMarkdown(markdown: string) {
 }
 
 describe('published content', () => {
-  // Shiki has no grammar for these, so they stay plain on purpose.
   const PLAIN_LANGUAGES = ['text', 'gitignore'];
 
   const files = ['_posts', '_snippets'].flatMap((directory) =>

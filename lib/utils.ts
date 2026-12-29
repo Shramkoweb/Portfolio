@@ -144,7 +144,6 @@ export function generateGradient(slug: string): string {
     toIndex = (fromIndex + 5 + (hash2 % 8)) % colorsCount;
   }
 
-  // Via color is the midpoint between from and to for smooth transition
   const viaIndex = Math.floor((fromIndex + toIndex) / 2);
 
   const fromColor = GRADIENT_FROM_COLORS[fromIndex];

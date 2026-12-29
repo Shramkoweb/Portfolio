@@ -2,10 +2,6 @@ import { readFileSync } from 'node:fs';
 
 import { expect, test } from '@playwright/test';
 
-// What the production server answers outside the page itself. Every
-// expectation is written out here, not derived from next.config.js or
-// middleware.ts: a value lost there has to fail here.
-
 const post = '/blog/react-useref';
 
 for (const [source, destination] of [
@@ -53,8 +49,6 @@ for (const [kind, path, status] of [
       'x-xss-protection': '0',
     });
     expect(headers).not.toHaveProperty('x-powered-by');
-    // The whole policy: a widened directive is as much a regression as a
-    // lost one.
     expect(
       headers['content-security-policy']!.split(';')
         .map((directive) => directive.trim())
@@ -95,7 +89,6 @@ test.describe('crawlers', () => {
     });
   }
 
-  // They have to be able to read the policy that refuses them.
   for (const path of ['/robots.txt', '/sitemap.xml', '/feed.xml']) {
     test(`a training crawler can read ${path}`, async ({ request }) => {
       const response = await request.get(path, { headers: trainingCrawler });
@@ -124,8 +117,6 @@ test.describe('API errors', () => {
   const sameOrigin = { ...json, 'sec-fetch-site': 'same-origin' };
   const heart = '{"type":"heart"}';
 
-  // The database is unreachable here (playwright.config.ts), so every request
-  // that gets as far as reading or writing ends in a 500.
   for (const [name, method, path, status, message, options = {}] of [
     ['unknown slug', 'GET', '/api/views/nope', 404, 'Unknown slug'],
     ['unknown slug', 'POST', '/api/reactions/nope', 404, 'Unknown slug'],
@@ -191,7 +182,6 @@ test.describe('API errors', () => {
       const response = await request.fetch(path, { method, ...options });
       expect(response.status()).toBe(status);
       expect(await response.json()).toEqual({ error: { message } });
-      // A shared cache must never keep an error.
       expect(response.headers()['cache-control'] ?? 'no-store').toBe(
         'no-store',
       );

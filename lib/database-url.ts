@@ -1,5 +1,4 @@
-// pg 8 treats these as verify-full but warns that pg 9 gives them libpq
-// semantics, where `require` skips the certificate check.
+// pg 9 will skip the certificate check for these modes, as libpq does: https://github.com/brianc/node-postgres/blob/pg-connection-string@2.14.0/packages/pg-connection-string/index.js#L223
 const ALIASED_SSL_MODE = /([?&]sslmode=)(?:prefer|require|verify-ca)(?=&|#|$)/g;
 
 export function pinSslMode(

@@ -2,8 +2,6 @@ import { readdirSync } from 'node:fs';
 
 import { categories, posts, snippets } from '../visual/routes';
 
-// Every page the site serves. Kept as an explicit list rather than read from
-// the sitemap: a route that silently drops out of the build must fail here.
 const staticPages = [
   '/',
   '/about',
@@ -40,7 +38,6 @@ export const notFoundPages = [
   '/quizlet-list/to/missing-app',
 ];
 
-// Project pages whose Markdown twins are static files in public/.
 export const projectMarkdownPages = readdirSync('public', { recursive: true })
   .map(String)
   .filter((file) => file.endsWith('.md'))

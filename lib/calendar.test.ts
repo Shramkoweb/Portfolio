@@ -31,7 +31,6 @@ describe('calendarDurationBetween', () => {
   });
 
   it('should compute in UTC regardless of local timezone offset', () => {
-    // 23:30 in New York (UTC-4) is already July 20 in UTC
     expect(
       calendarDurationBetween(start, new Date('2026-07-19T23:30:00-04:00')),
     ).toEqual({ years: 7, months: 11, days: 19 });

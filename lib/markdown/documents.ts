@@ -33,7 +33,6 @@ function renderPage(
   { title, description }: Metadata,
   body: string,
 ): string {
-  // Next also takes a template object as the title.
   if (typeof title !== 'string' || !description) {
     throw new Error(`${path}: metadata needs a plain title and a description`);
   }
@@ -66,12 +65,9 @@ async function renderSnippets(): Promise<string> {
 
 async function renderAbout(): Promise<string> {
   const page = await elementToMarkdown(AboutPage());
-  // The document has a title of its own.
   return renderPage('/about', aboutMetadata, page.replace(/^# .*\n/, ''));
 }
 
-// Keyed by the path below /api/markdown. The home page answers with llms.txt:
-// both are the overview of the site, and that one is kept complete by a test.
 const PAGES: Record<string, { path: string; render: () => Promise<string> }> = {
   home: {
     path: '/',

@@ -22,7 +22,7 @@ import {
 describe('Post Utils', () => {
   const mockPost1: Post = {
     data: {
-      createDate: 1625097600000, // 2021-07-01
+      createDate: 1625097600000,
       updateDate: null,
       featured: true,
       categories: [PostCategory.React],
@@ -38,7 +38,7 @@ describe('Post Utils', () => {
 
   const mockPost2: Post = {
     data: {
-      createDate: 1627776000000, // 2021-08-01
+      createDate: 1627776000000,
       updateDate: null,
       featured: false,
       categories: [PostCategory.AdvancedReact],
@@ -54,7 +54,7 @@ describe('Post Utils', () => {
 
   const mockSnippet: Snippet = {
     data: {
-      createDate: 1630454400000, // 2021-09-01
+      createDate: 1630454400000,
       updateDate: null,
       heading: 'Test Snippet',
       slug: 'test-snippet',
@@ -262,7 +262,7 @@ describe('Post Utils', () => {
       ];
       const result = addYearSeparators(posts);
 
-      expect(result).toHaveLength(4); // 1 separator + 3 posts
+      expect(result).toHaveLength(4);
       expect(result[0]).toEqual({ type: 'year-separator', year: 2024 });
     });
   });
@@ -352,7 +352,6 @@ describe('getSeriesPosition', () => {
     },
   });
 
-  // Deliberately out of order, with an unrelated post mixed in.
   const posts = [
     post('third', '2025-12-07'),
     post('other', '2025-06-01', [PostCategory.React]),

@@ -6,8 +6,6 @@ on:
     branches: [main]
 permissions:
   contents: read
-# A new push to a pull request replaces its running checks. Every commit on
-# main is its own group, so each one keeps a finished run.
 concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
@@ -64,7 +62,6 @@ jobs:
         env:
           CI: true
       - run: pnpm test:ci
-      # Starts its own Postgres container.
       - run: pnpm test:db
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -73,19 +70,15 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # Its own job, so that no dependency or test code runs where an OIDC token
-  # can be requested.
   coverage:
     needs: test
-    # Forked PRs get no OIDC token, and Dependabot only bumps actions here.
     if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
-      id-token: write # OIDC auth for the Qlty coverage upload
+      id-token: write
     steps:
-      # The uploader matches the report against the source files.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -93,7 +86,8 @@ jobs:
         with:
           name: coverage
           path: coverage
-      - uses: qltysh/qlty-action/coverage@56bee2d751c94b7bd8de22f64c9b5f398048e13f # v2.8.1
+      - name: Upload with OIDC in a job that runs no dependency or test code
+        uses: qltysh/qlty-action/coverage@56bee2d751c94b7bd8de22f64c9b5f398048e13f # v2.8.1
         with:
           oidc: true
           files: coverage/lcov.info
@@ -128,13 +122,12 @@ jobs:
       - run: pnpm i --frozen-lockfile
         env:
           CI: true
-      # PR code must not receive the Sentry upload token. Vercel uploads on deploy.
-      - run: pnpm build
+      - name: Build without the Sentry upload token
+        run: pnpm build
 
   e2e:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    # Same image as tests/visual/docker.sh: baselines only match its fonts.
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host
@@ -148,9 +141,8 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           cache: 'pnpm'
-      # The workspace belongs to the runner user, not the container's root;
-      # without this, git refuses it and the `prepare` script fails.
-      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Trust the workspace, which the runner user owns
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: pnpm i --frozen-lockfile
         env:
           CI: true

@@ -5,16 +5,10 @@ interface CalendarDuration {
 }
 
 function daysInUTCMonth(year: number, monthIndex: number): number {
-  // Day 0 of the next month is the last day of monthIndex
-  return new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+  const dayBeforeNextMonth = new Date(Date.UTC(year, monthIndex + 1, 0));
+  return dayBeforeNextMonth.getUTCDate();
 }
 
-/**
- * Calendar duration between two instants, computed in UTC so the
- * result does not depend on the viewer's timezone. Month-end anchors
- * cap to shorter months (Jan 31 + 1 month = Feb 29), so days are
- * never negative — the same convention as date-fns.
- */
 export function calendarDurationBetween(
   start: Date,
   end: Date,

@@ -43,7 +43,6 @@ function PostList({ items }: PostListProps) {
   );
 }
 
-/** `children` is the server-rendered block between the input and the list. */
 export function BlogSearch({
   items,
   children,
@@ -84,7 +83,6 @@ interface CategorySearchProps {
   posts: PostPreview[];
 }
 
-/** `children` is the server-rendered block between the input and the list. */
 export function CategorySearch({
   posts,
   children,

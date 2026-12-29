@@ -21,8 +21,6 @@ export function BlogPostPreview(props: BlogPostPreviewProps) {
         <h3 className="font-semibold text-gray-900 md:text-lg dark:text-gray-100">
           {heading}
         </h3>
-        {/* Reserves the line and the widest compact count ("1.2K views") so
-            the heading doesn't re-wrap when the count arrives. */}
         <p className="min-h-5 shrink-0 text-sm text-gray-500 tabular-nums md:min-w-[10ch] md:text-right dark:text-gray-400">
           {views ? formatViews(views) : null}
         </p>

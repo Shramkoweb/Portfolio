@@ -27,7 +27,7 @@ In order of preference:
 2. Bump the closest parent that still pins the vulnerable version.
 3. Add an override. Scope it to the vulnerable major or range when only that is affected (`effect@3: ^3.22.1`).
 
-Put a comment above each override, in the style already in the file: advisory ID, severity and vulnerability class, the parent that pins the bad version, and a drop condition (`# Drop when satori pins fflate >=0.7.5 on its own`). Take the class from the current audit output, not from an older comment. The next pass relies on this comment.
+Above each override, note the advisory IDs and when to drop it (`# Advisory 1248071. Drop when @prisma/config pins effect >=3.22.1`). The next pass relies on that line.
 
 A caret override takes the newest version that is past the release cooldown. If only a fresh one satisfies the range, the install fails and the fix needs a waiver (step 4).
 

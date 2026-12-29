@@ -16,7 +16,8 @@ import {
 } from '@/lib/scripts/collect-headings';
 import { rehypeImageSize } from '@/lib/scripts/rehype-image-size';
 
-// Shiki leaves code in any other language unhighlighted without an error; loading all of them adds ~2 s per build worker.
+const LANGUAGES_EMBEDDED_IN_OTHERS = ['html-derivative', 'ts-tags'];
+
 export const CODE_LANGUAGES = [
   'bash',
   'css',
@@ -37,9 +38,7 @@ export const CODE_LANGUAGES = [
   'tsx',
   'typescript',
   'yaml',
-  // Never named in a fence: they highlight tags inside md blocks and html`` strings inside ts blocks.
-  'html-derivative',
-  'ts-tags',
+  ...LANGUAGES_EMBEDDED_IN_OTHERS,
 ];
 
 const highlighterPromise = getSingletonHighlighter({
@@ -47,18 +46,17 @@ const highlighterPromise = getSingletonHighlighter({
   langs: CODE_LANGUAGES,
 });
 
-// Singleton: highlightCache skips the transformer for cached blocks,
-// so a per-call transformer would return empty CSS on subsequent runs.
-// Module-level instance accumulates all class→variable mappings across calls.
-// The default `__shiki_` prefix repeats on every highlighted token and bloats
-// the page data. Nothing else on the site uses classes starting with `_`.
-const transformer = transformerStyleToClass({ classPrefix: '_' });
-const highlightCache = new Map();
+const SHORT_CLASS_PREFIX = '_';
+const WCAG_AA_COLORS = {
+  'github-light': { '#e36209': '#c35408' },
+  'github-dark': { '#6a737d': '#757f8a' },
+};
 
-/**
- * Compiles and renders MDX on the server, so the browser gets markup and never
- * the source or a compiler.
- */
+const highlightCache = new Map();
+const transformerSharedWithCache = transformerStyleToClass({
+  classPrefix: SHORT_CLASS_PREFIX,
+});
+
 export async function compileMDX(
   source: string,
   components: ReturnType<UseMdxComponents>,
@@ -85,13 +83,8 @@ export async function compileMDX(
             dark: 'github-dark',
           },
           defaultColor: false,
-          // The only two theme colors under 4.5:1 on our code backgrounds
-          // (globals.css), moved just far enough to pass.
-          colorReplacements: {
-            'github-light': { '#e36209': '#c35408' },
-            'github-dark': { '#6a737d': '#757f8a' },
-          },
-          transformers: [transformer],
+          colorReplacements: WCAG_AA_COLORS,
+          transformers: [transformerSharedWithCache],
           cache: highlightCache,
         },
       ],
@@ -107,7 +100,7 @@ export async function compileMDX(
     ],
   });
 
-  const shikiCSS = transformer.getCSS();
+  const shikiCSS = transformerSharedWithCache.getCSS();
 
   return {
     content: createElement(Content, { components }),

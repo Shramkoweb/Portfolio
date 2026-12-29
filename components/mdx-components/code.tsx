@@ -54,8 +54,6 @@ export function Code(props: CodeProps) {
       <output aria-live="polite" className="sr-only">
         {copyStatus === 'success' ? 'Code copied to clipboard' : ''}
       </output>
-      {/* Long lines scroll sideways, and Safari lets the keyboard scroll only
-          what can take focus. */}
       <div
         className="overflow-x-auto"
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a fieldset is for form controls

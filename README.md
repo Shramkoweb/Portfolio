@@ -64,10 +64,14 @@ pnpm dev
 App runs at http://localhost:3000.
 
 No environment variables are required to browse the site locally. For the rest, copy
-[`.env.example`](.env.example) to `.env`; every variable is documented there, including
-where to obtain it. `DATABASE_URL` powers the view
-counter, reactions and dashboard, `GITHUB_TOKEN` powers the GitHub stats card, and the
-Sentry variables only matter for production builds.
+[`.env.example`](.env.example) to `.env`:
+
+| Variable                 | Needed for                            | Where to get it                                                      |
+| ------------------------ | ------------------------------------- | -------------------------------------------------------------------- |
+| `DATABASE_URL`           | View counter, reactions and dashboard | Any Postgres, for example Neon                                       |
+| `GITHUB_TOKEN`           | GitHub cards on the dashboard         | A read-only personal access token; the `public_repo` scope is enough |
+| `NEXT_PUBLIC_SENTRY_DSN` | Production builds                     | Sentry project → Settings → Client Keys (DSN)                        |
+| `SENTRY_AUTH_TOKEN`      | Source-map upload in `pnpm build`     | Sentry → User Settings → Auth Tokens, scope `project:releases`       |
 
 ## Project layout
 

@@ -6,13 +6,11 @@ import matter from 'gray-matter';
 
 type Workflow = { jobs: { submit: { steps: { run?: string }[] } } };
 
-// gray-matter is the YAML parser this repo already has.
 const workflow = matter(
   `---\n${readFileSync('.github/workflows/indexnow.yml', 'utf8')}\n---\n`,
 ).data as Workflow;
 const script = workflow.jobs.submit.steps.find(({ run }) => run)!.run!;
 
-/** Runs the workflow's own script and returns the URLs it would list. */
 function submittedUrls(changedFiles: string[]): string[] {
   const { stdout, status } = spawnSync(
     'bash',

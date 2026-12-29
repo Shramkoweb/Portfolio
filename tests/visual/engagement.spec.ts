@@ -107,7 +107,6 @@ for (const [path, slug] of [
     expect(registrations()).toHaveLength(1);
     await page.reload();
     await ready(page);
-    // Let the deferred registration run, then check it was skipped.
     await page.evaluate(
       () =>
         new Promise((resolve) =>

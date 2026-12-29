@@ -14,8 +14,6 @@ function pinnedImage(path: string) {
   return { version: match[1], digest: match[2] };
 }
 
-// The image ships the only browser build that runs the suite, and its fonts
-// are what the baselines were rendered with: a Playwright bump must move both.
 describe('pinned Playwright image', () => {
   const script = pinnedImage('tests/visual/docker.sh');
   const ci = pinnedImage('.github/workflows/ci.yml');

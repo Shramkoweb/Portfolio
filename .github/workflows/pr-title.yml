@@ -1,6 +1,4 @@
 name: PR title
-# The title becomes the commit header on main, where no hook checks it.
-# Separate from CI: editing a title should not rerun the whole suite.
 on:
   pull_request:
     branches: [main]
@@ -13,7 +11,6 @@ concurrency:
 
 jobs:
   pr-title:
-    # Dependabot's generated titles cannot be kept under the length limit.
     if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -29,8 +26,8 @@ jobs:
       - run: pnpm i --frozen-lockfile --ignore-scripts
         env:
           CI: true
-      # A squash merge appends the number, and it counts towards the limit.
-      - run: printf '%s (#%s)\n' "$TITLE" "$NUMBER" | pnpm exec commitlint --verbose
+      - name: Lint the title with the number a squash merge appends
+        run: printf '%s (#%s)\n' "$TITLE" "$NUMBER" | pnpm exec commitlint --verbose
         env:
           TITLE: ${{ github.event.pull_request.title }}
           NUMBER: ${{ github.event.pull_request.number }}

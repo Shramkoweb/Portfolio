@@ -14,6 +14,10 @@ const NAV_LINKS = [
   { href: Routes.Bookmarks(), text: 'Bookmarks' },
 ];
 
+function forceReflow(element: Element) {
+  element.getBoundingClientRect();
+}
+
 export function HeaderNav() {
   const navRef = useRef<HTMLDivElement>(null);
   const highlightRef = useRef<HTMLSpanElement>(null);
@@ -40,8 +44,7 @@ export function HeaderNav() {
     highlight.style.opacity = '1';
 
     if (isHidden) {
-      // Forced reflow: commits the jump so only opacity animates on appear.
-      highlight.getBoundingClientRect();
+      forceReflow(highlight);
       highlight.style.transitionProperty = '';
     }
   }

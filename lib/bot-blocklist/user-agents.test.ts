@@ -6,7 +6,6 @@ import { NextRequest } from 'next/server';
 import { middleware } from '../../middleware';
 import fixtures from './user-agents.fixture.json';
 
-// References describe the clients; samples are not necessarily verbatim documentation.
 describe('representative and observed user-agent samples through middleware', () => {
   it.each(fixtures)('$name has blocked=$blocked', ({ userAgent, blocked }) => {
     const request = new NextRequest('https://shramko.dev/blog/linktree', {

@@ -12,7 +12,7 @@ const mockPost: PostMetadata = {
     slug: 'test-post',
     title: 'Test Post Title',
     description: 'A test post description',
-    createDate: 1625097600000, // 2021-07-01
+    createDate: 1625097600000,
     updateDate: null,
     featured: false,
     categories: [PostCategory.JS, PostCategory.React],
@@ -27,8 +27,8 @@ const mockPostWithUpdate: PostMetadata = {
     slug: 'updated-post',
     title: 'Updated Post Title',
     description: 'An updated post',
-    createDate: 1625097600000, // 2021-07-01
-    updateDate: 1630454400000, // 2021-09-01
+    createDate: 1625097600000,
+    updateDate: 1630454400000,
     featured: false,
     categories: [PostCategory.TS],
     readTime: '3 min read',

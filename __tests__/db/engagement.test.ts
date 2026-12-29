@@ -12,7 +12,6 @@ import { createContext, createRequest } from '../helpers/api-mocks';
 jest.mock('@/lib/github');
 
 const slug = 'react-useref';
-// Writes are accepted only from a page of the site.
 const fromPage = { 'sec-fetch-site': 'same-origin' };
 
 async function body(response: Promise<Response>) {

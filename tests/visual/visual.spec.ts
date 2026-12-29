@@ -1,7 +1,6 @@
 import { expect, test, viewsSettled, visit } from './fixtures';
 import { posts } from './routes';
 
-// Only UI regions get baselines. Content pages supply real controls, not page snapshots.
 test('navigation, keyboard focus and mobile menu', async ({
   page,
   isMobile,

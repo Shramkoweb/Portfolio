@@ -3,8 +3,6 @@ import { LoopingVideo } from '@/components/looping-video';
 import { NotFoundReport } from '@/components/not-found-report';
 import { buildMetadata } from '@/lib/seo';
 
-// No path: this document answers for every unknown URL, so it has no
-// canonical of its own.
 export const metadata = buildMetadata({
   title: '404 | Serhii Shramko',
   description:
