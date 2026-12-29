@@ -14,9 +14,7 @@ paths:
 
 To publish, update, rename or remove a post or snippet, follow [.claude/skills/publishing-content](../skills/publishing-content/SKILL.md).
 
-- Images live in `public/static/images/` and are referenced by file name: `<Image src="name.png" alt="..." />`.
-- JSX attributes in posts are strings or bare names (`width="400"`, `priority`), never `{expressions}`.
-- Pages under `app/quizlet-list/` and `app/udemy-reset-progress/` have a hand-written Markdown copy at `public/<path>.md`, except the privacy policy. Nothing fails when the two differ: update it when you change the page, or the text those pages take from `lib/flashcard-apps.ts` and `components/udemy-pacing-modes.tsx`.
+- Pages under `app/quizlet-list/` and `app/udemy-reset-progress/` have a hand-written Markdown copy at `public/<path>.md`. Nothing fails when the two differ, so change them together, also when the text comes from `lib/flashcard-apps.ts` or `components/udemy-pacing-modes.tsx`.
 - The store ratings in `lib/constants.ts` are copied by hand from the Chrome Web Store and go into structured data. Update both extensions together.
 
 ## Article illustrations

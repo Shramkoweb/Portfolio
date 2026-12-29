@@ -9,8 +9,6 @@ Three jobs, done together: patch what `pnpm audit` reports, drop `overrides` tha
 
 **Test, don't reason.** Whether an override is needed depends on the parents' ranges and on the registry today, so semver math and a clean audit with the override in place both prove nothing. Remove it, re-resolve, re-audit.
 
-`overrides`, `allowBuilds` and `minimumReleaseAgeExclude` live in `pnpm-workspace.yaml`. pnpm ignores a `pnpm` field in `package.json`.
-
 ## 1. Audit
 
 ```bash
@@ -25,9 +23,7 @@ In order of preference:
 
 1. Bump the direct dependency, so the patched version arrives without an override.
 2. Bump the closest parent that still pins the vulnerable version.
-3. Add an override. Scope it to the vulnerable major or range when only that is affected (`effect@3: ^3.22.1`).
-
-Above each override, note the advisory IDs and when to drop it (`# Advisory 1248071. Drop when @prisma/config pins effect >=3.22.1`). The next pass relies on that line.
+3. Add an override. Scope it to the vulnerable major or range when only that is affected (`effect@3: ^3.22.1`). Above it, note the advisory IDs and when to drop it.
 
 A caret override takes the newest version that is past the release cooldown. If only a fresh one satisfies the range, the install fails and the fix needs a waiver (step 4).
 
@@ -62,30 +58,11 @@ Keep the `'?` in the grep. The lockfile quotes scoped names (`'@types/node@26.6.
 
 Edit `pnpm-workspace.yaml` to match the verdicts, then run `pnpm install`.
 
-## 4. Prune cooldown waivers
+## 4. Cooldown waivers
 
-`pnpm-workspace.yaml` sets `minimumReleaseAge` to 7 days against compromised releases, and `.ncurc.cjs` applies the same wait to version suggestions. The setting is strict: an install that needs a younger version fails, and every lockfile entry is checked, with `--frozen-lockfile` too. Only an entry in `minimumReleaseAgeExclude` waives it.
+pnpm refuses releases younger than 7 days or published with weaker provenance than before. Waive that only for a security fix that can't wait, in `minimumReleaseAgeExclude` or `trustPolicyExclude`: an exact version, never a bare name or a glob, which switches the protection off for good. Note above it why, and when to drop it.
 
-- **Prefer waiting.** Add a waiver only for a security fix that can't wait. For a routine bump, go back to the previous version until the window has passed. `curl -s https://registry.npmjs.org/<pkg> | jq -r '.time["<version>"]'` prints the publish time.
-- **Name exact versions only** (`'@types/node@26.6.1'`). They go inert once the pin moves on. A bare name or a glob (`'@types/*'`) switches the protection off for good.
-- **Note the publish time** in a comment next to the entry.
-
-`trustPolicy: no-downgrade` also fails an install when a version was published with weaker provenance than the ones before it. A `trustPolicyExclude` entry needs the same care: an exact version, what you reviewed, and when to drop it. Drop it when the pin moves on.
-
-An entry is spent when its version has left the lockfile or is more than 7 days old. Find the ones that left:
-
-```bash
-pnpm config get minimumReleaseAgeExclude --json | jq -r '.[]' \
-  | while read -r e; do
-      if grep -qF -e "  '$e':" -e "  $e:" pnpm-lock.yaml; then
-        echo "LIVE   $e"
-      else
-        echo "STALE  $e"
-      fi
-    done
-```
-
-It matches the whole lockfile key on purpose: as a substring, `postcss@8.5.3` would match `postcss@8.5.34` and a dead entry would look live. Check the publish time of the `LIVE` ones.
+Drop an entry once its version has left the lockfile. One in `minimumReleaseAgeExclude` is also spent when the version is more than 7 days old (`curl -s https://registry.npmjs.org/<pkg> | jq -r '.time["<version>"]'`).
 
 Pruning must not change resolution. Compare with a copy taken just before it, because git's version of the lockfile predates step 3:
 
