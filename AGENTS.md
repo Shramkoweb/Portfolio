@@ -17,8 +17,8 @@ Pick the check that proves your change, and run the slower ones once, at the end
 | Change                               | Check                                    | Time      | Proves                                                                                        |
 | ------------------------------------ | ---------------------------------------- | --------- | --------------------------------------------------------------------------------------------- |
 | One module or component              | `pnpm test <file>`                       | 2 s       | Its unit tests                                                                                |
-| Content, docs, config                | `pnpm verify`                            | 15 s      | Lint, unused code, format, types, all of Jest, coverage thresholds. The pre-push hook runs it |
-| **Anything, before you finish**      | `pnpm verify:full`                       | 25 s      | `verify` and that the site builds and prerenders                                              |
+| Content, docs, config                | `pnpm verify`                            | 10 s      | Lint, unused code, format, types, all of Jest, coverage thresholds. The pre-push hook runs it |
+| **Anything, before you finish**      | `pnpm verify:full`                       | 20 s      | `verify` and that the site builds and prerenders                                              |
 | Pages, routing, headers, client      | `pnpm test:visual:native [spec]`         | 1 min     | Behavior in Chromium against a production build, CSP and console errors. No screenshots       |
 | Appearance                           | `pnpm test:visual [spec]` (Docker)       | 5 min     | The same suite plus screenshots, in the image CI uses                                         |
 | `prisma/`, `lib/prisma.ts`, counters | `pnpm test:db` (Docker)                  | 6 s       | Migrations and queries against a throwaway Postgres                                           |

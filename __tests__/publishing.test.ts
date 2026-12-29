@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import matter from 'gray-matter';
 
-import { PostCategory } from '@/lib/types';
+import type { PostCategory } from '@/lib/types';
 import { categoryToSeoData } from '@/lib/utils';
 
 const CODE = /```[\s\S]*?```|`[^`\n]*`/g;
@@ -36,7 +36,10 @@ it('names only categories that have a page', () => {
 it('dates every <Update> no later than updateDate', () => {
   const stale = documents.flatMap(({ path, data, content }) =>
     [...content.replace(CODE, '').matchAll(/<Update\b([^>]*)>/g)]
-      .map(([, attributes]) => /date="(\d{4}-\d\d-\d\d)"/.exec(attributes)?.[1])
+      .map(
+        ([, attributes = '']) =>
+          /date="(\d{4}-\d\d-\d\d)"/.exec(attributes)?.[1],
+      )
       .filter((date) => !date || date > day(data.updateDate))
       .map((date) => `${path}: ${date ?? 'no date'}`),
   );
