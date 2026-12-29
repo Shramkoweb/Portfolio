@@ -1,11 +1,14 @@
-// Curated from ai-robots-txt/ai.robots.txt @ 987266f (2026-09-29).
+// Curated from ai-robots-txt/ai.robots.txt @ 652d973 (2026-12-28).
 // Upstream includes search and user agents; never import its deny list wholesale.
-// Sources: https://github.com/ai-robots-txt/ai.robots.txt/blob/987266f3c581bc6bb71aa075051731188ab2a075/robots.json
+// Sources: https://github.com/ai-robots-txt/ai.robots.txt/blob/652d9737778fb677a892b7fb7546b245707c9e3a/robots.json
 // https://developers.openai.com/api/docs/bots
 // https://docs.mistral.ai/robots
 // https://www.kimi.ai/policies/kimi-crawlers
+// https://elevenlabs.io/docs/bots
 // Keep the Disallow: / groups in public/robots.txt in sync (covered by tests).
 // Unknown agents, search indexing and user-directed browsing are allowed.
+// GrokBot and xAI-Grok count as unknown: xAI does not document either, and
+// upstream only infers that they collect training data.
 
 export type BlockToken =
   | { value: string; kind: 'substring' }
@@ -27,12 +30,15 @@ export const TRAINING_CRAWLER_TOKENS: readonly BlockToken[] = [
   { value: 'cohere-training-data-crawler', kind: 'substring' },
   { value: 'cotoyogi', kind: 'word-boundary' },
   { value: 'deepseekbot', kind: 'substring' },
+  { value: 'elevenlabscrawler', kind: 'substring' },
   { value: 'erniebot', kind: 'substring' },
   { value: 'facebookbot', kind: 'substring' },
   { value: 'factset_spyderbot', kind: 'substring' },
   { value: 'friendlycrawler', kind: 'substring' },
   { value: 'google-extended', kind: 'substring' },
   { value: 'gptbot', kind: 'substring' },
+  // Also the name of Tencent's assistant, so only the bare product matches.
+  { value: 'hunyuan', kind: 'product' },
   { value: 'icc-crawler', kind: 'substring' },
   { value: 'img2dataset', kind: 'substring' },
   { value: 'isscyberriskcrawler', kind: 'substring' },
@@ -43,6 +49,7 @@ export const TRAINING_CRAWLER_TOKENS: readonly BlockToken[] = [
   { value: 'linguee bot', kind: 'substring' },
   { value: 'meta-externalagent', kind: 'substring' },
   { value: 'mistralai-training', kind: 'substring' },
+  { value: 'moonshotbot', kind: 'substring' },
   { value: 'pangubot', kind: 'substring' },
   { value: 'qwenbot', kind: 'substring' },
   { value: 'sbintuitionsbot', kind: 'substring' },
@@ -51,6 +58,7 @@ export const TRAINING_CRAWLER_TOKENS: readonly BlockToken[] = [
   { value: 'timpibot', kind: 'substring' },
   { value: 'velenpublicwebcrawler', kind: 'substring' },
   { value: 'webzio-extended', kind: 'substring' },
+  { value: 'yibot', kind: 'word-boundary' },
 ];
 
 export const SCRAPING_CRAWLER_TOKENS: readonly BlockToken[] = [
@@ -89,6 +97,7 @@ export const SCRAPING_CRAWLER_TOKENS: readonly BlockToken[] = [
   { value: 'panscient', kind: 'substring' },
   { value: 'poseidon research crawler', kind: 'substring' },
   { value: 'scrapy', kind: 'substring' },
+  { value: 'sunrisetranscriptionreach', kind: 'substring' },
   { value: 'thinkbot', kind: 'substring' },
   { value: 'wardbot', kind: 'substring' },
   { value: 'yak', kind: 'word-boundary' },

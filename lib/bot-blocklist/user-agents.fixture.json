@@ -190,5 +190,83 @@
     "userAgent": "amazon-kendra",
     "blocked": true,
     "reference": "https://docs.aws.amazon.com/kendra/latest/dg/stop-web-crawler.html"
+  },
+  {
+    "name": "ElevenlabsCrawler",
+    "userAgent": "Mozilla/5.0 (compatible; ElevenlabsCrawler/1.0; +https://elevenlabs.io/docs/bots)",
+    "blocked": true,
+    "reference": "https://elevenlabs.io/docs/bots"
+  },
+  {
+    "name": "ElevenlabsBot",
+    "userAgent": "ElevenlabsBot/1.0",
+    "blocked": false,
+    "reference": "https://elevenlabs.io/docs/bots"
+  },
+  {
+    "name": "Hunyuan",
+    "userAgent": "Mozilla/5.0 (compatible; Hunyuan/1.0; +https://hunyuan.tencent.com/)",
+    "blocked": true,
+    "reference": "https://github.com/ai-robots-txt/ai.robots.txt/pull/300"
+  },
+  {
+    "name": "MoonshotBot",
+    "userAgent": "Mozilla/5.0 (compatible; MoonshotBot/1.0; +https://kimi.ai/)",
+    "blocked": true,
+    "reference": "https://github.com/ai-robots-txt/ai.robots.txt/pull/300"
+  },
+  {
+    "name": "YiBot",
+    "userAgent": "Mozilla/5.0 (compatible; YiBot/1.0; +https://01.ai/)",
+    "blocked": true,
+    "reference": "https://github.com/ai-robots-txt/ai.robots.txt/pull/300"
+  },
+  {
+    "name": "SunriseTranscriptionReach",
+    "userAgent": "SunriseTranscriptionReach/1.0 (+https://sunrisetranscription.com)",
+    "blocked": true,
+    "reference": "https://github.com/ai-robots-txt/ai.robots.txt/pull/336"
+  },
+  {
+    "name": "HatchFeed",
+    "userAgent": "HatchFeed/1.0 (+https://agent.meta.ai; link preview)",
+    "blocked": false,
+    "reference": "https://github.com/ai-robots-txt/ai.robots.txt/pull/314"
+  },
+  {
+    "name": "ExaUser",
+    "userAgent": "Mozilla/5.0 (compatible; ExaUser/1.0; +https://exauser.crawler.exa.ai)",
+    "blocked": false,
+    "reference": "https://exauser.crawler.exa.ai/"
+  },
+  {
+    "name": "Liner-User",
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Liner-User/1.0; +https://liner-user.liner.com/docs/liner-user)",
+    "blocked": false,
+    "reference": "https://liner-user.liner.com/docs/liner-user"
+  },
+  {
+    "name": "KeenableBot",
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; KeenableBot/1.0; +https://keenable.ai/bot)",
+    "blocked": false,
+    "reference": "https://docs.keenable.ai/crawlers"
+  },
+  {
+    "name": "Keenable-User",
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Keenable-User/1.0; +https://keenable.ai/bot)",
+    "blocked": false,
+    "reference": "https://docs.keenable.ai/crawlers"
+  },
+  {
+    "name": "SofyaBot",
+    "userAgent": "SofyaBot/1.0 (+https://sofya.co/bot)",
+    "blocked": false,
+    "reference": "https://sofya.co/bot"
+  },
+  {
+    "name": "GeneralRetrievalBot",
+    "userAgent": "GeneralRetrievalBot/1.0 (+https://generalretrieval.com/bot; crawler@generalretrieval.com; AxionOrbital Space Inc.; search index for AI-agent search)",
+    "blocked": false,
+    "reference": "https://generalretrieval.com/bot"
   }
 ]
