@@ -23,7 +23,7 @@ const handler = apiRoute(async (request: NextRequest) => {
     {
       headers: {
         'Cache-Control':
-          's-maxage=60, stale-while-revalidate=120, stale-if-error=86400',
+          's-maxage=60, stale-while-revalidate=86400, stale-if-error=86400',
       },
     },
   );
