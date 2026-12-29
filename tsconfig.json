@@ -2,7 +2,7 @@
   "compilerOptions": {
     "types": ["@testing-library/jest-dom"],
     "paths": {
-      "@/pages/*": ["./pages/*"],
+      "@/app/*": ["./app/*"],
       "@/components/*": ["./components/*"],
       "@/lib/*": ["./lib/*"]
     },

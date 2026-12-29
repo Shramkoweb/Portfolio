@@ -1,3 +1,5 @@
+'use client';
+
 import { Check, Copy, Download } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
 

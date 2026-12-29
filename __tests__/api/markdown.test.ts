@@ -3,19 +3,21 @@
  */
 import { getPostSlugs } from '@/lib/posts/api';
 import { getSnippetSlugs } from '@/lib/snippets/api';
-import handler from '@/pages/api/markdown/[type]/[slug]';
 
-import { createMockReqRes } from '../helpers/api-mocks';
+import * as route from '../../app/api/markdown/[type]/[slug]/route';
+import { createContext, createRequest } from '../helpers/api-mocks';
 
-async function request(query: Record<string, string>, method = 'GET') {
-  const mocks = createMockReqRes({ method, query });
-  await handler(mocks.req, mocks.res);
-  const headers = Object.fromEntries(mocks.setHeader.mock.calls);
-  return {
-    status: mocks.status.mock.calls[0][0],
-    headers,
-    body: mocks.send.mock.calls[0][0] as string,
-  };
+async function request(
+  params: { type: string; slug: string },
+  method: keyof typeof route = 'GET',
+) {
+  const path = `/api/markdown/${params.type}/${encodeURIComponent(params.slug)}`;
+  const response = await route[method](
+    createRequest(path, { method }),
+    createContext(params),
+  );
+  const { etag: _etag, ...headers } = Object.fromEntries(response.headers);
+  return { status: response.status, headers, body: await response.text() };
 }
 
 describe('API /api/markdown/[type]/[slug]', () => {
@@ -27,10 +29,10 @@ describe('API /api/markdown/[type]/[slug]', () => {
 
     expect(status).toBe(200);
     expect(headers).toEqual({
-      'Content-Type': 'text/markdown; charset=utf-8',
-      Link: '<https://shramko.dev/blog/react-useref>; rel="canonical"',
-      Vary: 'Accept',
-      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+      'content-type': 'text/markdown; charset=utf-8',
+      link: '<https://shramko.dev/blog/react-useref>; rel="canonical"',
+      vary: 'Accept',
+      'cache-control': 'public, s-maxage=3600, stale-while-revalidate=86400',
     });
     expect(body).toMatch(/^# useRef in React/);
     expect(body).toContain('Source: https://shramko.dev/blog/react-useref');
@@ -59,7 +61,7 @@ describe('API /api/markdown/[type]/[slug]', () => {
     const { status, headers, body } = await request(query);
 
     expect(status).toBe(404);
-    expect(headers['Content-Type']).toBe('text/plain; charset=utf-8');
+    expect(headers['content-type']).toBe('text/plain; charset=utf-8');
     expect(body).toBe('Not found\n');
   });
 
@@ -70,7 +72,7 @@ describe('API /api/markdown/[type]/[slug]', () => {
     );
 
     expect(status).toBe(405);
-    expect(headers.Allow).toBe('GET, HEAD');
+    expect(headers.allow).toBe('GET, HEAD');
   });
 
   it('converts every published post and snippet', async () => {

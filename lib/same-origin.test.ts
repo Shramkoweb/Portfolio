@@ -1,9 +1,8 @@
-import type { NextApiRequest } from 'next';
-
+/** @jest-environment node */
 import { isCrossSiteRequest, isJsonRequest } from './same-origin';
 
 function req(headers: Record<string, string>) {
-  return { headers } as unknown as NextApiRequest;
+  return new Request('https://shramko.dev', { headers });
 }
 
 describe('isCrossSiteRequest', () => {

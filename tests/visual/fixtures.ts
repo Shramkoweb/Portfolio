@@ -17,7 +17,15 @@ export const test = base.extend<Options & { api: MockApi }>({
   page: async ({ page, baseURL, api }, use) => {
     const pageErrors: string[] = [];
     const unknownApis: string[] = [];
+    // The server sends the production policy, so anything it blocks (an
+    // inline script, eval, a foreign origin) shows up here on any page a test
+    // opens. Chromium reports a blocked resource only on the console.
+    const cspViolations: string[] = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
+    page.on('console', (message) => {
+      if (message.text().includes('Content Security Policy'))
+        cspViolations.push(message.text());
+    });
     page.on('request', (request) => {
       const url = new URL(request.url());
       if (url.origin === baseURL && url.pathname.startsWith('/api/')) {
@@ -94,6 +102,10 @@ export const test = base.extend<Options & { api: MockApi }>({
     await use(page);
     expect(unknownApis, 'Every API must have an explicit fixture').toEqual([]);
     expect(pageErrors, 'Pages must hydrate without runtime errors').toEqual([]);
+    expect(
+      cspViolations,
+      'Pages must not violate the Content-Security-Policy',
+    ).toEqual([]);
   },
 });
 

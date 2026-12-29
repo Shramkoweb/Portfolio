@@ -31,4 +31,4 @@ Sentry.init({
   ],
 });
 
-export { captureMessage } from '@sentry/nextjs';
+export { captureException, captureMessage } from '@sentry/nextjs';

@@ -10,7 +10,7 @@ const config = {
   // about rendering than about the code the tests actually exercise.
   collectCoverageFrom: [
     'lib/**/*.{ts,tsx}',
-    'pages/api/**/*.{ts,tsx}',
+    'app/api/**/*.{ts,tsx}',
     'middleware.ts',
     '!**/*.d.ts',
     '!**/*.test.{ts,tsx}',
@@ -26,8 +26,8 @@ const config = {
     },
   },
   moduleNameMapper: {
+    '^@/app/(.*)$': '<rootDir>/app/$1',
     '^@/components/(.*)$': '<rootDir>/components/$1',
-    '^@/pages/(.*)$': '<rootDir>/pages/$1',
     '^@/lib/(.*)$': '<rootDir>/lib/$1',
     '\\.(css)$': '<rootDir>/__mocks__/styleMock.js',
   },

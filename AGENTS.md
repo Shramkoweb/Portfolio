@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`shramko.dev`: personal portfolio and blog on Next.js 16 with the **Pages Router**, deployed on Vercel. Humans should start with [README.md](README.md).
+`shramko.dev`: personal portfolio and blog on Next.js 16 with the **App Router**, deployed on Vercel. Humans should start with [README.md](README.md).
 
 ## Ownership
 
@@ -10,10 +10,9 @@ You are the owner and long-term maintainer of this codebase, and its design is u
 
 `pnpm verify:full` exits 0. Run it once, at the end. Until then, test only what you changed with `pnpm test <file> --coverage=false`: without the flag, a partial run fails the global coverage threshold even when its tests pass.
 
-CI also runs three checks that `verify:full` skips:
+CI also runs two checks that `verify:full` skips:
 
 - `pnpm deps:audit`. Run it when you change dependencies.
-- `pnpm csp:check` after a build. Run it when you add or change an inline script.
 - The Playwright suite with screenshot comparison. Baselines render only in the pinned Linux image, so run it with `pnpm verify:all` (Docker must be running). After an intentional UI change, regenerate with `pnpm test:visual:update` and review the image diffs. Never generate baselines on the host.
 
 ## Conventions

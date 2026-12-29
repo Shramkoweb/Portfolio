@@ -39,14 +39,26 @@ function next(args) {
   });
 }
 
-const declarations = readFileSync('next-env.d.ts', 'utf8');
+// Next points these shared files at the build's distDir: it rewrites
+// next-env.d.ts, and with an app directory adds .next-visual to tsconfig.json.
+const shared = ['next-env.d.ts', 'tsconfig.json'].map((file) => ({
+  file,
+  content: readFileSync(file, 'utf8'),
+}));
 try {
   await next(['build']);
 } finally {
-  // Next rewrites this shared declaration even with a separate distDir.
-  if (readFileSync('next-env.d.ts', 'utf8').includes('.next-visual/')) {
-    writeFileSync('next-env.d.ts', declarations);
+  for (const { file, content } of shared) {
+    if (readFileSync(file, 'utf8').includes('.next-visual/')) {
+      writeFileSync(file, content);
+    }
   }
 }
 if (!stopping)
-  await next(['start', '--hostname', '127.0.0.1', '--port', '3100']);
+  await next([
+    'start',
+    '--hostname',
+    '127.0.0.1',
+    '--port',
+    process.env.VISUAL_PORT ?? '3100',
+  ]);

@@ -1,28 +1,29 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
+import type { NextRequest } from 'next/server';
 
+import { jsonError } from '@/lib/api/route';
 import { isKnownSlug } from '@/lib/valid-slugs';
 
+export type SlugContext = { params: Promise<{ slug: string }> };
+
+export const NO_STORE = { 'Cache-Control': 'no-store' };
+
+/** Resolves to the slug, or to the response that rejects the request. */
 export async function validateSlugRouteRequest(
-  req: NextApiRequest,
-  res: NextApiResponse,
-): Promise<string | null> {
-  if (req.method !== 'GET' && req.method !== 'POST') {
-    res.setHeader('Allow', 'GET, POST');
-    res.status(405).json({ error: { message: 'Method not allowed' } });
-    return null;
+  request: NextRequest,
+  { params }: SlugContext,
+): Promise<string | Response> {
+  if (request.method !== 'GET' && request.method !== 'POST') {
+    return jsonError(405, 'Method not allowed', { Allow: 'GET, POST' });
   }
 
-  const slug = req.query.slug;
-  res.setHeader('Cache-Control', 'no-store');
-
-  if (typeof slug !== 'string' || !(await isKnownSlug(slug))) {
-    res.status(404).json({ error: { message: 'Unknown slug' } });
-    return null;
+  const { slug } = await params;
+  if (!(await isKnownSlug(slug))) {
+    return jsonError(404, 'Unknown slug', NO_STORE);
   }
 
-  if (Object.keys(req.query).some((key) => key !== 'slug')) {
-    res.status(400).json({ error: { message: 'Unexpected query parameter' } });
-    return null;
+  // `?slug=` never counted as unexpected: the route parameter overrides it.
+  if ([...request.nextUrl.searchParams.keys()].some((key) => key !== 'slug')) {
+    return jsonError(400, 'Unexpected query parameter', NO_STORE);
   }
 
   return slug;

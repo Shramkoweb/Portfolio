@@ -1,4 +1,5 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
+/** @jest-environment node */
+import { NextRequest } from 'next/server';
 
 import { validateSlugRouteRequest } from '@/lib/api/slug-route';
 import { isKnownSlug } from '@/lib/valid-slugs';
@@ -9,18 +10,28 @@ jest.mock('@/lib/valid-slugs', () => ({
 
 const mockIsKnownSlug = jest.mocked(isKnownSlug);
 
-function createMockReqRes(overrides: Partial<NextApiRequest> = {}) {
-  const req = {
-    method: 'GET',
-    query: { slug: 'test-post' },
-    ...overrides,
-  } as unknown as NextApiRequest;
-  const json = jest.fn();
-  const status = jest.fn().mockReturnThis();
-  const setHeader = jest.fn();
-  const res = { json, status, setHeader } as unknown as NextApiResponse;
+function validate({
+  method = 'GET',
+  slug = 'test-post' as unknown,
+  search = '',
+} = {}) {
+  return validateSlugRouteRequest(
+    new NextRequest(`https://shramko.dev/api/views/${slug}${search}`, {
+      method,
+    }),
+    { params: Promise.resolve({ slug: slug as string }) },
+  );
+}
 
-  return { req, res, json, status, setHeader };
+async function expectRejection(
+  result: string | Response,
+  status: number,
+  message: string,
+) {
+  if (typeof result === 'string') throw new Error(`accepted ${result}`);
+  expect(result.status).toBe(status);
+  expect(await result.json()).toEqual({ error: { message } });
+  return result.headers;
 }
 
 describe('validateSlugRouteRequest', () => {
@@ -29,52 +40,48 @@ describe('validateSlugRouteRequest', () => {
     mockIsKnownSlug.mockResolvedValue(true);
   });
 
-  it('returns a known slug and disables caching before validation', async () => {
-    const { req, res, setHeader } = createMockReqRes();
+  it('returns a known slug', async () => {
+    await expect(validate()).resolves.toBe('test-post');
 
-    await expect(validateSlugRouteRequest(req, res)).resolves.toBe('test-post');
-
-    expect(setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
     expect(mockIsKnownSlug).toHaveBeenCalledWith('test-post');
   });
 
   it('rejects unsupported methods and advertises the allowed methods', async () => {
-    const { req, res, status, json, setHeader } = createMockReqRes({
-      method: 'PUT',
-    });
+    const headers = await expectRejection(
+      await validate({ method: 'PUT' }),
+      405,
+      'Method not allowed',
+    );
 
-    await expect(validateSlugRouteRequest(req, res)).resolves.toBeNull();
-
-    expect(setHeader).toHaveBeenCalledWith('Allow', 'GET, POST');
-    expect(status).toHaveBeenCalledWith(405);
-    expect(json).toHaveBeenCalledWith({
-      error: { message: 'Method not allowed' },
-    });
+    expect(headers.get('Allow')).toBe('GET, POST');
     expect(mockIsKnownSlug).not.toHaveBeenCalled();
   });
 
   it('rejects unknown or malformed slugs before checking extra parameters', async () => {
     mockIsKnownSlug.mockResolvedValue(false);
-    const { req, res, status, json } = createMockReqRes({
-      query: { slug: ['test-post', 'other'], extra: 'value' },
-    });
 
-    await expect(validateSlugRouteRequest(req, res)).resolves.toBeNull();
+    const headers = await expectRejection(
+      await validate({ slug: ['test-post', 'other'], search: '?extra=value' }),
+      404,
+      'Unknown slug',
+    );
 
-    expect(status).toHaveBeenCalledWith(404);
-    expect(json).toHaveBeenCalledWith({ error: { message: 'Unknown slug' } });
+    expect(headers.get('Cache-Control')).toBe('no-store');
   });
 
   it('rejects unexpected query parameters after validating the slug', async () => {
-    const { req, res, status, json } = createMockReqRes({
-      query: { slug: 'test-post', extra: 'value' },
-    });
+    const headers = await expectRejection(
+      await validate({ search: '?extra=value' }),
+      400,
+      'Unexpected query parameter',
+    );
 
-    await expect(validateSlugRouteRequest(req, res)).resolves.toBeNull();
+    expect(headers.get('Cache-Control')).toBe('no-store');
+  });
 
-    expect(status).toHaveBeenCalledWith(400);
-    expect(json).toHaveBeenCalledWith({
-      error: { message: 'Unexpected query parameter' },
-    });
+  it('lets the route parameter win over a slug in the query string', async () => {
+    await expect(validate({ search: '?slug=other' })).resolves.toBe(
+      'test-post',
+    );
   });
 });

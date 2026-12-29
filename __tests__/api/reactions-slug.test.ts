@@ -1,8 +1,6 @@
-import type { NextApiRequest } from 'next';
-
-import handler from '@/pages/api/reactions/[slug]';
-
-import { createMockReqRes as createBaseMockReqRes } from '../helpers/api-mocks';
+/** @jest-environment node */
+import * as route from '../../app/api/reactions/[slug]/route';
+import { createContext, createRequest } from '../helpers/api-mocks';
 
 const mockFindMany = jest.fn();
 const mockUpsert = jest.fn();
@@ -35,13 +33,31 @@ jest.mock('@/lib/prisma', () => ({
   },
 }));
 
-function createMockReqRes(overrides: Partial<NextApiRequest> = {}) {
-  return createBaseMockReqRes({
-    query: { slug: 'my-post' },
-    headers: { 'content-type': 'application/json' },
-    body: {},
-    ...overrides,
-  });
+type Options = {
+  method?: keyof typeof route;
+  headers?: Record<string, string>;
+  body?: unknown;
+  // Not only a string: a malformed parameter must be refused too.
+  slug?: unknown;
+  search?: string;
+};
+
+function send({
+  method = 'GET',
+  headers = { 'content-type': 'application/json' },
+  body,
+  search = '',
+  ...rest
+}: Options = {}) {
+  const slug = 'slug' in rest ? rest.slug : 'my-post';
+  return route[method](
+    createRequest(`/api/reactions/${slug}${search}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }),
+    createContext({ slug: slug as string }),
+  );
 }
 
 describe('API /api/reactions/[slug]', () => {
@@ -51,27 +67,22 @@ describe('API /api/reactions/[slug]', () => {
         { type: 'heart', count: 5n },
         { type: 'trophy', count: 2n },
       ]);
-      const { req, res, status, json, setHeader } = createMockReqRes();
+      const response = await send();
 
-      await handler(req, res);
-
-      expect(status).toHaveBeenCalledWith(200);
-      expect(json).toHaveBeenCalledWith({
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({
         reactions: { heart: 5, beer: 0, trophy: 2 },
       });
-      expect(setHeader).toHaveBeenCalledWith(
-        'Cache-Control',
+      expect(response.headers.get('Cache-Control')).toBe(
         's-maxage=60, stale-while-revalidate=120',
       );
     });
 
     it('returns all zeros when no reactions exist', async () => {
       mockFindMany.mockResolvedValue([]);
-      const { req, res, json } = createMockReqRes();
+      const response = await send();
 
-      await handler(req, res);
-
-      expect(json).toHaveBeenCalledWith({
+      expect(await response.json()).toEqual({
         reactions: { heart: 0, beer: 0, trophy: 0 },
       });
     });
@@ -79,57 +90,49 @@ describe('API /api/reactions/[slug]', () => {
     it.each(['not-a-real-post', ['my-post', 'evil'], undefined])(
       'rejects unknown or malformed read slugs (%j) before querying the DB',
       async (slug) => {
-        const { req, res, status, json, setHeader } = createMockReqRes({
-          query: { slug },
+        const response = await send({
+          slug,
         });
-
-        await handler(req, res);
 
         expect(mockFindMany).not.toHaveBeenCalled();
-        expect(status).toHaveBeenCalledWith(404);
-        expect(json).toHaveBeenCalledWith({
+        expect(response.status).toBe(404);
+        expect(await response.json()).toEqual({
           error: { message: 'Unknown slug' },
         });
-        expect(setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
+        expect(response.headers.get('Cache-Control')).toBe('no-store');
       },
     );
 
     it('rejects cache-busting query parameters before querying the DB', async () => {
-      const { req, res, status } = createMockReqRes({
-        query: { slug: 'my-post', cacheBust: 'random' },
+      const response = await send({
+        search: '?cacheBust=random',
       });
 
-      await handler(req, res);
-
       expect(mockFindMany).not.toHaveBeenCalled();
-      expect(status).toHaveBeenCalledWith(400);
+      expect(response.status).toBe(400);
     });
   });
 
   describe('POST', () => {
     it('validates reaction type — rejects invalid', async () => {
-      const { req, res, status, json } = createMockReqRes({
+      const response = await send({
         method: 'POST',
         body: { type: 'thumbsup' },
       });
 
-      await handler(req, res);
-
-      expect(status).toHaveBeenCalledWith(400);
-      expect(json).toHaveBeenCalledWith({
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({
         error: { message: 'Invalid reaction type' },
       });
     });
 
     it('validates reaction type — rejects missing', async () => {
-      const { req, res, status } = createMockReqRes({
+      const response = await send({
         method: 'POST',
         body: {},
       });
 
-      await handler(req, res);
-
-      expect(status).toHaveBeenCalledWith(400);
+      expect(response.status).toBe(400);
     });
 
     it('upserts and returns updated counts', async () => {
@@ -141,17 +144,16 @@ describe('API /api/reactions/[slug]', () => {
           { type: 'trophy', count: 0n },
         ],
       ]);
-      const { req, res, status, json } = createMockReqRes({
+      const response = await send({
         method: 'POST',
         body: { type: 'heart' },
       });
 
-      await handler(req, res);
-
-      expect(status).toHaveBeenCalledWith(200);
-      expect(json).toHaveBeenCalledWith({
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({
         reactions: { heart: 6, beer: 1, trophy: 0 },
       });
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
     });
 
     it('zero-fills types missing from the DB (first reaction on a post)', async () => {
@@ -159,21 +161,19 @@ describe('API /api/reactions/[slug]', () => {
         { slug: 'my-post', type: 'heart', count: 1n },
         [{ type: 'heart', count: 1n }],
       ]);
-      const { req, res, status, json } = createMockReqRes({
+      const response = await send({
         method: 'POST',
         body: { type: 'heart' },
       });
 
-      await handler(req, res);
-
-      expect(status).toHaveBeenCalledWith(200);
-      expect(json).toHaveBeenCalledWith({
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({
         reactions: { heart: 1, beer: 0, trophy: 0 },
       });
     });
 
     it('rejects a cross-site browser request with 403 and never writes', async () => {
-      const { req, res, status, json } = createMockReqRes({
+      const response = await send({
         method: 'POST',
         headers: {
           'content-type': 'application/json',
@@ -182,25 +182,23 @@ describe('API /api/reactions/[slug]', () => {
         body: { type: 'heart' },
       });
 
-      await handler(req, res);
-
       expect(mock$transaction).not.toHaveBeenCalled();
-      expect(status).toHaveBeenCalledWith(403);
-      expect(json).toHaveBeenCalledWith({ error: { message: 'Forbidden' } });
+      expect(response.status).toBe(403);
+      expect(await response.json()).toEqual({
+        error: { message: 'Forbidden' },
+      });
     });
 
     it('rejects a form-encoded body with 415 and never writes', async () => {
-      const { req, res, status, json } = createMockReqRes({
+      const response = await send({
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded' },
         body: { type: 'heart' },
       });
 
-      await handler(req, res);
-
       expect(mock$transaction).not.toHaveBeenCalled();
-      expect(status).toHaveBeenCalledWith(415);
-      expect(json).toHaveBeenCalledWith({
+      expect(response.status).toBe(415);
+      expect(await response.json()).toEqual({
         error: { message: 'Unsupported Media Type' },
       });
     });
@@ -210,7 +208,7 @@ describe('API /api/reactions/[slug]', () => {
         { slug: 'my-post', type: 'heart', count: 1n },
         [{ type: 'heart', count: 1n }],
       ]);
-      const { req, res, status } = createMockReqRes({
+      const response = await send({
         method: 'POST',
         headers: {
           'content-type': 'application/json; charset=utf-8',
@@ -219,41 +217,35 @@ describe('API /api/reactions/[slug]', () => {
         body: { type: 'heart' },
       });
 
-      await handler(req, res);
-
-      expect(status).toHaveBeenCalledWith(200);
+      expect(response.status).toBe(200);
     });
 
     it('rejects an unknown slug with 404 and never writes', async () => {
-      const { req, res, status, json } = createMockReqRes({
+      const response = await send({
         method: 'POST',
-        query: { slug: 'not-a-real-post' },
+        slug: 'not-a-real-post',
         body: { type: 'heart' },
       });
 
-      await handler(req, res);
-
       expect(mock$transaction).not.toHaveBeenCalled();
       expect(mockUpsert).not.toHaveBeenCalled();
-      expect(status).toHaveBeenCalledWith(404);
-      expect(json).toHaveBeenCalledWith({
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({
         error: { message: 'Unknown slug' },
       });
     });
 
     it('rejects an array slug with 404 and never writes', async () => {
-      const { req, res, status, json } = createMockReqRes({
+      const response = await send({
         method: 'POST',
-        query: { slug: ['my-post', 'evil'] },
+        slug: ['my-post', 'evil'],
         body: { type: 'heart' },
       });
 
-      await handler(req, res);
-
       expect(mock$transaction).not.toHaveBeenCalled();
       expect(mockUpsert).not.toHaveBeenCalled();
-      expect(status).toHaveBeenCalledWith(404);
-      expect(json).toHaveBeenCalledWith({
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({
         error: { message: 'Unknown slug' },
       });
     });
@@ -261,25 +253,22 @@ describe('API /api/reactions/[slug]', () => {
 
   describe('unsupported method', () => {
     it('returns 405 for DELETE', async () => {
-      const { req, res, status } = createMockReqRes({ method: 'DELETE' });
+      const response = await send({ method: 'DELETE' });
 
-      await handler(req, res);
-
-      expect(status).toHaveBeenCalledWith(405);
+      expect(response.status).toBe(405);
     });
   });
 
   describe('error handling', () => {
     it('returns 500 on DB failure', async () => {
       mockFindMany.mockRejectedValue(new Error('connection lost'));
-      const { req, res, status, json } = createMockReqRes();
+      const response = await send();
 
-      await handler(req, res);
-
-      expect(status).toHaveBeenCalledWith(500);
-      expect(json).toHaveBeenCalledWith({
+      expect(response.status).toBe(500);
+      expect(await response.json()).toEqual({
         error: { message: 'Internal Server Error' },
       });
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
     });
   });
 });

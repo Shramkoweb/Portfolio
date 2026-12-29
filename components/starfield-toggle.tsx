@@ -1,3 +1,5 @@
+'use client';
+
 import clsx from 'clsx';
 import { Sparkle, Sparkles } from 'lucide-react';
 import { useSyncExternalStore } from 'react';

@@ -1,3 +1,5 @@
+'use client';
+
 import { useSyncExternalStore } from 'react';
 
 import { DashboardCard } from '@/components/dashboard-card/dashboard-card';

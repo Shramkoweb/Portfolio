@@ -1,17 +1,15 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
+import { NextRequest } from 'next/server';
 
-export function createMockReqRes(overrides: Partial<NextApiRequest> = {}) {
-  const req = {
-    method: 'GET',
-    headers: {},
-    ...overrides,
-  } as unknown as NextApiRequest;
+type RequestOptions = {
+  method?: string;
+  headers?: Record<string, string>;
+  body?: string;
+};
 
-  const json = jest.fn();
-  const status = jest.fn().mockReturnThis();
-  const send = jest.fn();
-  const setHeader = jest.fn();
-  const res = { json, send, status, setHeader } as unknown as NextApiResponse;
+export function createRequest(path: string, options: RequestOptions = {}) {
+  return new NextRequest(new URL(path, 'https://shramko.dev'), options);
+}
 
-  return { req, res, json, send, status, setHeader };
+export function createContext<Params>(params: Params) {
+  return { params: Promise.resolve(params) };
 }

@@ -1,7 +1,8 @@
+/** @jest-environment node */
 import { PostCategory, PostMetadata } from '@/lib/types';
-import handler from '@/pages/api/feed';
 
-import { createMockReqRes } from '../helpers/api-mocks';
+import { GET } from '../../app/api/feed/route';
+import { createRequest } from '../helpers/api-mocks';
 
 const mockGetPostsMetadata = jest.fn();
 
@@ -31,25 +32,25 @@ function post(
 }
 
 async function requestFeed() {
-  const mocks = createMockReqRes();
-  await handler(mocks.req, mocks.res);
-  const xml: string = mocks.send.mock.calls[0][0];
-  return { ...mocks, xml };
+  const response = await GET(createRequest('/api/feed'), undefined);
+  return {
+    status: response.status,
+    headers: response.headers,
+    xml: await response.text(),
+  };
 }
 
 describe('API /api/feed', () => {
   it('responds with cacheable RSS', async () => {
     mockGetPostsMetadata.mockResolvedValue([post('a', '2024-01-01')]);
 
-    const { status, setHeader, xml } = await requestFeed();
+    const { status, headers, xml } = await requestFeed();
 
-    expect(status).toHaveBeenCalledWith(200);
-    expect(setHeader).toHaveBeenCalledWith(
-      'Content-Type',
+    expect(status).toBe(200);
+    expect(headers.get('Content-Type')).toBe(
       'application/rss+xml; charset=utf-8',
     );
-    expect(setHeader).toHaveBeenCalledWith(
-      'Cache-Control',
+    expect(headers.get('Cache-Control')).toBe(
       'public, s-maxage=3600, stale-while-revalidate=86400',
     );
     expect(xml).toMatch(/^<\?xml version="1.0"/);

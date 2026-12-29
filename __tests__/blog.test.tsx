@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
+import BlogPage from '@/app/blog/page';
 import { getPostsCategories, getPostsMetadata } from '@/lib/posts/api';
+import { getBlogPosts } from '@/lib/posts/blog';
 import { Post, PostCategory, PostMetadata } from '@/lib/types';
-import BlogPage, { getStaticProps } from '@/pages/blog';
 
 jest.mock('@/lib/posts/api');
 jest.mock('@/components/categories');
@@ -41,9 +42,16 @@ const POSTS: Post[] = [
   },
 ];
 
+async function renderBlogPage(posts: PostMetadata[] = POSTS) {
+  // A copy: the loader sorts in place.
+  jest.mocked(getPostsMetadata).mockResolvedValue([...posts]);
+  jest.mocked(getPostsCategories).mockResolvedValue(CATEGORIES);
+  render(await BlogPage());
+}
+
 describe('Blog Page', () => {
-  test('renders with correct heading', () => {
-    render(<BlogPage posts={POSTS} categories={CATEGORIES} />);
+  test('renders with correct heading', async () => {
+    await renderBlogPage();
     const heading = screen.getByRole('heading', {
       name: `Blog ${POSTS.length} articles`,
     });
@@ -51,22 +59,22 @@ describe('Blog Page', () => {
     expect(heading).toBeInTheDocument();
   });
 
-  test('renders with initial posts', () => {
-    render(<BlogPage posts={POSTS} categories={CATEGORIES} />);
+  test('renders with initial posts', async () => {
+    await renderBlogPage();
     const blogPostsLinks = screen.getAllByRole('link');
 
     expect(blogPostsLinks).toHaveLength(POSTS.length + 1);
   });
 
-  test('uses singular "article" in the counter for exactly one post', () => {
-    render(<BlogPage posts={[POSTS[0]]} categories={CATEGORIES} />);
+  test('uses singular "article" in the counter for exactly one post', async () => {
+    await renderBlogPage([POSTS[0]]);
     const heading = screen.getByRole('heading', { name: 'Blog 1 article' });
 
     expect(heading).toBeInTheDocument();
   });
 
-  test('on search correct filtered exist articles', () => {
-    render(<BlogPage posts={POSTS} categories={CATEGORIES} />);
+  test('on search correct filtered exist articles', async () => {
+    await renderBlogPage();
     const inputElement = screen.getByLabelText('Search articles');
 
     fireEvent.change(inputElement, { target: { value: POSTS[0].data.title } });
@@ -86,7 +94,7 @@ describe('Blog Page', () => {
     });
 
     test('debounces search input by 300ms before applying the filter', async () => {
-      render(<BlogPage posts={POSTS} categories={CATEGORIES} />);
+      await renderBlogPage();
       const input = screen.getByLabelText('Search articles');
 
       // Type a query that won't match anything
@@ -112,7 +120,7 @@ describe('Blog Page', () => {
     });
 
     test('renders the empty-state when the debounced query has no matches', async () => {
-      render(<BlogPage posts={POSTS} categories={CATEGORIES} />);
+      await renderBlogPage();
       const input = screen.getByLabelText('Search articles');
 
       await act(async () => {
@@ -130,7 +138,7 @@ describe('Blog Page', () => {
   });
 });
 
-describe('Blog Page — getStaticProps (business logic)', () => {
+describe('Blog Page — getBlogPosts (business logic)', () => {
   const makeMeta = (
     slug: string,
     createDate: number,
@@ -163,9 +171,9 @@ describe('Blog Page — getStaticProps (business logic)', () => {
     (getPostsMetadata as jest.Mock).mockResolvedValue([older, newer, middle]);
     (getPostsCategories as jest.Mock).mockResolvedValue([PostCategory.JS]);
 
-    const result = await getStaticProps();
+    const result = await getBlogPosts();
 
-    expect(result.props.posts.map((p) => p.data.slug)).toEqual([
+    expect(result.posts.map((p) => p.data.slug)).toEqual([
       'newer',
       'middle',
       'older',
@@ -180,13 +188,11 @@ describe('Blog Page — getStaticProps (business logic)', () => {
     (getPostsMetadata as jest.Mock).mockResolvedValue(posts);
     (getPostsCategories as jest.Mock).mockResolvedValue([]);
 
-    const result = await getStaticProps();
+    const result = await getBlogPosts();
 
-    expect(result.props.jsonLd!.blogPost).toHaveLength(25);
+    expect(result.jsonLd.blogPost).toHaveLength(25);
     // Newest first — last seeded post should be first in jsonLd
-    expect(result.props.jsonLd!.blogPost[0].url).toBe(
-      'https://shramko.dev/blog/p29',
-    );
+    expect(result.jsonLd.blogPost[0].url).toBe('https://shramko.dev/blog/p29');
   });
 
   test('builds JSON-LD entries from each post heading/description/slug', async () => {
@@ -197,8 +203,8 @@ describe('Blog Page — getStaticProps (business logic)', () => {
     (getPostsMetadata as jest.Mock).mockResolvedValue([post]);
     (getPostsCategories as jest.Mock).mockResolvedValue([]);
 
-    const result = await getStaticProps();
-    const [entry] = result.props.jsonLd!.blogPost;
+    const result = await getBlogPosts();
+    const [entry] = result.jsonLd.blogPost;
 
     expect(entry).toEqual(
       expect.objectContaining({
@@ -215,36 +221,26 @@ describe('Blog Page — getStaticProps (business logic)', () => {
     (getPostsMetadata as jest.Mock).mockResolvedValue([]);
     (getPostsCategories as jest.Mock).mockResolvedValue(cats);
 
-    const result = await getStaticProps();
+    const result = await getBlogPosts();
 
-    expect(result.props.categories).toEqual(cats);
+    expect(result.categories).toEqual(cats);
   });
 });
 
 describe('Blog Page — JSON-LD render path', () => {
-  test('serialising the jsonLd prop does not throw', async () => {
-    const jsonLd = {
-      '@context': 'https://schema.org',
+  test('serialising the jsonLd data does not throw', async () => {
+    await renderBlogPage();
+
+    const script = document.querySelector('script[type="application/ld+json"]');
+    expect(JSON.parse(script!.textContent!)).toMatchObject({
       '@type': 'Blog',
-      name: 'Test',
-      description: 'Test desc',
       blogPost: [
-        {
-          '@type': 'BlogPosting',
-          headline: 'h',
-          description: 'd',
-          url: 'https://shramko.dev/blog/x',
-        },
+        { url: 'https://shramko.dev/blog/second-article' },
+        { url: 'https://shramko.dev/blog/first-article' },
       ],
-    };
+    });
 
-    expect(() =>
-      render(
-        <BlogPage posts={POSTS} categories={CATEGORIES} jsonLd={jsonLd} />,
-      ),
-    ).not.toThrow();
-
-    // Page chrome still renders alongside the head metadata
+    // Page chrome still renders alongside the structured data
     expect(
       screen.getByRole('heading', { level: 1, name: /Blog/ }),
     ).toBeInTheDocument();
@@ -260,7 +256,7 @@ describe('Blog Page — search match render path', () => {
   });
 
   test('renders only the matching post (and skips year separators) while searching', async () => {
-    render(<BlogPage posts={POSTS} categories={CATEGORIES} />);
+    await renderBlogPage();
     const input = screen.getByLabelText('Search articles');
 
     await act(async () => {
