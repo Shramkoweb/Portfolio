@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import BlogPage from '@/app/blog/page';
 import { getPostsMetadata } from '@/lib/posts/api';
 import { getBlogPosts } from '@/lib/posts/blog';
-import { Post, PostCategory, PostMetadata } from '@/lib/types';
+import { type Post, PostCategory, type PostMetadata } from '@/lib/types';
 
 jest.mock('@/lib/posts/api');
 jest.mock('@/components/categories');
@@ -70,7 +70,7 @@ describe('Blog Page', () => {
   });
 
   test('uses singular "article" in the counter for exactly one post', async () => {
-    await renderBlogPage([POSTS[0]]);
+    await renderBlogPage([POSTS[0]!]);
     const heading = screen.getByRole('heading', { name: 'Blog 1 article' });
 
     expect(heading).toBeInTheDocument();
@@ -80,9 +80,9 @@ describe('Blog Page', () => {
     await renderBlogPage();
     const inputElement = screen.getByLabelText('Search articles');
 
-    fireEvent.change(inputElement, { target: { value: POSTS[0].data.title } });
+    fireEvent.change(inputElement, { target: { value: POSTS[0]!.data.title } });
     const post = screen.getByRole('heading', {
-      name: POSTS[0].data.title,
+      name: POSTS[0]!.data.title,
     });
 
     expect(post).toBeInTheDocument();
@@ -193,7 +193,7 @@ describe('Blog Page — getBlogPosts (business logic)', () => {
 
     expect(result.jsonLd.blogPost).toHaveLength(25);
     // Newest first — last seeded post should be first in jsonLd
-    expect(result.jsonLd.blogPost[0].url).toBe('https://shramko.dev/blog/p29');
+    expect(result.jsonLd.blogPost[0]!.url).toBe('https://shramko.dev/blog/p29');
   });
 
   test('builds JSON-LD entries from each post heading/description/slug', async () => {
@@ -236,7 +236,7 @@ describe('Blog Page — JSON-LD render path', () => {
     await renderBlogPage();
 
     const script = document.querySelector('script[type="application/ld+json"]');
-    expect(JSON.parse(script!.textContent!)).toMatchObject({
+    expect(JSON.parse(script!.textContent)).toMatchObject({
       '@type': 'Blog',
       blogPost: [
         { url: 'https://shramko.dev/blog/second-article' },

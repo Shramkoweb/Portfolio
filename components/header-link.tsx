@@ -21,7 +21,7 @@ export function HeaderLink(props: HeaderLinkProps) {
         isActive
           ? 'font-semibold text-gray-800 dark:text-gray-200'
           : 'font-normal text-gray-600 dark:text-gray-400',
-        'relative inline-block p-1 sm:px-3 sm:py-2 rounded-lg transition-[color,transform] duration-200 ease-out-expo active:scale-[0.97]',
+        'relative inline-block rounded-lg p-1 transition-[color,transform] duration-200 ease-out-expo active:scale-[0.97] sm:px-3 sm:py-2',
       )}
     >
       {text}

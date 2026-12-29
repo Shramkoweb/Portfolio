@@ -29,7 +29,7 @@ export function ThemeChanger() {
     <button
       aria-label={`Switch to ${isDark ? Theme.light : Theme.dark} mode`}
       type="button"
-      className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:scale-105 text-gray-800 dark:text-gray-200 transition-transform duration-200 ease-out-expo active:scale-[0.97]"
+      className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-800 transition-transform duration-200 ease-out-expo hover:scale-105 active:scale-[0.97] dark:text-gray-200"
       onClick={handleClick}
     >
       {mounted ? (

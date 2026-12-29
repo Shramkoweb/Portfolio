@@ -1,9 +1,9 @@
 import {
-  Post,
+  type Post,
   PostCategory,
-  PostMetadata,
-  Snippet,
-  SnippetMetadata,
+  type PostMetadata,
+  type Snippet,
+  type SnippetMetadata,
 } from '@/lib/types';
 
 export const sortByBirthtime = (
@@ -35,12 +35,12 @@ export const filterByNotFeatured = (post: Post | PostMetadata) =>
   !post.data.featured &&
   !post.data.categories
     .map((category) => category.toLowerCase())
-    .includes(PostCategory.AdvancedReact.toLowerCase() as PostCategory);
+    .includes(PostCategory.AdvancedReact.toLowerCase());
 
 export const filterByAdvanceReact = (post: Post | PostMetadata) =>
   post.data.categories
     .map((category) => category.toLowerCase())
-    .includes(PostCategory.AdvancedReact.toLowerCase() as PostCategory);
+    .includes(PostCategory.AdvancedReact.toLowerCase());
 
 /** Every category in use, in the order the posts mention them. */
 export const getCategories = (posts: PostMetadata[]): PostCategory[] => [
@@ -49,7 +49,7 @@ export const getCategories = (posts: PostMetadata[]): PostCategory[] => [
 
 export type PostLink = { slug: string; heading: string };
 
-export const toPostLink = ({
+const toPostLink = ({
   data: { slug, heading },
 }: Post | PostMetadata): PostLink => ({ slug, heading });
 
@@ -131,7 +131,7 @@ export type YearSeparator = {
   year: number;
 };
 
-export type PostWithSeparator = PostMetadata | YearSeparator;
+type PostWithSeparator = PostMetadata | YearSeparator;
 
 export const isYearSeparator = (
   item: PostPreview | YearSeparator,

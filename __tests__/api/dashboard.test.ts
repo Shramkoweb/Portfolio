@@ -59,7 +59,7 @@ describe('API /api/dashboard', () => {
     const response = await GET(request(), undefined);
 
     expect(captureRequestError).toHaveBeenCalledTimes(1);
-    expect(jest.mocked(captureRequestError).mock.calls[0][0]).toBe(error);
+    expect(jest.mocked(captureRequestError).mock.calls[0]![0]).toBe(error);
     // Views fallback to 0
     expect(await response.json()).toEqual({
       totalViews: 0,

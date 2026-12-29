@@ -90,7 +90,7 @@ for (const [path, slug] of [
   ['/snippets/debounce', 'debounce'],
   ['/quizlet-list', 'quizlet-page'],
   ['/udemy-reset-progress', 'udemy-reset-progress-page'],
-]) {
+] as const) {
   test(`view registration occurs once per browser per day: ${path}`, async ({
     page,
     api,

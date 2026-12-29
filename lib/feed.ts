@@ -1,6 +1,6 @@
 import { SITE_URL } from '@/lib/constants';
 import { getSocialImage } from '@/lib/seo';
-import { PostMetadata } from '@/lib/types';
+import type { PostMetadata } from '@/lib/types';
 
 export function escapeXml(str: string): string {
   return str

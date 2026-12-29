@@ -29,7 +29,7 @@ test('renders published headings and site titles through both routes', async ({
   const titles = [
     'About | Serhii Shramko',
     'Mastering React: Advanced Tips and Techniques',
-    posts[0].data.heading,
+    posts[0]!.data.heading,
     posts.reduce(
       (longest, post) =>
         post.data.heading.length > longest.length ? post.data.heading : longest,

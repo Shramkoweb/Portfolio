@@ -75,3 +75,8 @@ update:
     # `pnpm update --latest` would jump to 8, which is not an upgrade: see
     # .ncurc.cjs, which still offers new 7.x releases.
     - prisma
+
+# Fallow ships agent skills and asks to install them. Only its CLI is used.
+permissions:
+  fallow:
+    skills: false

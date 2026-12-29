@@ -1,8 +1,11 @@
-import { type ElementType } from 'react';
+import type { ElementType } from 'react';
 
-import { ResourceCard, ResourceCardProps } from '@/components/resource-card';
+import {
+  ResourceCard,
+  type ResourceCardProps,
+} from '@/components/resource-card';
 
-export interface BookmarkSectionProps {
+interface BookmarkSectionProps {
   id: string;
   title: string;
   icon: ElementType;
@@ -17,7 +20,7 @@ export function BookmarkSection(props: BookmarkSectionProps) {
     <section id={id}>
       <hgroup className="mb-6">
         <div className="flex items-center gap-2">
-          <h2 className="text-2xl font-bold tracking-tight text-black dark:text-white md:text-4xl">
+          <h2 className="text-2xl font-bold tracking-tight text-black md:text-4xl dark:text-white">
             {title}
           </h2>
           <span aria-hidden="true">

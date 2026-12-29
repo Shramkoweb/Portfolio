@@ -1,9 +1,9 @@
 import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'path';
+import { join } from 'node:path';
 
 import matter from 'gray-matter';
 
-import { Snippet, SnippetMetadata } from '@/lib/types';
+import type { Snippet, SnippetMetadata } from '@/lib/types';
 import { extractMarkdownSlug } from '@/lib/utils';
 
 const SNIPPETS_DIRECTORY = join(process.cwd(), '_snippets');

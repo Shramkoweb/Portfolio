@@ -25,7 +25,7 @@ import matter from 'gray-matter';
 import { createElement } from 'react';
 import * as runtime from 'react/jsx-runtime';
 
-import { HastNode } from '@/lib/scripts/collect-headings';
+import type { HastNode } from '@/lib/scripts/collect-headings';
 import { CODE_LANGUAGES } from '@/lib/scripts/compiler';
 
 const HEADING = /^ {0,3}(#{1,6})[ \t]+\S/;
@@ -38,7 +38,7 @@ function scanMarkdown(markdown: string) {
   for (const line of markdown.split('\n')) {
     const [, marker, language, rest] = FENCE.exec(line) ?? [];
     if (fence) {
-      if (marker?.startsWith(fence) && !(language + rest).trim()) fence = '';
+      if (marker?.startsWith(fence) && !`${language}${rest}`.trim()) fence = '';
     } else if (marker) {
       fence = marker;
       if (language) languages.push(language);

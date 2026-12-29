@@ -1,5 +1,5 @@
 import { Tag } from '@/components/tag';
-import { PostCategory } from '@/lib/types';
+import type { PostCategory } from '@/lib/types';
 import { formatCategoryName } from '@/lib/utils';
 
 interface CategoriesProps {

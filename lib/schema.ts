@@ -1,6 +1,6 @@
 import { SITE_URL, type StoreRating } from '@/lib/constants';
 import { getSocialImage } from '@/lib/seo';
-import { BaseFrontmatter } from '@/lib/types';
+import type { BaseFrontmatter } from '@/lib/types';
 const AUTHOR_ID = `${SITE_URL}/#person`;
 
 const author = {
@@ -54,7 +54,7 @@ export function generateBlogPostingSchema(
     },
     image: getSocialImage(post.heading).url,
     keywords: post.keywords,
-    articleSection: post.categories?.[0] || 'Technology',
+    articleSection: post.categories?.[0] ?? 'Technology',
     inLanguage: 'en',
   };
 }
@@ -92,7 +92,7 @@ export function generateTechArticleSchema(
     proficiencyLevel,
     about: {
       '@type': 'SoftwareSourceCode',
-      programmingLanguage: snippet.programmingLanguage || 'JavaScript',
+      programmingLanguage: snippet.programmingLanguage ?? 'JavaScript',
     },
   };
 }

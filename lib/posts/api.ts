@@ -1,10 +1,10 @@
 import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'path';
+import { join } from 'node:path';
 
 import matter from 'gray-matter';
 import readingTime from 'reading-time';
 
-import { Post, PostMetadata } from '@/lib/types';
+import type { Post, PostMetadata } from '@/lib/types';
 import { extractMarkdownSlug } from '@/lib/utils';
 
 const POSTS_DIRECTORY = join(process.cwd(), '_posts');

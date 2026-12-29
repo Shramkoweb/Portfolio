@@ -42,6 +42,7 @@ describe('browser URL compatibility', () => {
 
     jest.isolateModules(() => require('./browser-polyfills'));
 
-    expect(URL.canParse).toBe(native);
+    URL.canParse('https://shramko.dev');
+    expect(native).toHaveBeenCalledWith('https://shramko.dev');
   });
 });

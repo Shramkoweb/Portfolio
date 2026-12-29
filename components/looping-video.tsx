@@ -1,6 +1,6 @@
 'use client';
 
-import { ComponentProps, useEffect, useRef } from 'react';
+import { type ComponentProps, useEffect, useRef } from 'react';
 
 type LoopingVideoProps = Pick<
   ComponentProps<'video'>,

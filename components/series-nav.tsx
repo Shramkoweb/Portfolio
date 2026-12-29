@@ -1,5 +1,5 @@
 import { Link } from '@/components/link';
-import { SeriesPosition } from '@/lib/posts/utils';
+import type { SeriesPosition } from '@/lib/posts/utils';
 
 const SERIES_NAME = 'Advanced React';
 const SERIES_HREF = '/blog/category/advanced-react';

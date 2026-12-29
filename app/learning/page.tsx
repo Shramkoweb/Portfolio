@@ -251,8 +251,8 @@ export const metadata = buildMetadata({
 
 export default function LearningPage() {
   return (
-    <section className="flex flex-col justify-center items-start max-w-3xl mx-auto mb-16 w-full">
-      <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-4 text-black dark:text-white">
+    <section className="mx-auto mb-16 flex w-full max-w-3xl flex-col items-start justify-center">
+      <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
         Learning
       </h1>
       <div className="mb-8">

@@ -80,7 +80,7 @@ describe('rehypeImageSize', () => {
   it('rejects when the image file is missing', async () => {
     const node = image({ src: 'does-not-exist.png' });
 
-    await expect(run(node)).rejects.toThrow();
+    await expect(run(node)).rejects.toThrow('ENOENT');
   });
 
   it('scales the height to an explicit width written as an expression', async () => {

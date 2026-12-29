@@ -33,14 +33,15 @@ for (const [path, status] of [
     await page.evaluate(async () => {
       for (const image of document.images) image.loading = 'eager';
       await Promise.all(
-        [...document.images].map((image) =>
-          image.complete
-            ? null
-            : new Promise((resolve) => {
+        [...document.images]
+          .filter((image) => !image.complete)
+          .map(
+            (image) =>
+              new Promise((resolve) => {
                 image.addEventListener('load', resolve, { once: true });
                 image.addEventListener('error', resolve, { once: true });
               }),
-        ),
+          ),
       );
       await document.fonts.ready;
     });

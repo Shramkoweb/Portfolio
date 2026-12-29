@@ -43,7 +43,7 @@ body {
 }
 
 .skip-nav {
-  @apply absolute px-4 py-3 transition-transform duration-200 transform -translate-y-12 -left-1/4 focus:top-4 focus:translate-y-3 -top-8;
+  @apply absolute -top-8 -left-1/4 -translate-y-12 transform px-4 py-3 transition-transform duration-200 focus:top-4 focus:translate-y-3;
 }
 
 #skip {
@@ -74,7 +74,7 @@ body {
 }
 
 .prose .anchor:before {
-  @apply absolute invisible text-gray-300 dark:text-gray-700;
+  @apply invisible absolute text-gray-300 dark:text-gray-700;
   margin-left: -1em;
   content: '#' / '';
 }
@@ -97,7 +97,7 @@ body {
 }
 
 .prose code:not(pre code) {
-  @apply px-2  inline-block text-gray-800 dark:text-gray-200 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-600 font-medium text-nowrap text-[0.9em];
+  @apply inline-block rounded-md border border-gray-200 bg-gray-100 px-2 text-[0.9em] font-medium text-nowrap text-gray-800 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200;
 }
 
 .prose pre code {
@@ -151,7 +151,7 @@ pre {
 }
 
 .rehype-code-title {
-  @apply px-5 py-2 font-mono text-xs font-bold text-gray-800 bg-gray-200 border border-b-0 border-gray-200 rounded-t-lg dark:text-gray-200 dark:border-gray-800 dark:bg-gray-800;
+  @apply rounded-t-lg border border-b-0 border-gray-200 bg-gray-200 px-5 py-2 font-mono text-xs font-bold text-gray-800 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-200;
 }
 
 .rehype-code-title + pre {

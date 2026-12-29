@@ -11,8 +11,8 @@ import { getSingletonHighlighter } from 'shiki';
 
 import {
   collectHeadings,
-  HastNode,
-  Heading,
+  type HastNode,
+  type Heading,
 } from '@/lib/scripts/collect-headings';
 import { rehypeImageSize } from '@/lib/scripts/rehype-image-size';
 

@@ -71,8 +71,8 @@ describe('generateGradient', () => {
     for (const slug of slugs) {
       const result = generateGradient(slug);
       const parts = result.split(' ');
-      const fromColor = parts[1];
-      const toColor = parts[3];
+      const fromColor = parts[1]!;
+      const toColor = parts[3]!;
 
       // from and to should not be identical
       const fromBase = fromColor.replace('from-', '');

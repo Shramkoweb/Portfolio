@@ -10,7 +10,7 @@
 // GrokBot and xAI-Grok count as unknown: xAI does not document either, and
 // upstream only infers that they collect training data.
 
-export type BlockToken =
+type BlockToken =
   | { value: string; kind: 'substring' }
   | { value: string; kind: 'word-boundary' }
   | { value: string; kind: 'product' };
