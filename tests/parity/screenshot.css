@@ -1,8 +1,0 @@
-/* Not reproducible frame to frame: the starfield twinkles and media plays.
-   Their presence is still asserted by the DOM snapshot. */
-canvas,
-video,
-img[src$='.gif'],
-img[src*='.gif&'] {
-  visibility: hidden !important;
-}

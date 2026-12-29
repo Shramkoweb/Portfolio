@@ -36,7 +36,7 @@ const config = {
     '/.next/',
     '/.next-visual/',
     '/__tests__/helpers/',
-    '/tests/',
+    '/tests/visual/',
   ],
   testEnvironment: 'jsdom',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
