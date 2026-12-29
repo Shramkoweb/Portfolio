@@ -13,21 +13,21 @@ function LinkedinFeedback(props: Props) {
     <section>
       <h2>Feedback ❤️</h2>
 
-      <ul className="list-none p-0 m-0 grid grid-cols-1 gap-8">
+      <ul className="m-0 grid list-none grid-cols-1 gap-8 p-0">
         {feedbackList.map((feedback) => (
-          <li className="p-0 m-0" key={feedback.author.name}>
-            <blockquote className="p-0 m-0 border-0">
+          <li className="m-0 p-0" key={feedback.author.name}>
+            <blockquote className="m-0 border-0 p-0">
               <cite className="flex">
                 <Image
                   width={64}
                   height={64}
                   sizes="64px"
-                  className="m-0 w-16 h-16 rounded-lg"
+                  className="m-0 h-16 w-16 rounded-lg"
                   src={feedback.author.avatar}
                   alt={`${feedback.author.name} avatar`}
                 />
 
-                <div className="flex flex-col ml-3">
+                <div className="ml-3 flex flex-col">
                   <a
                     href={feedback.author.linkedinLink}
                     target="_blank"
@@ -35,7 +35,7 @@ function LinkedinFeedback(props: Props) {
                   >
                     <h3 className="not-prose">{feedback.author.name}</h3>
                   </a>
-                  <p className="m-0 text-gray-700 dark:text-gray-300 text-xs">
+                  <p className="m-0 text-xs text-gray-700 dark:text-gray-300">
                     {`${feedback.author.position} `}
                     <a
                       href={feedback.author.company.url}

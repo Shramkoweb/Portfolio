@@ -11,7 +11,7 @@ import {
 } from '@/lib/posts/utils';
 import { generateBreadcrumbSchema } from '@/lib/schema';
 import { buildMetadata } from '@/lib/seo';
-import { PostCategory, PostMetadata } from '@/lib/types';
+import type { PostCategory, PostMetadata } from '@/lib/types';
 import { categoryToSeoData, formatCategoryName } from '@/lib/utils';
 
 interface CategoryPageProps {
@@ -66,8 +66,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           },
         ])}
       />
-      <div className="flex flex-col items-start justify-center max-w-3xl mx-auto mb-16 w-full">
-        <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white flex self-center w-full items-center">
+      <div className="mx-auto mb-16 flex w-full max-w-3xl flex-col items-start justify-center">
+        <h1 className="mb-4 flex w-full items-center self-center text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
           {displayCategory}
           <span className="ml-auto inline-block text-sm">
             {postsLength} {postsLength === 1 ? 'article' : 'articles'}

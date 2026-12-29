@@ -3,7 +3,7 @@ import { ResourceCard } from '@/components/resource-card';
 import { sortByBirthtime } from '@/lib/posts/utils';
 import { buildMetadata } from '@/lib/seo';
 import { getSnippetsMetadata } from '@/lib/snippets/api';
-import { SnippetMetadata } from '@/lib/types';
+import type { SnippetMetadata } from '@/lib/types';
 
 const PAGE_TITLE =
   'JavaScript, TypeScript, React & CSS Code Snippets | Serhii Shramko';
@@ -73,8 +73,8 @@ export default async function SnippetsPage() {
   return (
     <>
       <JsonLd data={generateSnippetsSchema(snippets)} />
-      <section className="flex flex-col items-start justify-center max-w-3xl mx-auto mb-16 w-full">
-        <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white flex self-center w-full items-center">
+      <section className="mx-auto mb-16 flex w-full max-w-3xl flex-col items-start justify-center">
+        <h1 className="mb-4 flex w-full items-center self-center text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
           Code Snippets
         </h1>
         <div className="mb-4 text-gray-600 dark:text-gray-400">
@@ -85,7 +85,7 @@ export default async function SnippetsPage() {
             into.
           </p>
         </div>
-        <ul className="grid w-full grid-cols-1 gap-4 my-2 mt-4 sm:grid-cols-2">
+        <ul className="my-2 mt-4 grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
           {snippets.map(({ data: { heading, slug, createDate } }) => (
             <ResourceCard
               key={heading}

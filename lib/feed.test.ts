@@ -4,7 +4,7 @@ import {
   generateRss,
   generateRssItem,
 } from '@/lib/feed';
-import { PostCategory, PostMetadata } from '@/lib/types';
+import { PostCategory, type PostMetadata } from '@/lib/types';
 
 const mockPost: PostMetadata = {
   data: {
@@ -243,11 +243,11 @@ describe('Feed Utils', () => {
       const media = xml.getElementsByTagNameNS(
         'http://search.yahoo.com/mrss/',
         'content',
-      )[0];
+      )[0]!;
       const thumbnail = xml.getElementsByTagNameNS(
         'http://search.yahoo.com/mrss/',
         'thumbnail',
-      )[0];
+      )[0]!;
       const imageUrl = new URL(media.getAttribute('url')!);
       expect(imageUrl.origin).toBe('https://shramko.dev');
       expect(imageUrl.pathname).toBe('/og');
@@ -259,7 +259,7 @@ describe('Feed Utils', () => {
       const content = xml.getElementsByTagNameNS(
         'http://purl.org/rss/1.0/modules/content/',
         'encoded',
-      )[0].textContent!;
+      )[0]!.textContent;
       const html = new DOMParser().parseFromString(content, 'text/html');
       expect(html.querySelector('img')?.getAttribute('src')).toBe(
         imageUrl.href,

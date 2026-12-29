@@ -68,7 +68,7 @@ describe('apiRoute request body', () => {
   ])(
     'answers %i %s without calling the handler',
     async (status, message, body, headers) => {
-      const response = await post(body, headers as Record<string, string>);
+      const response = await post(body, headers);
 
       expect(response.status).toBe(status);
       expect(await response.text()).toBe(message);

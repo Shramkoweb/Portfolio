@@ -19,12 +19,10 @@ async function buildKnownSlugs(): Promise<Set<string>> {
 }
 
 function getKnownSlugs(): Promise<Set<string>> {
-  if (!knownSlugsPromise) {
-    knownSlugsPromise = buildKnownSlugs().catch((err) => {
-      knownSlugsPromise = null;
-      throw err;
-    });
-  }
+  knownSlugsPromise ??= buildKnownSlugs().catch((err) => {
+    knownSlugsPromise = null;
+    throw err;
+  });
 
   return knownSlugsPromise;
 }

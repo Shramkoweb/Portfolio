@@ -15,7 +15,7 @@ test('every internal link leads to an existing page and heading', async ({
   const sitemap = await (await request.get('/sitemap.xml')).text();
   const pages = new Set([
     ...[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
-      ([, url]) => new URL(url).pathname,
+      ([, url]) => new URL(url!).pathname,
     ),
     ...posts.map(({ slug }) => `/blog/${slug}`),
     ...snippets.map(({ slug }) => `/snippets/${slug}`),

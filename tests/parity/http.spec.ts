@@ -215,7 +215,7 @@ const groups: Record<string, Probe[]> = {
     { path, body: 'hash' },
     { path: `${path}?title=${title}`, body: 'hash' },
     {
-      path: `${path}?title=${encodeURIComponent(posts[0].heading)}`,
+      path: `${path}?title=${encodeURIComponent(posts[0]!.heading)}`,
       body: 'hash',
     },
     { path: `${path}?title=${title}`, method: 'HEAD' },
@@ -359,7 +359,7 @@ test('sitemap lists the same pages', async ({ request }) => {
   const locations = [
     ...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g),
   ]
-    .map(([, location]) => new URL(location).pathname)
+    .map(([, location]) => new URL(location!).pathname)
     .sort();
   expect(locations).toEqual([...pages].sort());
 });

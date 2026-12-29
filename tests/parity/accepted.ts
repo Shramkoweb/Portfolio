@@ -25,12 +25,12 @@ function dom(value: string): string {
 // guide pages, so its size and hash differ. __tests__/sitemap.test.ts checks
 // the dates, and `sitemap lists the same pages` the URLs.
 function sitemapRoute(text: string): string {
-  const responses = JSON.parse(text);
-  for (const [label, response] of Object.entries<any>(responses)) {
+  const responses = JSON.parse(text) as Record<string, Recorded>;
+  for (const [label, response] of Object.entries(responses)) {
     if (!label.endsWith(' /sitemap.xml')) continue;
     const { headers } = response;
     delete headers['accept-ranges'];
-    headers['cache-control'] = headers['cache-control'].replace(
+    headers['cache-control'] = headers['cache-control']!.replace(
       /^public, max-age=0, must-revalidate$/,
       'public, max-age=0',
     );
@@ -177,11 +177,25 @@ function removeGitHubRoute(text: string): string {
   const results = JSON.parse(text) as Record<string, { status: number }>;
   for (const method of ['POST', 'HEAD']) {
     const key = `${method} /api/github {}`;
-    if (results[key].status === 405) {
-      results[key] = results['GET /api/missing {}'];
+    if (results[key]?.status === 405) {
+      results[key] = results['GET /api/missing {}']!;
     }
   }
   return JSON.stringify(results, null, 2);
+}
+
+// oxfmt sorts Tailwind classes (`sortTailwindcss`) and drops repeated ones.
+// Neither changes what applies: that follows the order of the stylesheet, and
+// the screenshots must still match exactly. Both sides are put in one order, so
+// an added or missing class still fails.
+const DOM_CLASSES = /(?<= class=")(?:[^"\\]|\\.)*/g;
+// The head checks also record the attributes of <body>.
+const BODY_CLASSES = /(?<=^ *"body": "class=\\")[^"\\]*/m;
+
+function sortClasses(text: string, classes: RegExp): string {
+  return text.replace(classes, (value) =>
+    [...new Set(value.split(' '))].sort().join(' '),
+  );
 }
 
 /**
@@ -198,20 +212,22 @@ export function accept(group: string, name: string, text: string): string {
     return http(result);
   }
   if (/^(html|rendered)-dom/.test(group)) {
-    return rewrite(dom(text), [
-      ...DOM_CHANGES,
-      ...VIDEO_CHANGES,
-      ...(name === '/dashboard' ? DASHBOARD_CHANGES : []),
-    ]);
+    return sortClasses(
+      rewrite(dom(text), [
+        ...DOM_CHANGES,
+        ...VIDEO_CHANGES,
+        ...(name === '/dashboard' ? DASHBOARD_CHANGES : []),
+      ]),
+      DOM_CLASSES,
+    );
   }
-  if (/^(html|rendered)-head/.test(group) && name.startsWith('/snippets/')) {
-    return text.replace(SNIPPET_IMAGE, '');
-  }
-  if (
-    /^(html|rendered)-head/.test(group) &&
-    name === '/udemy-reset-progress/troubleshooting'
-  ) {
-    return text.replace(GUIDE_MODIFIED, '');
+  if (/^(html|rendered)-head/.test(group)) {
+    const result = sortClasses(text, BODY_CLASSES);
+    if (name.startsWith('/snippets/')) return result.replace(SNIPPET_IMAGE, '');
+    if (name === '/udemy-reset-progress/troubleshooting') {
+      return result.replace(GUIDE_MODIFIED, '');
+    }
+    return result;
   }
   return text;
 }

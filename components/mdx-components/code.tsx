@@ -39,14 +39,14 @@ export function Code(props: CodeProps) {
       <button
         onClick={handleCopy}
         type="button"
-        className="copy-button absolute top-2 right-2 p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
+        className="copy-button absolute top-2 right-2 rounded p-2 transition-colors hover:bg-gray-200 dark:hover:bg-gray-800"
         aria-label={copyStatus === 'success' ? 'Copied!' : 'Copy code'}
       >
         {copyStatus === 'success' ? (
-          <Check className="w-4 h-4 text-green-500" aria-hidden="true" />
+          <Check className="h-4 w-4 text-green-500" aria-hidden="true" />
         ) : (
           <Copy
-            className="w-4 h-4 text-gray-600 dark:text-gray-400"
+            className="h-4 w-4 text-gray-600 dark:text-gray-400"
             aria-hidden="true"
           />
         )}

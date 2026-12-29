@@ -18,7 +18,7 @@ for (const [source, destination] of [
   ['/static/serhii-shramko-resume.pdf', '/static/serhii_shramko_frontend.pdf'],
   ['/rebookmark', '/'],
   [`${post}/`, post],
-]) {
+] as const) {
   test(`${source} redirects permanently to a live page`, async ({
     request,
   }) => {
@@ -56,8 +56,7 @@ for (const [kind, path, status] of [
     // The whole policy: a widened directive is as much a regression as a
     // lost one.
     expect(
-      headers['content-security-policy']
-        .split(';')
+      headers['content-security-policy']!.split(';')
         .map((directive) => directive.trim())
         .filter(Boolean),
     ).toEqual([

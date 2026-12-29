@@ -12,7 +12,12 @@ import {
   parsePostDate,
   sortByBirthtime,
 } from '@/lib/posts/utils';
-import { Post, PostCategory, PostMetadata, Snippet } from '@/lib/types';
+import {
+  type Post,
+  PostCategory,
+  type PostMetadata,
+  type Snippet,
+} from '@/lib/types';
 
 describe('Post Utils', () => {
   const mockPost1: Post = {

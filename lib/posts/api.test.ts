@@ -8,7 +8,7 @@ import {
   getPostsMetadata,
   getPostSlugs,
 } from '@/lib/posts/api';
-import { Post, PostCategory } from '@/lib/types';
+import { type Post, PostCategory } from '@/lib/types';
 
 const mockPosts: Post[] = [
   {
@@ -103,7 +103,9 @@ describe('Posts API', () => {
         new Error('File not found'),
       );
 
-      await expect(getPostBySlug('invalid-post')).rejects.toThrow();
+      await expect(getPostBySlug('invalid-post')).rejects.toThrow(
+        'File not found',
+      );
     });
   });
 
@@ -215,7 +217,7 @@ describe('Posts API', () => {
       const metas = await getPostsMetadata();
 
       expect(metas).toHaveLength(1);
-      expect(metas[0].data.slug).toBe('post');
+      expect(metas[0]!.data.slug).toBe('post');
     });
   });
 

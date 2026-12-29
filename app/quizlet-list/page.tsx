@@ -148,8 +148,8 @@ export default function QuizletPage() {
         }}
       />
 
-      <section className="prose dark:prose-dark flex flex-col justify-center items-start max-w-3xl border-gray-200 dark:border-gray-700 mx-auto pb-16">
-        <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-4 text-black dark:text-white">
+      <section className="mx-auto prose flex max-w-3xl flex-col items-start justify-center border-gray-200 pb-16 dark:prose-dark dark:border-gray-700">
+        <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
           Save Words from Any Page for Quizlet and Anki
         </h1>
 

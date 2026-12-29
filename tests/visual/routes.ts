@@ -22,5 +22,5 @@ function content(directory: string) {
 export const posts = content('_posts');
 export const snippets = content('_snippets');
 export const categories = [
-  ...new Set(posts.flatMap((post) => post.categories as string[])),
+  ...new Set(posts.flatMap((post) => post.categories)),
 ].sort();

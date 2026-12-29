@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 import { SITE_URL } from '@/lib/constants';
 
-export interface SocialImage {
+interface SocialImage {
   url: string;
   width: number;
   height: number;

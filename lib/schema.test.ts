@@ -175,9 +175,9 @@ describe('generateBreadcrumbSchema', () => {
 
     expect(schema['@type']).toBe('BreadcrumbList');
     expect(schema.itemListElement).toHaveLength(2);
-    expect(schema.itemListElement[0].position).toBe(1);
-    expect(schema.itemListElement[1].position).toBe(2);
-    expect(schema.itemListElement[0].name).toBe('Home');
+    expect(schema.itemListElement[0]!.position).toBe(1);
+    expect(schema.itemListElement[1]!.position).toBe(2);
+    expect(schema.itemListElement[0]!.name).toBe('Home');
   });
 
   it('should handle single item', () => {

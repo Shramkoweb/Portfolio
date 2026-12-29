@@ -22,15 +22,15 @@ export const metadata = buildMetadata({
 
 export default function Dashboard() {
   return (
-    <section className="flex flex-col justify-center items-start max-w-3xl mx-auto mb-16">
-      <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-4 text-black dark:text-white">
+    <section className="mx-auto mb-16 flex max-w-3xl flex-col items-start justify-center">
+      <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
         Dashboard
       </h1>
       <div className="mb-8">
-        <p className="text-gray-600 dark:text-gray-400 mb-4">
+        <p className="mb-4 text-gray-600 dark:text-gray-400">
           This is my personal dashboard, built with{' '}
           <a
-            className="underline decoration-gray-300 decoration-1 underline-offset-[3px] hover:decoration-gray-500 dark:decoration-gray-600 dark:hover:decoration-gray-400 transition-[text-decoration-color] duration-150 ease-out-expo"
+            className="underline decoration-gray-300 decoration-1 underline-offset-[3px] transition-[text-decoration-color] duration-150 ease-out-expo hover:decoration-gray-500 dark:decoration-gray-600 dark:hover:decoration-gray-400"
             href="https://nextjs.org/docs/pages/building-your-application/routing/api-routes"
             rel="noopener"
             target="_blank"
@@ -45,13 +45,13 @@ export default function Dashboard() {
       <h2 className="mb-4 text-2xl font-bold tracking-tight text-black md:text-4xl dark:text-white">
         Statistics
       </h2>
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 my-2 w-full">
+      <div className="my-2 grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
         <TimeAsSoftwareEngineer />
         <BlogViewsCard />
         <GithubFollowers />
         <GitHubStars />
       </div>
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 my-2 w-full">
+      <div className="my-2 grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
         <MonthlyUsers />
       </div>
     </section>

@@ -102,7 +102,7 @@ async function load() {
 }
 
 function context() {
-  return FakeAudioContext.created[0];
+  return FakeAudioContext.created[0]!;
 }
 
 function speakers() {
@@ -168,8 +168,8 @@ describe('playSound', () => {
     const { sources, currentTime } = context();
     expect(sources.length).toBeGreaterThan(0);
     for (const source of sources) {
-      const [start] = source.start.mock.calls[0];
-      const [stop] = source.stop.mock.calls[0];
+      const [start] = source.start.mock.calls[0]!;
+      const [stop] = source.stop.mock.calls[0]!;
       expect(start).toBeGreaterThan(currentTime);
       expect(stop).toBeGreaterThan(start);
     }
@@ -184,7 +184,7 @@ describe('playSound', () => {
     const { sources, panners, currentTime } = context();
     expect(panners.map(({ pan }) => pan.value)).toEqual([-0.6]);
     for (const source of sources) {
-      expect(source.start.mock.calls[0][0]).toBeCloseTo(currentTime + 0.505);
+      expect(source.start.mock.calls[0]![0]).toBeCloseTo(currentTime + 0.505);
     }
   });
 
@@ -212,9 +212,9 @@ describe('playSound', () => {
     stopSounds();
     playSound('tick');
 
-    expect(first.disconnect).toHaveBeenCalledTimes(1);
+    expect(first?.disconnect).toHaveBeenCalledTimes(1);
     expect(speakers()).toHaveLength(2);
-    expect(speakers()[1].disconnect).not.toHaveBeenCalled();
+    expect(speakers()[1]?.disconnect).not.toHaveBeenCalled();
   });
 
   it('stays optional when the browser refuses an audio context', async () => {

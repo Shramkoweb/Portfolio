@@ -1,5 +1,6 @@
 /** @jest-environment node */
 import Image from 'next/image';
+import { Suspense } from 'react';
 
 import { DetailList } from '@/components/detail-list';
 import { JsonLd } from '@/components/json-ld';
@@ -128,8 +129,14 @@ Reviews.
     await expect(elementToMarkdown(<table />)).rejects.toThrow(
       '<table> has no Markdown conversion',
     );
+    await expect(elementToMarkdown(<Suspense>x</Suspense>)).rejects.toThrow(
+      '<Symbol(react.suspense)> has no Markdown conversion',
+    );
     await expect(
       elementToMarkdown(<Image src="" alt="" width={1} height={1} />),
     ).rejects.toThrow('<Image> without src');
+    await expect(elementToMarkdown(Promise.resolve('text'))).rejects.toThrow(
+      'no Markdown conversion',
+    );
   });
 });

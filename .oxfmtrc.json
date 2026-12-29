@@ -6,6 +6,17 @@
   "printWidth": 80,
   "sortImports": true,
   "sortPackageJson": true,
+  "sortTailwindcss": {
+    "stylesheet": "./styles/globals.css",
+    "functions": ["clsx"]
+  },
+  "overrides": [
+    {
+      // The code samples in posts are the author's, class order included.
+      "files": ["**/*.md"],
+      "options": { "sortTailwindcss": false }
+    }
+  ],
   "ignorePatterns": [
     ".next/**",
     ".next-visual/**",

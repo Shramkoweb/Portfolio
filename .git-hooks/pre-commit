@@ -1,6 +1,22 @@
 #!/usr/bin/env sh
+set -e
 
-FILES=$(git diff --cached --name-only --diff-filter=ACMR -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs')
-[ -z "$FILES" ] && exit 0
-echo "$FILES" | xargs npx --no -- oxfmt --write
-echo "$FILES" | xargs git add
+# Formats what is staged and stages the result. A file that also has unstaged
+# changes is left alone, because adding it again would commit those as well:
+# the pre-push hook still checks its format. Paths are NUL-separated, for names
+# with spaces, and literal, for route folders like `[slug]`.
+export GIT_LITERAL_PATHSPECS=1
+git diff --cached --name-only -z --diff-filter=ACMR |
+  xargs -0 sh -c '
+    for file; do
+      if git diff --quiet -- "$file"; then printf "%s\0" "$file"; fi
+    done
+  ' sh |
+  xargs -0 sh -ec '
+    [ $# -gt 0 ] || exit 0
+    npx --no -- oxfmt --write --no-error-on-unmatched-pattern "$@"
+    git add -- "$@"
+  ' sh
+
+pnpm run lint
+pnpm run typecheck

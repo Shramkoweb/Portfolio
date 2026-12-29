@@ -50,7 +50,7 @@ function send({
 }: Options = {}) {
   const slug = 'slug' in rest ? rest.slug : 'my-post';
   return route[method](
-    createRequest(`/api/reactions/${slug}${search}`, {
+    createRequest(`/api/reactions/${String(slug)}${search}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -151,7 +151,7 @@ describe('API /api/reactions/[slug]', () => {
         update: { count: { increment: 1 } },
       });
       expect(mockUpsert.mock.invocationCallOrder[0]).toBeLessThan(
-        mockFindMany.mock.invocationCallOrder[0],
+        mockFindMany.mock.invocationCallOrder[0]!,
       );
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual({

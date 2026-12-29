@@ -33,9 +33,13 @@ function renderPage(
   { title, description }: Metadata,
   body: string,
 ): string {
+  // Next also takes a template object as the title.
+  if (typeof title !== 'string' || !description) {
+    throw new Error(`${path}: metadata needs a plain title and a description`);
+  }
   return renderDocument({
-    title: String(title),
-    description: String(description),
+    title,
+    description,
     url: `${SITE_URL}${path}`,
     body,
   });
@@ -93,11 +97,11 @@ export async function getMarkdownPaths(): Promise<string[][]> {
 }
 
 export async function getMarkdownTwin([
-  type,
+  type = '',
   slug,
 ]: string[]): Promise<MarkdownTwin> {
   if (slug === undefined) {
-    const { path, render } = PAGES[type];
+    const { path, render } = PAGES[type]!;
     return { url: `${SITE_URL}${path}`, markdown: await render() };
   }
   const { data, content } =

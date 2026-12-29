@@ -68,8 +68,14 @@ it('has a migration for everything in schema.prisma', () => {
   const { status, stdout, stderr } = spawnSync(
     'pnpm',
     [
-      ...['exec', 'prisma', 'migrate', 'diff', '--exit-code'],
-      ...['--from-config-datasource', '--to-schema', 'prisma/schema.prisma'],
+      'exec',
+      'prisma',
+      'migrate',
+      'diff',
+      '--exit-code',
+      '--from-config-datasource',
+      '--to-schema',
+      'prisma/schema.prisma',
     ],
     { encoding: 'utf8' },
   );

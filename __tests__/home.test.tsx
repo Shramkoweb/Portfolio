@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import HomePage from '@/app/page';
 import { getPostsMetadata } from '@/lib/posts/api';
 import { getHomePosts } from '@/lib/posts/home';
-import { PostCategory, PostMetadata } from '@/lib/types';
+import { PostCategory, type PostMetadata } from '@/lib/types';
 
 jest.mock('@/lib/posts/api');
 jest.mock('@/components/avatar', () => ({ Avatar: () => null }));

@@ -38,7 +38,7 @@ function parseAttributes(source: string): Record<string, string> {
   for (const [, name, double, single, expression] of source.matchAll(
     ATTRIBUTE,
   )) {
-    attributes[name] = double ?? single ?? expression;
+    attributes[name!] = (double ?? single ?? expression)!;
   }
   return attributes;
 }
@@ -128,7 +128,7 @@ function withInlineCodeMasked(
   );
   return transform(masked).replace(
     MASKED_SPAN,
-    (_, index: string) => spans[Number(index)],
+    (_, index: string) => spans[Number(index)]!,
   );
 }
 
