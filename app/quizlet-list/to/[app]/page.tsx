@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { ArticleDates } from '@/components/article-dates';
 import { InlineText } from '@/components/inline-text';
 import { InstallLinks } from '@/components/install-links';
 import { JsonLd } from '@/components/json-ld';
+import { Link } from '@/components/link';
 import { WordListConverter } from '@/components/word-list-converter';
 import { QUIZLET_APP_STORES, SITE_URL } from '@/lib/constants';
 import {

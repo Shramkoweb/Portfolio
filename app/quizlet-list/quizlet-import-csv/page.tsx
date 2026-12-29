@@ -1,8 +1,7 @@
-import Link from 'next/link';
-
 import { ArticleDates } from '@/components/article-dates';
 import { InstallLinks } from '@/components/install-links';
 import { JsonLd } from '@/components/json-ld';
+import { Link } from '@/components/link';
 import { QUIZLET_APP_STORES, SITE_URL } from '@/lib/constants';
 import { parsePostDate } from '@/lib/posts/utils';
 import { Routes } from '@/lib/routes';

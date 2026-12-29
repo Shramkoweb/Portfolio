@@ -1,8 +1,8 @@
 import clsx from 'clsx';
 import { Eye } from 'lucide-react';
-import Link from 'next/link';
 
 import { Badge } from '@/components/badge';
+import { Link } from '@/components/link';
 import { formatViewCount } from '@/lib/views';
 
 interface BlogPostPreviewProps {

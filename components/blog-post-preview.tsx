@@ -1,5 +1,4 @@
-import Link from 'next/link';
-
+import { Link } from '@/components/link';
 import { Routes } from '@/lib/routes';
 import { formatViews } from '@/lib/views';
 

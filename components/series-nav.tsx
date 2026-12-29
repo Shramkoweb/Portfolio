@@ -1,5 +1,4 @@
-import Link from 'next/link';
-
+import { Link } from '@/components/link';
 import { SeriesPosition } from '@/lib/posts/utils';
 
 const SERIES_NAME = 'Advanced React';
