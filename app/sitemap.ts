@@ -6,7 +6,8 @@ import type { Metadata, MetadataRoute } from 'next';
 
 import { SITE_URL } from '@/lib/constants';
 import { FLASHCARD_APPS } from '@/lib/flashcard-apps';
-import { getPostsCategories } from '@/lib/posts/api';
+import { getPostsMetadata } from '@/lib/posts/api';
+import { getCategories } from '@/lib/posts/utils';
 import { Routes } from '@/lib/routes';
 
 import { metadata as quizletChromeExtension } from './quizlet-list/quizlet-chrome-extension/page';
@@ -96,7 +97,7 @@ function entry(path: string, lastModified?: string) {
 // `lastModified` is set only where the page declares a date: search engines
 // stop trusting it on a site that reports build times.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const categories = await getPostsCategories();
+  const categories = getCategories(await getPostsMetadata());
 
   return [
     entry(Routes.Home()),

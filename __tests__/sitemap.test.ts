@@ -13,7 +13,8 @@ import { join } from 'node:path';
 import sitemap from '@/app/sitemap';
 import { SITE_URL } from '@/lib/constants';
 import { FLASHCARD_APPS } from '@/lib/flashcard-apps';
-import { getPostsCategories, getPostsMetadata } from '@/lib/posts/api';
+import { getPostsMetadata } from '@/lib/posts/api';
+import { getCategories } from '@/lib/posts/utils';
 import { getSnippetsMetadata } from '@/lib/snippets/api';
 
 // The sitemap reads the guides' dates from their pages, which import images.
@@ -124,11 +125,11 @@ describe('sitemap content dates', () => {
 
 describe('published sitemap', () => {
   it('lists every page once', async () => {
-    const [posts, snippets, categories] = await Promise.all([
+    const [posts, snippets] = await Promise.all([
       getPostsMetadata(),
       getSnippetsMetadata(),
-      getPostsCategories(),
     ]);
+    const categories = getCategories(posts);
     const dynamicPages: Record<string, string[]> = {
       '/blog/[slug]': posts.map(({ data }) => `/blog/${data.slug}`),
       '/blog/category/[category]': categories.map(
