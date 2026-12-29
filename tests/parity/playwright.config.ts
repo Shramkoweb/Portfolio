@@ -32,7 +32,7 @@ export default defineConfig({
   ignoreSnapshots: false,
   snapshotPathTemplate: `${PARITY_DIR}/screenshots/{projectName}/{arg}{ext}`,
   reporter: [
-    ['list'],
+    ['dot'],
     ['html', { open: 'never', outputFolder: '../../playwright-report/parity' }],
   ],
   expect: {
