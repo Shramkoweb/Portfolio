@@ -52,8 +52,6 @@ Follow the skill, also when your tool does not load skills by itself:
 
 ## Don't
 
-A hook refuses these in Claude Code and says what to do instead (`.claude/hooks/guard-bash.mjs`); other agents have to keep to them.
-
 - Bypass git hooks, or force-push without `--force-with-lease`.
 - Discard work wholesale: `git reset --hard`, `git restore .`, `git checkout -- .`, `git clean`. Use a WIP commit.
 - Use `git stash` without a name: all worktrees share one stash.
