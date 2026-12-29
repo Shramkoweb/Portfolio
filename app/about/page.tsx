@@ -165,11 +165,13 @@ export default function AboutPage() {
           <h2>Experience</h2>
 
           <div className="flex justify-between">
-            <em className="text-xs text-gray-300">
+            <em className="text-xs text-gray-500 dark:text-gray-300">
               <time dateTime="2025-01">January 2025</time>
               &ensp;–&ensp; Present
             </em>
-            <em className="text-xs text-gray-300">Boston, MA</em>
+            <em className="text-xs text-gray-500 dark:text-gray-300">
+              Boston, MA
+            </em>
           </div>
 
           <h3 className="m-0 mb-4">
@@ -222,12 +224,14 @@ export default function AboutPage() {
           <hr />
 
           <div className="flex justify-between">
-            <em className="text-xs text-gray-300">
+            <em className="text-xs text-gray-500 dark:text-gray-300">
               <time dateTime="2021-11">November 2021</time>
               &ensp;–&ensp;
               <time dateTime="2024-12">December 2024</time>
             </em>
-            <em className="text-xs text-gray-300">Boston, MA</em>
+            <em className="text-xs text-gray-500 dark:text-gray-300">
+              Boston, MA
+            </em>
           </div>
 
           <h3 className="m-0 mb-4">
@@ -293,12 +297,14 @@ export default function AboutPage() {
           <hr />
 
           <div className="flex justify-between">
-            <em className="text-xs text-gray-300">
+            <em className="text-xs text-gray-500 dark:text-gray-300">
               <time dateTime="2020-10">October 2020</time>
               &ensp;–&ensp;
               <time dateTime="2021-11">November 2021</time>
             </em>
-            <em className="text-xs text-gray-300">Hicksville, NY</em>
+            <em className="text-xs text-gray-500 dark:text-gray-300">
+              Hicksville, NY
+            </em>
           </div>
 
           <h3 className="m-0 mb-4">
@@ -356,13 +362,15 @@ export default function AboutPage() {
           <hr />
 
           <div className="flex justify-between">
-            <em className="text-xs text-gray-300">
+            <em className="text-xs text-gray-500 dark:text-gray-300">
               <time dateTime="2018-10">October 2018</time>
               &ensp;–&ensp;
               <time dateTime="2020-10">October 2020</time>
             </em>
 
-            <em className="text-xs text-gray-300">Brookline, MA</em>
+            <em className="text-xs text-gray-500 dark:text-gray-300">
+              Brookline, MA
+            </em>
           </div>
 
           <h3 className="m-0 mb-4">

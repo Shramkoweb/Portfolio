@@ -81,6 +81,7 @@ export function FloatingReactions(props: FloatingReactionsProps) {
     <>
       {REACTIONS.map(({ type, icon: Icon, label, color, bgColor }) => {
         const count = data?.reactions?.[type] ?? 0;
+        const shownCount = count > 99 ? '99+' : count;
         const isAnimating = animating === type;
 
         return (
@@ -89,7 +90,7 @@ export function FloatingReactions(props: FloatingReactionsProps) {
               type="button"
               onClick={() => handleReaction(type)}
               className="group relative flex h-[44px] w-[44px] cursor-pointer items-center justify-center transition-transform duration-200 ease-out-expo hover:scale-110 active:scale-[0.97]"
-              aria-label={`${label}${count > 0 ? `, ${count} reaction${count !== 1 ? 's' : ''}` : ''}`}
+              aria-label={`${label}${count > 0 ? `, ${shownCount} reaction${count !== 1 ? 's' : ''}` : ''}`}
             >
               {isAnimating && (
                 <>
@@ -127,9 +128,9 @@ export function FloatingReactions(props: FloatingReactionsProps) {
               {count > 0 && (
                 <span
                   aria-live="polite"
-                  className={`absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gray-200 px-1 text-[10px] font-medium text-gray-700 dark:bg-gray-700 dark:text-gray-300 ${isAnimating ? 'animate-bounce-pop' : ''} `}
+                  className={`absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gray-200 px-1 text-[10px] font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300 ${isAnimating ? 'animate-bounce-pop' : ''} `}
                 >
-                  {count > 99 ? '99+' : count}
+                  {shownCount}
                 </span>
               )}
             </button>
