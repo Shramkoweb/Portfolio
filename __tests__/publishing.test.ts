@@ -8,7 +8,6 @@ import type { PostCategory } from '@/lib/types';
 import { categoryToSeoData } from '@/lib/utils';
 
 const CODE = /```[\s\S]*?```|`[^`\n]*`/g;
-const ENTRY = /^- \[(.+)\]\(\S+\/(?:blog|snippets)\/[^)\s]+\): /;
 
 const documents = ['_posts', '_snippets'].flatMap((directory) =>
   readdirSync(directory)
@@ -45,14 +44,4 @@ it('dates every <Update> no later than updateDate', () => {
   );
 
   expect(stale).toEqual([]);
-});
-
-it('gives every entry in llms-full.txt its Keywords line', () => {
-  const lines = readFileSync('public/llms-full.txt', 'utf8').split('\n');
-  const missing = lines.filter(
-    (line, index) =>
-      ENTRY.test(line) && !/^ {2}Keywords: \S/.test(lines[index + 1] ?? ''),
-  );
-
-  expect(missing).toEqual([]);
 });

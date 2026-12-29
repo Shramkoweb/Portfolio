@@ -24,7 +24,7 @@ in the repo, so a post ships through the same pipeline as a code change.
 | Engagement     | Per-slug view counter and heart / beer / trophy reactions, both backed by Prisma + Postgres                                   |
 | Social images  | OG images rendered by `@vercel/og` at `/api/og`                                                                               |
 | Syndication    | RSS at [`/feed.xml`](https://shramko.dev/feed.xml), sitemap from [`app/sitemap.ts`](app/sitemap.ts), JSON-LD on content pages |
-| AI readability | Hand-maintained [`llms.txt`](public/llms.txt) / [`llms-full.txt`](public/llms-full.txt) for assistants that are welcome       |
+| AI readability | `/llms.txt` and `/llms-full.txt`, generated in [`lib/llms.ts`](lib/llms.ts), for assistants that are welcome                  |
 | Side projects  | Landing pages for my browser extensions                                                                                       |
 
 ## Tech Stack
@@ -83,7 +83,7 @@ No environment variables are required to browse the site locally. For the rest, 
 | `lib/`          | Utilities, JSON-LD schema, content loading, bot blocklist  |
 | `_posts/`       | Blog post MDX sources                                      |
 | `_snippets/`    | Code-snippet MDX sources                                   |
-| `public/`       | Static assets, post images, `robots.txt`, `llms.txt`       |
+| `public/`       | Static assets, post images, `robots.txt`                   |
 | `prisma/`       | Schema and migrations                                      |
 | `__tests__/`    | Page, API-route, content, tooling and database tests       |
 | `tests/visual/` | Playwright behavior and visual regression tests            |
