@@ -128,10 +128,12 @@ function responses(value: Responses): Responses {
       )
         delete headers['cache-control'];
       // KNOWN LOSS, not a preference: next.config.js adds "Vary: Accept" to
-      // the HTML of pages that also answer in Markdown, and the App Router
-      // overwrites Vary with its own list (app-page-runtime sets the header
-      // after the config headers are applied). Blog posts and snippets, which
-      // negotiate the same way, never had it either. Unverified on Vercel.
+      // the HTML of pages that also answer in Markdown, and a prerendered App
+      // Router page replaces Vary with its own list, here and on Vercel
+      // (production already shows it on the prerendered /quizlet-list/to/*
+      // and on every post). No cache can mix the formats because of it: the
+      // HTML is "max-age=0, must-revalidate", and the Markdown response
+      // keeps its Vary.
       if (headers.vary && paths.some((path) => markdownTwins.has(path))) {
         const fields = headers.vary
           .split(', ')
