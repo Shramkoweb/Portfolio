@@ -118,7 +118,7 @@ export default async function HomePage() {
                 className="w-full rounded-lg transition-transform duration-300 ease-out-expo hover:scale-[1.02] active:scale-[0.97]"
               >
                 <div className="flex w-full items-end justify-start rounded-lg border border-gray-200 p-6 text-gray-100 h-48 md:h-64 bg-pattern dark:border-gray-800 dark:text-gray-900">
-                  <h3 className="bg-gray-800 m-0 w-fit rounded-lg px-4 py-2 text-lg font-medium tracking-tight dark:text-gray-100 md:text-lg">
+                  <h3 className="bg-gray-900 m-0 w-fit rounded-lg px-4 py-2 text-lg font-medium tracking-tight dark:bg-gray-800 dark:text-gray-100 md:text-lg">
                     Quizlet QuickList
                   </h3>
                 </div>
@@ -129,7 +129,7 @@ export default async function HomePage() {
                 className="w-full rounded-lg transition-transform duration-300 ease-out-expo hover:scale-[1.02] active:scale-[0.97]"
               >
                 <div className="flex w-full items-end justify-start rounded-lg border border-gray-200 p-6 text-gray-100 h-48 md:h-64 bg-pattern-waves dark:border-gray-800 dark:text-gray-900">
-                  <h3 className="bg-gray-800 m-0 w-fit rounded-lg px-4 py-2 text-lg font-medium tracking-tight dark:text-gray-100 md:text-lg">
+                  <h3 className="bg-gray-900 m-0 w-fit rounded-lg px-4 py-2 text-lg font-medium tracking-tight dark:bg-gray-800 dark:text-gray-100 md:text-lg">
                     Udemy Reset Progress
                   </h3>
                 </div>

@@ -54,7 +54,18 @@ export function Code(props: CodeProps) {
       <output aria-live="polite" className="sr-only">
         {copyStatus === 'success' ? 'Code copied to clipboard' : ''}
       </output>
-      <div className="overflow-x-auto">{children}</div>
+      {/* Long lines scroll sideways, and Safari lets the keyboard scroll only
+          what can take focus. */}
+      <div
+        className="overflow-x-auto"
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a fieldset is for form controls
+        role="group"
+        aria-label="Code"
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll area needs a tab stop
+        tabIndex={0}
+      >
+        {children}
+      </div>
     </pre>
   );
 }

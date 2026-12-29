@@ -130,7 +130,58 @@ const DOM_CHANGES: [RegExp, string][] = [
     '$1 inert="" style="opacity:0"',
   ],
   [/(<a class="block py-1 [^"]*" href="#[^"]*") tabindex="-1"/g, '$1'],
+  // The scroll area of a code block takes focus, so a keyboard can scroll it in
+  // Safari too.
+  [
+    /<div class="overflow-x-auto">/g,
+    '<div aria-label="Code" class="overflow-x-auto" role="group" tabindex="0">',
+  ],
+  // The name of a reaction button says the count the badge shows.
+  [/(<button aria-label="Champion, )123(?= reactions")/g, '$199+'],
+  // Contrast of the badge in the dark theme, 4.43:1 before.
+  [
+    /(<span aria-live="polite" class="absolute [^"]* bg-gray-200 dark:bg-gray-)700(?= )/g,
+    '$1800',
+  ],
 ];
+
+// The two syntax colors under 4.5:1 were replaced. A token's class is a hash
+// of its colors, so the class changes with them.
+const SYNTAX_COLORS: [RegExp, string][] = [
+  [/\b_1jdh33\b/g, '_1rwuzr'],
+  [/\b_21nrsd\b/g, '_egs09v'],
+];
+const SYNTAX_RULES: [RegExp, string][] = [
+  [
+    /^\._1jdh33\{--shiki-light:#E36209;--shiki-dark:#FFAB70\}$/,
+    '._1rwuzr{--shiki-light:#c35408;--shiki-dark:#FFAB70}',
+  ],
+  [
+    /^\._21nrsd\{--shiki-light:#6A737D;--shiki-dark:#6A737D\}$/,
+    '._egs09v{--shiki-light:#6A737D;--shiki-dark:#757f8a}',
+  ],
+];
+
+const PAGE_CHANGES: Record<string, [RegExp, string][]> = {
+  // Contrast of the project titles in the light theme, 4.22:1 before.
+  '/': [
+    [
+      /(<h3 class=")bg-gray-800( [^"]* tracking-tight)(?= dark:text-gray-100)/g,
+      '$1bg-gray-900$2 dark:bg-gray-800',
+    ],
+  ],
+  // Contrast of the job dates and places in the light theme, 2.72:1 before.
+  '/about': [
+    [
+      /<em class="text-gray-300 text-xs">/g,
+      '<em class="text-gray-500 dark:text-gray-300 text-xs">',
+    ],
+  ],
+  // The role hid two screenshots, and their alt text, from screen readers.
+  '/quizlet-list': [
+    [/(<img alt="A screenshot [^\n]*) role="presentation"/g, '$1'],
+  ],
+};
 
 // The clips no longer autoplay from markup: a script starts them in view unless
 // the visitor prefers reduced motion. Controls pause them; the size and poster
@@ -161,6 +212,15 @@ function rewrite(text: string, changes: [RegExp, string][]): string {
     (result, [pattern, replacement]) => result.replace(pattern, replacement),
     text,
   );
+}
+
+// The rules are listed in alphabetical order, which the new classes change.
+function syntaxColors(text: string): string {
+  const head = JSON.parse(text) as { inlineStyles: string[] };
+  head.inlineStyles = head.inlineStyles
+    .map((rule) => rewrite(rule, SYNTAX_RULES))
+    .sort();
+  return `${JSON.stringify(head, null, 2)}\n`;
 }
 
 // Inline event handlers are refused on top of the existing policy.
@@ -200,18 +260,18 @@ export function accept(group: string, name: string, text: string): string {
   if (/^(html|rendered)-dom/.test(group)) {
     return rewrite(dom(text), [
       ...DOM_CHANGES,
+      ...SYNTAX_COLORS,
+      ...(PAGE_CHANGES[name] ?? []),
       ...VIDEO_CHANGES,
       ...(name === '/dashboard' ? DASHBOARD_CHANGES : []),
     ]);
   }
-  if (/^(html|rendered)-head/.test(group) && name.startsWith('/snippets/')) {
-    return text.replace(SNIPPET_IMAGE, '');
-  }
-  if (
-    /^(html|rendered)-head/.test(group) &&
-    name === '/udemy-reset-progress/troubleshooting'
-  ) {
-    return text.replace(GUIDE_MODIFIED, '');
+  if (/^(html|rendered)-head/.test(group)) {
+    const head = syntaxColors(text);
+    if (name.startsWith('/snippets/')) return head.replace(SNIPPET_IMAGE, '');
+    if (name === '/udemy-reset-progress/troubleshooting')
+      return head.replace(GUIDE_MODIFIED, '');
+    return head;
   }
   return text;
 }

@@ -12,12 +12,12 @@ test('all reaction types submit their type and display singular/plural and 99+ c
     page.getByRole('button', { name: 'Cheers, 1 reaction', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Champion, 123 reactions' }),
+    page.getByRole('button', { name: 'Champion, 99+ reactions' }),
   ).toHaveText('99+');
   for (const [type, label, count] of [
     ['heart', 'Love it', 13],
     ['beer', 'Cheers', 2],
-    ['trophy', 'Champion', 124],
+    ['trophy', 'Champion', '99+'],
   ] as const) {
     await page.getByRole('button', { name: new RegExp(`^${label}`) }).click();
     await expect(

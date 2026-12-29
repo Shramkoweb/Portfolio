@@ -240,7 +240,6 @@ export default function QuizletPage() {
         </p>
 
         <Image
-          role="presentation"
           alt={
             'A screenshot of a webpage displaying highlighted text. A context menu is opened, with the option "Add to Quizlet QuickList" highlighted. This indicates the ability to quickly add a selected word to the Quizlet QuickList extension from a webpage.'
           }
@@ -324,7 +323,6 @@ export default function QuizletPage() {
         </p>
 
         <Image
-          role="presentation"
           alt={
             'A screenshot showing the Quizlet flashcard set creation interface. On the left, the user is creating a flashcard set titled "My first flashcard set." Each flashcard has an English term and its corresponding Spanish definition.'
           }

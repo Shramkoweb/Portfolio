@@ -85,6 +85,12 @@ export async function compileMDX(
             dark: 'github-dark',
           },
           defaultColor: false,
+          // The only two theme colors under 4.5:1 on our code backgrounds
+          // (globals.css), moved just far enough to pass.
+          colorReplacements: {
+            'github-light': { '#e36209': '#c35408' },
+            'github-dark': { '#6a737d': '#757f8a' },
+          },
           transformers: [transformer],
           cache: highlightCache,
         },
