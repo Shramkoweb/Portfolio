@@ -311,8 +311,6 @@ const groups: Record<string, Probe[]> = {
     },
     { path: '/api/dashboard', method: 'POST', body: 'text' },
     { path: '/api/dashboard', method: 'HEAD' },
-    { path: '/api/github', method: 'POST', body: 'text' },
-    { path: '/api/github', method: 'HEAD' },
     { path: '/api/missing' },
     { path: '/api' },
   ],

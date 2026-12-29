@@ -6,26 +6,3 @@ img[src$='.gif'],
 img[src*='.gif&'] {
   visibility: hidden !important;
 }
-
-/* Colors changed on purpose to reach 4.5:1, painted as they were recorded so
-   that everything else in the picture is still compared. The classes and the
-   syntax palette themselves are checked by accepted.ts. */
-._1rwuzr {
-  --shiki-light: #e36209 !important;
-}
-
-._egs09v {
-  --shiki-dark: #6a737d !important;
-}
-
-html:not(.dark) em.text-gray-500 {
-  color: #999999 !important;
-}
-
-html:not(.dark) h3.bg-gray-900 {
-  background-color: #222222 !important;
-}
-
-.dark button > span[aria-live].dark\:bg-gray-800 {
-  background-color: #333333 !important;
-}
