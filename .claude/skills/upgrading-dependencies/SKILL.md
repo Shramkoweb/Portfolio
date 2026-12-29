@@ -1,6 +1,6 @@
 ---
 name: upgrading-dependencies
-description: Use when bumping npm packages, Next.js, Playwright, Node or pnpm in this repo — what has to move together, the release cooldown, and how to prove the site did not change
+description: Use when bumping npm packages, Next.js, Playwright, Node or pnpm in this repo — what the version list misses, the release cooldown, and how to prove the site did not change
 ---
 
 # Upgrading Dependencies

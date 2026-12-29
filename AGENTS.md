@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`shramko.dev`: personal portfolio and blog on Next.js 16 with the **App Router**, deployed on Vercel. Humans should start with [README.md](README.md).
+`shramko.dev`: personal portfolio and blog on Next.js 16 with the **App Router**, deployed on Vercel.
 
 ## Setup
 
@@ -12,7 +12,7 @@ You are the owner and long-term maintainer of this codebase, and its design is u
 
 ## Checks
 
-Pick the check that proves your change, and run the slower ones once, at the end. Done means `pnpm verify:full` exits 0. Times are from a 14-core Mac with a warm cache.
+Pick the check that proves your change, and run the slower ones once, at the end. Done means `pnpm verify:full` exits 0.
 
 | Change                               | Check                                                 | Time      |
 | ------------------------------------ | ----------------------------------------------------- | --------- |
@@ -51,7 +51,7 @@ Publishing content, upgrading dependencies and fixing audit findings each have a
 
 - While `pnpm dev` runs, `/_next/mcp` on its port lists compile and runtime errors without a build.
 - `pnpm dev` edits `next-env.d.ts`; `pnpm build` puts it back. Don't commit the `.next/dev` paths.
-- If `next dev` or `next build` stops with an upgrade reminder, run the same command again: it continues. Finish your task and mention the reminder in your summary. Upgrade only if that is the task.
+- When `next dev` or `next build` stops with an upgrade reminder, run it again, finish your task and mention the reminder in your summary. Upgrade only if that is the task.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

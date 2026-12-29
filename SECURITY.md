@@ -17,7 +17,7 @@ Two reporting channels, in order of preference:
 
 - Acknowledgement within 7 days (best-effort, solo maintainer).
 - Investigation timeline depends on severity. Critical issues that affect deployed code take priority.
-- Credit in the fix commit / release notes if you'd like (mention in your report).
+- Credit in the fix commit if you'd like (mention in your report).
 
 ## Out of scope
 
@@ -25,9 +25,3 @@ Two reporting channels, in order of preference:
 - Missing security headers on demo or staging subdomains.
 - Reports from automated scanners with no proof-of-concept.
 - Issues in third-party services I integrate with (Vercel, Sentry, GitHub) — please report to the upstream vendor.
-
-## Existing controls
-
-- GitHub native secret scanning is enabled (public repo, automatic).
-- CodeQL default setup is enabled (repo Security tab) — runs on every push and PR.
-- `pnpm audit` checks production dependencies in CI.

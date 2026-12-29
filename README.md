@@ -106,10 +106,9 @@ No environment variables are required to browse the site locally. For the rest, 
 
 The rest is in the `scripts` field of [`package.json`](package.json).
 
-`pnpm verify` is the fast loop and what the pre-push hook runs. Run `pnpm verify:full`
-before opening a PR. CI runs the same steps, plus the database tests, a dependency audit
-and the Playwright suite. [AGENTS.md](AGENTS.md#checks) says which check proves which kind
-of change and how long each takes.
+Run `pnpm verify:full` before opening a PR. CI runs the same steps, plus the database tests,
+a dependency audit and the Playwright suite. [AGENTS.md](AGENTS.md#checks) says which check
+proves which kind of change and how long each takes.
 
 ## Testing
 
@@ -219,12 +218,6 @@ Deploys automatically to [Vercel](https://vercel.com) on push to `main`. After a
 deployment, [`indexnow.yml`](.github/workflows/indexnow.yml) submits the changed pages to
 IndexNow.
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs lint, format and type checks,
-Jest, the database tests and a dependency audit on every push to `main` and every pull
-request. Pull requests also build the site and run the Playwright suite with screenshot
-comparison in the pinned Linux image, and [`pr-title.yml`](.github/workflows/pr-title.yml)
-lints their titles. Test coverage goes to Qlty over OIDC.
-
 ## Monitors
 
 - [UptimeRobot status page](https://stats.uptimerobot.com/8lYYzuXNM9/792406216) — public uptime monitor for the live site.
@@ -243,10 +236,9 @@ hand-drawn illustration guide is in [.claude/rules/content.md](.claude/rules/con
 
 ## Contributing
 
-- Commits follow [Conventional Commits](https://www.conventionalcommits.org) (Angular convention). Enforced by `commitlint.config.ts`.
-- A pre-commit hook formats the staged files with `oxfmt`, then runs `pnpm lint` and `pnpm typecheck` (installed by `pnpm install` through the `prepare` script).
-- A pre-push hook (`.git-hooks/pre-push`) runs `pnpm verify` automatically before each push. Run `pnpm verify:full` (adds `next build`) before opening a PR.
-- See [AGENTS.md](AGENTS.md) if you're using an AI coding agent. Full policy in [CONTRIBUTING.md](CONTRIBUTING.md).
+This is a personal site, so open an issue before a non-trivial change. `pnpm install` sets up
+git hooks that check the commit message, formatting, lint and types, and run `pnpm verify`
+before a push. Coding agents start with [AGENTS.md](AGENTS.md).
 
 ## License
 
