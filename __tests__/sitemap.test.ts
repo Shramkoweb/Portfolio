@@ -1,40 +1,61 @@
 /** @jest-environment node */
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { getPostsMetadata } from '@/lib/posts/api';
+import sitemap from '@/app/sitemap';
+import { SITE_URL } from '@/lib/constants';
+import { FLASHCARD_APPS } from '@/lib/flashcard-apps';
+import { getPostsCategories, getPostsMetadata } from '@/lib/posts/api';
 import { getSnippetsMetadata } from '@/lib/snippets/api';
 
-import sitemapConfig from '../next-sitemap.config.cjs';
+// The sitemap reads the guides' dates from their pages, which import images.
+jest.mock(
+  '../public/static/images/quizlet-list/quizlet-quicklist-reading.png',
+  () => ({}),
+);
+jest.mock(
+  '../public/static/images/udemy-progress-reset/udemy-reset-progress-message.png',
+  () => ({}),
+);
+jest.mock(
+  '../public/static/images/udemy-progress-reset/udemy-reset-progress-popup.png',
+  () => ({}),
+);
 
-const projectDirectory = process.cwd();
+async function lastModified(path: string) {
+  const entries = await sitemap();
+  const entry = entries.find(({ url }) => url === `${SITE_URL}${path}`);
+  if (!entry) throw new Error(`${path} is not in the sitemap`);
+
+  return entry.lastModified;
+}
 
 describe('sitemap content dates', () => {
   let directory: string;
   let cwd: jest.SpyInstance;
-  let exitCode: typeof process.exitCode;
 
-  beforeAll(() => {
+  beforeEach(() => {
     directory = mkdtempSync(join(tmpdir(), 'portfolio-sitemap-'));
     mkdirSync(join(directory, '_posts'));
     mkdirSync(join(directory, '_snippets'));
-  });
-
-  beforeEach(() => {
-    exitCode = process.exitCode;
     cwd = jest.spyOn(process, 'cwd').mockReturnValue(directory);
-    jest.useFakeTimers().setSystemTime(new Date('2026-11-18T12:00:00Z'));
+    jest.useFakeTimers({
+      now: new Date('2026-11-18T12:00:00Z'),
+      doNotFake: ['nextTick', 'setImmediate'],
+    });
   });
 
   afterEach(() => {
-    process.exitCode = exitCode;
     cwd.mockRestore();
     jest.useRealTimers();
-  });
-
-  afterAll(() => {
     rmSync(directory, { recursive: true, force: true });
   });
 
@@ -45,9 +66,6 @@ describe('sitemap content dates', () => {
     );
   }
 
-  const transform = (url = '/blog/example') =>
-    sitemapConfig.transform(sitemapConfig, url);
-
   it.each([
     ['2026-01-01T12:00:00.973Z', '2026-01-01T12:00:00.973Z'],
     ['"2026-01-01T12:00:00.973Z"', '2026-01-01T12:00:00.973Z'],
@@ -57,17 +75,19 @@ describe('sitemap content dates', () => {
   ])('reads YAML createDate %s', async (date, expected) => {
     writeContent(`createDate: ${date}`);
 
-    expect((await transform()).lastmod).toBe(expected);
+    expect(await lastModified('/blog/example')).toBe(expected);
   });
 
-  it.each(['_posts', '_snippets'])('prefers updateDate in %s', async (type) => {
+  it.each([
+    ['_posts', '/blog/example'],
+    ['_snippets', '/snippets/example'],
+  ])('prefers updateDate in %s', async (type, path) => {
     writeContent(
       'createDate: 2026-01-01\nupdateDate: "2026-02-03T12:00:00.123Z" # updated',
       type,
     );
 
-    const url = type === '_posts' ? '/blog/example' : '/snippets/example';
-    expect((await transform(url)).lastmod).toBe('2026-02-03T12:00:00.123Z');
+    expect(await lastModified(path)).toBe('2026-02-03T12:00:00.123Z');
   });
 
   it.each(['', 'null'])(
@@ -77,7 +97,9 @@ describe('sitemap content dates', () => {
         `createDate: 2026-01-01\nupdateDate: ${value}\ntitle: Example`,
       );
 
-      expect((await transform()).lastmod).toBe('2026-01-01T00:00:00.000Z');
+      expect(await lastModified('/blog/example')).toBe(
+        '2026-01-01T00:00:00.000Z',
+      );
     },
   );
 
@@ -95,79 +117,86 @@ describe('sitemap content dates', () => {
   ])('rejects invalid content dates: %s', async (frontmatter, reason) => {
     writeContent(frontmatter);
 
-    await expect(transform()).rejects.toThrow(`/blog/example`);
-    await expect(transform()).rejects.toThrow(reason);
-  });
-
-  it('fails when a content route has no source file', async () => {
-    await expect(transform('/blog/missing')).rejects.toThrow('/blog/missing');
-  });
-
-  it('makes the next-sitemap CLI exit unsuccessfully for invalid dates', () => {
-    mkdirSync(join(directory, '.next'));
-    writeFileSync(
-      join(directory, '.next', 'build-manifest.json'),
-      JSON.stringify({ pages: { '/blog/example': [] } }),
-    );
-    writeContent('createDate: not-a-date');
-
-    const result = spawnSync(
-      process.execPath,
-      [
-        join(
-          projectDirectory,
-          'node_modules/next-sitemap/bin/next-sitemap.mjs',
-        ),
-        '--config',
-        join(projectDirectory, 'next-sitemap.config.cjs'),
-      ],
-      { cwd: directory, encoding: 'utf8' },
-    );
-
-    expect(result.status).toBe(1);
-    expect(result.stderr).toContain('_posts/example.md');
-    expect(result.stderr).toContain('createDate');
-  });
-
-  it('keeps the same lastmod across builds without a content change', async () => {
-    writeContent('createDate: 2026-01-01');
-    const first = await transform();
-    jest.setSystemTime(new Date('2026-12-01T00:00:00Z'));
-
-    expect(await transform()).toEqual(first);
-  });
-
-  it.each([
-    '/',
-    '/blog',
-    '/snippets',
-    '/blog/category/react',
-    '/quizlet-list/to/anki',
-  ])('omits unknown dates for %s', async (url) => {
-    expect(await transform(url)).not.toHaveProperty('lastmod');
-    expect(sitemapConfig.autoLastmod).toBe(false);
+    await expect(sitemap()).rejects.toThrow('_posts/example.md');
+    await expect(sitemap()).rejects.toThrow(reason);
   });
 });
 
-it('matches the page metadata dates of every published post and snippet', async () => {
-  const [posts, snippets] = await Promise.all([
-    getPostsMetadata(),
-    getSnippetsMetadata(),
-  ]);
+describe('published sitemap', () => {
+  it('lists every page once', async () => {
+    const [posts, snippets, categories] = await Promise.all([
+      getPostsMetadata(),
+      getSnippetsMetadata(),
+      getPostsCategories(),
+    ]);
+    const dynamicPages: Record<string, string[]> = {
+      '/blog/[slug]': posts.map(({ data }) => `/blog/${data.slug}`),
+      '/blog/category/[category]': categories.map(
+        (category) => `/blog/category/${category.toLowerCase()}`,
+      ),
+      '/snippets/[slug]': snippets.map(({ data }) => `/snippets/${data.slug}`),
+      '/quizlet-list/to/[app]': Object.keys(FLASHCARD_APPS).map(
+        (app) => `/quizlet-list/to/${app}`,
+      ),
+    };
+    const pages = readdirSync('app', { recursive: true })
+      .map(String)
+      .filter((file) => /(^|\/)page\.tsx$/.test(file))
+      .map((file) => `/${file}`.replace(/\/page\.tsx$/, ''))
+      .flatMap((route) => dynamicPages[route] ?? [route]);
 
-  for (const [prefix, items] of [
-    ['/blog', posts],
-    ['/snippets', snippets],
-  ] as const) {
-    for (const { data } of items) {
-      const entry = await sitemapConfig.transform(
-        sitemapConfig,
-        `${prefix}/${data.slug}`,
-      );
+    const urls = (await sitemap()).map(({ url }) => url);
 
-      expect(entry.lastmod).toBe(
-        new Date(data.updateDate ?? data.createDate).toISOString(),
-      );
+    expect(urls.sort()).toEqual(pages.map((page) => SITE_URL + page).sort());
+  });
+
+  it('matches the page metadata dates of every post and snippet', async () => {
+    const [entries, posts, snippets] = await Promise.all([
+      sitemap(),
+      getPostsMetadata(),
+      getSnippetsMetadata(),
+    ]);
+    const dates = new Map(
+      entries.map((entry) => [entry.url, entry.lastModified]),
+    );
+
+    for (const [prefix, items] of [
+      ['/blog', posts],
+      ['/snippets', snippets],
+    ] as const) {
+      for (const { data } of items) {
+        expect(dates.get(`${SITE_URL}${prefix}/${data.slug}`)).toBe(
+          new Date(data.updateDate ?? data.createDate).toISOString(),
+        );
+      }
     }
-  }
+  });
+
+  it.each([
+    ['/udemy-reset-progress/troubleshooting', '2026-11-05T00:00:00.000Z'],
+    ['/udemy-reset-progress/progress-not-updating', '2026-11-05T00:00:00.000Z'],
+    ['/quizlet-list/quizlet-chrome-extension', '2026-11-05T00:00:00.000Z'],
+    ['/quizlet-list/quizlet-import-csv', '2026-11-05T00:00:00.000Z'],
+    ['/quizlet-list/to/anki', FLASHCARD_APPS.anki.checkedAt],
+  ])('dates the guide %s', async (path, expected) => {
+    expect(await lastModified(path)).toBe(expected);
+  });
+
+  it('dates the privacy policy as the page does', async () => {
+    const page = readFileSync(
+      'app/quizlet-list/privacy-policy/page.tsx',
+      'utf8',
+    );
+
+    expect(page).toContain(
+      `dateModified: '${await lastModified('/quizlet-list/privacy-policy')}'`,
+    );
+  });
+
+  it.each(['', '/blog', '/snippets', '/blog/category/react', '/quizlet-list'])(
+    'omits lastmod where the page has no date: %s',
+    async (path) => {
+      expect(await lastModified(path)).toBeUndefined();
+    },
+  );
 });

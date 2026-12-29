@@ -1,4 +1,4 @@
-jest.mock('next-mdx-remote/rsc', () => ({ compileMDX: jest.fn() }));
+jest.mock('@mdx-js/mdx', () => ({ evaluate: jest.fn() }));
 jest.mock('remark-gfm', () => jest.fn());
 jest.mock('rehype-slug', () => jest.fn());
 jest.mock('rehype-code-titles', () => jest.fn());
@@ -22,6 +22,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import matter from 'gray-matter';
+import { createElement } from 'react';
+import * as runtime from 'react/jsx-runtime';
 
 import { HastNode } from '@/lib/scripts/collect-headings';
 import { CODE_LANGUAGES } from '@/lib/scripts/compiler';
@@ -82,22 +84,22 @@ describe('published content', () => {
 });
 
 describe('compileMDX', () => {
-  const { compileMDX: compileRemoteMDX } = jest.requireMock(
-    'next-mdx-remote/rsc',
-  );
+  const { evaluate } = jest.requireMock('@mdx-js/mdx');
   const { mockTransformer } = jest.requireMock('@shikijs/transformers');
 
   function rehypeOptions(call: number) {
-    const { rehypePlugins } =
-      compileRemoteMDX.mock.calls[call][0].options.mdxOptions;
+    const { rehypePlugins } = evaluate.mock.calls[call][1];
     const [, highlighter, shiki] = rehypePlugins.find(
       (plugin: unknown) => Array.isArray(plugin) && plugin.length === 3,
     );
     return { highlighter, shiki, rehypePlugins };
   }
 
+  const Content = ({ components }: { components: object }) =>
+    Object.keys(components).join();
+
   beforeEach(() => {
-    compileRemoteMDX.mockResolvedValue({ content: 'rendered' });
+    evaluate.mockResolvedValue({ default: Content });
   });
 
   it('returns the rendered MDX with the Shiki CSS', async () => {
@@ -108,15 +110,17 @@ describe('compileMDX', () => {
 
     const result = await compileMDX('# Title', components);
 
-    expect(compileRemoteMDX).toHaveBeenCalledWith({
-      source: '# Title',
-      components,
-      options: {
-        mdxOptions: expect.objectContaining({ format: 'mdx' }),
-      },
-    });
+    expect(evaluate).toHaveBeenCalledWith(
+      '# Title',
+      expect.objectContaining({
+        jsx: runtime.jsx,
+        jsxs: runtime.jsxs,
+        Fragment: runtime.Fragment,
+        remarkPlugins: [jest.requireMock('remark-gfm')],
+      }),
+    );
     expect(result).toEqual({
-      content: 'rendered',
+      content: createElement(Content, { components }),
       shikiCSS: '.__shiki_1{color:red}',
       headings: [],
     });
@@ -136,11 +140,10 @@ describe('compileMDX', () => {
         },
       ],
     };
-    compileRemoteMDX.mockImplementation(async () => {
-      const { rehypePlugins } =
-        compileRemoteMDX.mock.calls[0][0].options.mdxOptions;
+    evaluate.mockImplementation(async () => {
+      const { rehypePlugins } = evaluate.mock.calls[0][1];
       rehypePlugins[rehypePlugins.indexOf(rehypeSlug) + 1]()(tree);
-      return { content: 'rendered' };
+      return { default: Content };
     });
 
     const { headings } = await compileMDX("## What's new", {});

@@ -156,7 +156,6 @@ const projectMarkdownHeaders = projectMarkdownPaths.flatMap((path) => [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  reactStrictMode: true,
   distDir: process.env.VISUAL_TEST === '1' ? '.next-visual' : '.next',
   poweredByHeader: false,
   turbopack: {
@@ -172,7 +171,7 @@ const nextConfig = {
     },
   },
   experimental: {
-    optimizePackageImports: ['lucide-react', 'swr'],
+    optimizePackageImports: ['swr'],
   },
   outputFileTracingIncludes: {
     '/api/markdown/**': ['./_posts/*.md', './_snippets/*.md'],

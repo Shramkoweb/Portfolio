@@ -18,13 +18,36 @@ function dom(value: string): string {
   });
 }
 
+// /sitemap.xml moved from a file next-sitemap wrote into public/ to the
+// prerendered route app/sitemap.ts. Next serves a route without
+// `accept-ranges` and adds `must-revalidate`, which max-age=0 implies here.
+// The body lost `priority` and unused namespaces and gained `lastmod` on the
+// guide pages, so its size and hash differ. __tests__/sitemap.test.ts checks
+// the dates, and `sitemap lists the same pages` the URLs.
+function sitemapRoute(text: string): string {
+  const responses = JSON.parse(text);
+  for (const [label, response] of Object.entries<any>(responses)) {
+    if (!label.endsWith(' /sitemap.xml')) continue;
+    const { headers } = response;
+    delete headers['accept-ranges'];
+    headers['cache-control'] = headers['cache-control'].replace(
+      /^public, max-age=0, must-revalidate$/,
+      'public, max-age=0',
+    );
+    delete response.bytes;
+    delete response.sha256;
+  }
+  return JSON.stringify(responses, null, 2);
+}
+
 /**
  * `group` is the kind of check (`http`, `html-head`, `html-dom`,
  * `rendered-head/<project>`, `rendered-dom/<project>`), `name` the page path
  * or the probe group, `text` the stored value: JSON for http and head checks,
  * an indented text tree for dom checks.
  */
-export function accept(group: string, _name: string, text: string): string {
+export function accept(group: string, name: string, text: string): string {
   if (/^(html|rendered)-dom/.test(group)) return dom(text);
+  if (group === 'http' && name === 'bots') return sitemapRoute(text);
   return text;
 }

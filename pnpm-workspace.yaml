@@ -25,13 +25,12 @@ overrides:
   # Drop when glob and test-exclude ask for minimatch >=11.0.10
   'minimatch@>=7.0.0 <11.0.10': ^11.0.10
   # advisory 1248071 (high, ReDoS in Schema.TemplateLiteral compiled regex,
-  # <=3.22.0). @prisma/config@7.10.1 (via prisma) pins effect@3.20.0 exactly,
-  # and prisma 8 has no matching @prisma/client release yet.
+  # <=3.22.0). @prisma/config@7.10.1 (via prisma) pins effect@3.20.0 exactly.
   # Drop when @prisma/config pins effect >=3.22.1
   effect@3: ^3.22.1
   # advisory 1253786 (high, SQL injection under the server's
   # NO_BACKSLASH_ESCAPES SQL mode, <=3.24.6). prisma@7.10.1 pins mysql2@3.24.4
-  # exactly, and prisma 8 has no matching @prisma/client release yet.
+  # exactly.
   # Drop when prisma pins mysql2 >=3.25.0
   mysql2@3: ^3.25.0
   # advisory 1253787 (high, denial of service through incorrect low-surrogate
@@ -44,21 +43,35 @@ overrides:
 allowBuilds:
   '@parcel/watcher': true
   '@prisma/engines': true
-  '@sentry/cli': true
   prisma: true
   sharp: true
   unrs-resolver: true
 
-# pnpm >=11 has a release cooldown by default (minimumReleaseAge, 1440
-# minutes), but unless that key is set here it doesn't block an exact pin:
-# the install succeeds and pnpm adds the fresh version to this list itself.
-# Every entry in this list waives that cooldown for one exact version.
-# The version-exact form is deliberate: it goes inert by itself once the pin
-# moves past it, unlike a bare name or a glob ('@types/*'), which would waive
-# the cooldown for that package permanently.
-# Inert is not harmless — a real waiver is hard to spot among dead ones,
-# so on every dep bump prune entries that no longer appear in pnpm-lock.yaml
-# or whose version is already past the cooldown.
-# pnpm rejects scoped globs with a version, so every package in a scope (each
-# @sentry/* package, each ox* platform binding) needs its own entry.
+# 7 days in minutes, the same as `cooldown` in .ncurc.cjs. Setting the key
+# also makes it strict: an install that needs a younger version fails instead
+# of waiving the cooldown by itself, and every lockfile entry is checked, with
+# --frozen-lockfile too.
+minimumReleaseAge: 10080
+# Waives the cooldown, e.g. for a security fix that can't wait. List exact
+# versions only: they go inert once the pin moves on, while a bare name or a
+# glob ('@types/*') waives it for good. pnpm rejects scoped globs with a
+# version, so every package in a scope needs its own entry. Prune entries that
+# left pnpm-lock.yaml or are past the cooldown: a real waiver is hard to spot
+# among dead ones.
 minimumReleaseAgeExclude: []
+
+# Fail when a version was published with weaker proof of origin (trusted
+# publisher, provenance) than the versions before it.
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  # 7.10.x went out through Prisma's own prismabot token, without provenance.
+  # Reviewed against 7.9.1: same file list and install scripts, only the
+  # dependency versions in package.json differ, and GitHub has the release.
+  # Drop when prisma moves past 7.10.1.
+  - prisma@7.10.1
+
+update:
+  ignoreDeps:
+    # `pnpm update --latest` would jump to 8, which is not an upgrade: see
+    # .ncurc.cjs, which still offers new 7.x releases.
+    - prisma
