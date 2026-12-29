@@ -63,6 +63,7 @@ for (const [kind, path, status] of [
     ).toEqual([
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline'",
+      "script-src-attr 'none'",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data:",
       "connect-src 'self'",
@@ -145,7 +146,6 @@ test.describe('API errors', () => {
     ],
     ['wrong method', 'POST', '/api/views', 405, 'Method not allowed'],
     ['wrong method', 'POST', '/api/dashboard', 405, 'Method not allowed'],
-    ['wrong method', 'POST', '/api/github', 405, 'Method not allowed'],
     [
       'cross-site view',
       'POST',

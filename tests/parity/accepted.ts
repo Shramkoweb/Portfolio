@@ -108,6 +108,9 @@ function http(value: string): string {
 const SNIPPET_IMAGE =
   /^ *"image": "https:\/\/shramko\.dev\/og\?title=[^"]+",\n/gm;
 
+// The troubleshooting guide states in JSON-LD the update date it already shows.
+const GUIDE_MODIFIED = /^ *"dateModified": "2026-11-05T00:00:00\.000Z",\n/m;
+
 // Each entry rewrites the recorded form into the current one.
 const DOM_CHANGES: [RegExp, string][] = [
   // `bg-opacity-60` does nothing in Tailwind 4, so it was removed.
@@ -203,6 +206,12 @@ export function accept(group: string, name: string, text: string): string {
   }
   if (/^(html|rendered)-head/.test(group) && name.startsWith('/snippets/')) {
     return text.replace(SNIPPET_IMAGE, '');
+  }
+  if (
+    /^(html|rendered)-head/.test(group) &&
+    name === '/udemy-reset-progress/troubleshooting'
+  ) {
+    return text.replace(GUIDE_MODIFIED, '');
   }
   return text;
 }
