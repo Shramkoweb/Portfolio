@@ -5,6 +5,10 @@ const viewports = {
   desktop: { width: 1440, height: 900 },
 };
 
+// tests/visual/server.mjs listens on the same port; set VISUAL_PORT to run two
+// checkouts side by side.
+const baseURL = `http://127.0.0.1:${process.env.VISUAL_PORT ?? '3100'}`;
+
 export default defineConfig({
   testDir: './tests/visual',
   testMatch: '**/*.spec.ts',
@@ -32,7 +36,7 @@ export default defineConfig({
   },
   use: {
     browserName: 'chromium',
-    baseURL: 'http://127.0.0.1:3100',
+    baseURL,
     locale: 'en-US',
     timezoneId: 'UTC',
     deviceScaleFactor: 1,
@@ -64,7 +68,7 @@ export default defineConfig({
   ),
   webServer: {
     command: 'node tests/visual/server.mjs',
-    url: 'http://127.0.0.1:3100',
+    url: baseURL,
     reuseExistingServer: false,
     timeout: 180_000,
     gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
