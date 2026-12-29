@@ -25,6 +25,7 @@ const connectSrc =
 const ContentSecurityPolicy = `
     default-src 'self';
     script-src ${scriptSrc};
+    script-src-attr 'none';
     style-src 'self' 'unsafe-inline';
     img-src 'self' data:;
     connect-src ${connectSrc};

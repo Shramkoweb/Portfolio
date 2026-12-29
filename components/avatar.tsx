@@ -84,7 +84,7 @@ export function Avatar() {
           winking && 'opacity-0',
         )}
         sizes="128px"
-        priority
+        preload
       />
       <Image
         alt=""

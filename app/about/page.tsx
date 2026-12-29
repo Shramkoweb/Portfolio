@@ -112,7 +112,7 @@ export default function AboutPage() {
             width={1269}
             height={846}
             sizes={`${MEDIA_QUERIES.md} 768px, 100vw`}
-            priority
+            preload
             fetchPriority="high"
           />
         </div>
