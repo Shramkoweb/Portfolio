@@ -17,7 +17,7 @@ type Head = {
 
 type Responses = Record<
   string,
-  { status: number; headers: Record<string, string> }
+  { status: number; headers: Record<string, string>; sha256?: string }
 >;
 
 const ROOT = 'https://shramko.dev';
@@ -123,8 +123,13 @@ const PRERENDER_CACHE_CONTROL = 's-maxage=31536000';
 const markdownTwins = new Set(projectMarkdownPages);
 
 function responses(value: Responses): Responses {
-  for (const [probe, { headers }] of Object.entries(value)) {
+  for (const [probe, response] of Object.entries(value)) {
+    const { headers } = response;
     const paths = probe.split(' ');
+    // next-sitemap lists the pages in build order, which the router decides.
+    // The entries are the same, priority and lastmod included; "sitemap lists
+    // the same pages" in http.spec.ts still compares the URLs.
+    if (paths.includes('/sitemap.xml')) delete response.sha256;
     if (headers['content-type']?.startsWith('text/html')) {
       if (
         headers['cache-control'] === PRERENDER_CACHE_CONTROL &&
