@@ -7,12 +7,11 @@ import {
   Users,
   Wrench,
 } from 'lucide-react';
-import Head from 'next/head';
 
 import { BookmarkSection } from '@/components/bookmark-section';
-import { PageMeta } from '@/components/page-meta';
+import { JsonLd } from '@/components/json-ld';
 import { Tag } from '@/components/tag';
-import { serializeJsonLd } from '@/lib/schema';
+import { buildMetadata } from '@/lib/seo';
 
 interface BookmarkItem {
   title: string;
@@ -404,17 +403,14 @@ const JSON_LD = {
   },
 };
 
-function BookmarksPage() {
-  return (
-    <>
-      <PageMeta
-        title="Developer Bookmarks & Open Source | Serhii Shramko"
-        description="Curated developer bookmarks from a senior software engineer with 7+ years of experience: open source projects, staff-level engineering books, programming blogs, tools, and resources for JavaScript, TypeScript, React, and Next.js developers."
-        socialDescription="Open source projects, staff-level engineering books, tools, and resources curated by a senior software engineer with 7+ years in React, TypeScript, and Next.js."
-      />
-      <Head>
-        <meta
-          content="
+export const metadata = buildMetadata({
+  title: 'Developer Bookmarks & Open Source | Serhii Shramko',
+  description:
+    'Curated developer bookmarks from a senior software engineer with 7+ years of experience: open source projects, staff-level engineering books, programming blogs, tools, and resources for JavaScript, TypeScript, React, and Next.js developers.',
+  path: '/bookmarks',
+  socialDescription:
+    'Open source projects, staff-level engineering books, tools, and resources curated by a senior software engineer with 7+ years in React, TypeScript, and Next.js.',
+  keywords: `
           developer bookmarks,
           open source projects,
           staff engineer reading list,
@@ -433,17 +429,13 @@ function BookmarksPage() {
           best programming books,
           coding resources,
           tech blogs,
-          open source contributions"
-          name="keywords"
-          key="keywords"
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(JSON_LD),
-          }}
-        />
-      </Head>
+          open source contributions`,
+});
+
+export default function BookmarksPage() {
+  return (
+    <>
+      <JsonLd data={JSON_LD} />
       <section className="flex flex-col justify-center items-start max-w-3xl mx-auto mb-16 w-full">
         <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-4 text-black dark:text-white">
           Bookmarks
@@ -482,5 +474,3 @@ function BookmarksPage() {
     </>
   );
 }
-
-export default BookmarksPage;

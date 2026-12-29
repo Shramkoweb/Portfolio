@@ -1,7 +1,5 @@
-import Head from 'next/head';
-
-import { PageMeta } from '@/components/page-meta';
 import { ResourceCard } from '@/components/resource-card';
+import { buildMetadata } from '@/lib/seo';
 
 interface LearningItem {
   title: string;
@@ -242,46 +240,38 @@ const LEARNING_ITEMS: LearningItem[] = [
   },
 ];
 
-function LearningPage() {
-  return (
-    <>
-      <PageMeta
-        title="Learning | Serhii Shramko"
-        description="A chronological record of books, courses, and projects I've learned from over the years."
-      />
-      <Head>
-        <meta
-          content="learning, books, courses, tutorials, education, self-improvement, programming, development"
-          name="keywords"
-          key="keywords"
-        />
-      </Head>
-      <section className="flex flex-col justify-center items-start max-w-3xl mx-auto mb-16 w-full">
-        <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-4 text-black dark:text-white">
-          Learning
-        </h1>
-        <div className="mb-8">
-          <p className="text-gray-600 dark:text-gray-400">
-            Books, courses and projects I have learned from. WORK IN PROGRESS 🤣
-          </p>
-        </div>
+export const metadata = buildMetadata({
+  title: 'Learning | Serhii Shramko',
+  description:
+    "A chronological record of books, courses, and projects I've learned from over the years.",
+  path: '/learning',
+  keywords:
+    'learning, books, courses, tutorials, education, self-improvement, programming, development',
+});
 
-        <ul className="w-full space-y-3">
-          {LEARNING_ITEMS.map((item) => (
-            <ResourceCard
-              key={item.title}
-              title={
-                item.author ? `${item.title} · ${item.author}` : item.title
-              }
-              url={item.url}
-              description={item.description}
-              headingLevel={2}
-            />
-          ))}
-        </ul>
-      </section>
-    </>
+export default function LearningPage() {
+  return (
+    <section className="flex flex-col justify-center items-start max-w-3xl mx-auto mb-16 w-full">
+      <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-4 text-black dark:text-white">
+        Learning
+      </h1>
+      <div className="mb-8">
+        <p className="text-gray-600 dark:text-gray-400">
+          Books, courses and projects I have learned from. WORK IN PROGRESS 🤣
+        </p>
+      </div>
+
+      <ul className="w-full space-y-3">
+        {LEARNING_ITEMS.map((item) => (
+          <ResourceCard
+            key={item.title}
+            title={item.author ? `${item.title} · ${item.author}` : item.title}
+            url={item.url}
+            description={item.description}
+            headingLevel={2}
+          />
+        ))}
+      </ul>
+    </section>
   );
 }
-
-export default LearningPage;
