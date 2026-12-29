@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`shramko.dev`: personal portfolio and blog on Next.js 16 with the **App Router**, deployed on Vercel. Humans should start with [README.md](README.md).
+`shramko.dev`: personal portfolio and blog on Next.js 16 with the **App Router**, deployed on Vercel.
 
 ## Setup
 
@@ -12,43 +12,33 @@ You are the owner and long-term maintainer of this codebase, and its design is u
 
 ## Checks
 
-Pick the check that proves your change, and run the slower ones once, at the end. Times are from a 14-core Mac with a warm cache.
+Pick the check that proves your change, and run the slower ones once, at the end. Done means `pnpm verify:full` exits 0.
 
-| Change                               | Check                                    | Time      | Proves                                                                                                          |
-| ------------------------------------ | ---------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------- |
-| One module or component              | `pnpm test <file>`                       | 2 s       | Its unit tests                                                                                                  |
-| Content, docs, config                | `pnpm verify`                            | 10 s      | Lint, unused code, format, types, all of Jest, coverage thresholds. The pre-push hook runs it                   |
-| **Anything, before you finish**      | `pnpm verify:full`                       | 20 s      | `verify` and that the site builds and prerenders                                                                |
-| Pages, routing, headers, client      | `pnpm test:visual:native [spec]`         | 2 min     | Behavior and accessibility (axe) in Chromium against a production build, CSP and console errors. No screenshots |
-| Appearance                           | `pnpm test:visual [spec]` (Docker)       | 5 min     | The same suite plus screenshots, in the image CI uses                                                           |
-| `prisma/`, `lib/prisma.ts`, counters | `pnpm test:db` (Docker)                  | 6 s       | Migrations and queries against a throwaway Postgres                                                             |
-| Dependencies                         | `pnpm deps:audit`                        | 1 s       | No high-severity advisory in production dependencies                                                            |
-| Refactor or framework upgrade        | `pnpm parity:record`, `pnpm test:parity` | 3 + 2 min | Every page and response is the same as before                                                                   |
-
-Done means `pnpm verify:full` exits 0. Pull requests also run the Docker, database and audit checks.
+| Change                               | Check                                                 | Time      |
+| ------------------------------------ | ----------------------------------------------------- | --------- |
+| One module or component              | `pnpm test <file>`                                    | 2 s       |
+| Content, docs, config                | `pnpm verify`                                         | 10 s      |
+| **Anything, before you finish**      | `pnpm verify:full`                                    | 20 s      |
+| Pages, routing, headers, client      | `pnpm test:visual:native [spec]`, without screenshots | 2 min     |
+| Appearance                           | `pnpm test:visual [spec]` (Docker)                    | 5 min     |
+| `prisma/`, `lib/prisma.ts`, counters | `pnpm test:db` (Docker)                               | 6 s       |
+| Dependencies                         | `pnpm deps:audit`                                     | 1 s       |
+| Refactor or framework upgrade        | `pnpm parity:record [commit]`, `pnpm test:parity`     | 3 + 2 min |
 
 - `VISUAL_PORT=3300` moves a native Playwright or parity run to a free port when another checkout is using the default one, and `VISUAL_SKIP_BUILD=1` reuses the last build.
-- **Parity:** `parity:record [commit]` records a commit, by default the one this branch left main at, into `~/.cache/portfolio-parity`, which all worktrees share. Add the narrowest rule to `tests/parity/accepted.ts` for each difference you intended. Anything else it reports is a bug in the change. Files to diff are in `test-results/parity-actual/`.
-- **Baselines:** after an intentional UI change run `pnpm test:visual:update <spec>` and review the image diffs. Never generate them on the host: the fonts differ.
+- **Parity:** add the narrowest rule to `tests/parity/accepted.ts` for each difference you intended. Anything else it reports is a bug in the change. Files to diff are in `test-results/parity-actual/`.
+- **Baselines:** after an intentional UI change run `pnpm test:visual:update <spec>` and review the image diffs.
 
 ## Chores
 
-Follow the skill, also when your tool does not load skills by itself:
-
-- Publish or update a post or snippet: [.claude/skills/publishing-content](.claude/skills/publishing-content/SKILL.md)
-- Upgrade dependencies, Node or pnpm: [.claude/skills/upgrading-dependencies](.claude/skills/upgrading-dependencies/SKILL.md)
-- Fix an audit finding, prune overrides: [.claude/skills/fixing-package-security](.claude/skills/fixing-package-security/SKILL.md)
-
-[.claude/rules/content.md](.claude/rules/content.md) covers the content files, the `quizlet-list` / `udemy-reset-progress` pages and the illustration style. Read it before changing any of them, unless it is already in your context: Claude Code loads it when you open one of those files.
+Publishing content, upgrading dependencies and fixing audit findings each have a skill in [.claude/skills](.claude/skills). Follow it, also when your tool does not load skills by itself. The same goes for [.claude/rules/content.md](.claude/rules/content.md) before you change content files, the `quizlet-list` / `udemy-reset-progress` pages or an illustration.
 
 ## Conventions
 
-- **Commit messages** are linted by commitlint, and so are PR titles, which `main` squash-merges: `type: lowercase subject`, whole header ≤ 50 characters. A PR title also has to leave room for the ` (#123)` GitHub appends.
 - **Commit bodies:** default to none. Add one only for what the diff can't show: a non-obvious reason for the approach, a rejected alternative, a link to the upstream issue.
-- **Code comments:** the code explains itself without them. The only ones left are for behavior forced from outside this repo, with a link or an advisory ID that proves it.
+- **Code comments:** only for behavior forced from outside this repo, with a link or an advisory ID that proves it.
 - Don't add a dependency without a clear justification; this repo deliberately stays lean.
 - Secrets live in Vercel project settings and are read-only for agents. `NEXT_PUBLIC_SENTRY_DSN` is public by Sentry's design, not a leak.
-- `CLAUDE.md` is a symlink to this file. Edit `AGENTS.md`.
 
 ## Don't
 
@@ -59,9 +49,9 @@ Follow the skill, also when your tool does not load skills by itself:
 
 ## Next.js
 
-- While `pnpm dev` runs, `/_next/mcp` on its port lists compile and runtime errors without a build. `.mcp.json` connects Claude Code to it as `next-devtools`.
+- While `pnpm dev` runs, `/_next/mcp` on its port lists compile and runtime errors without a build.
 - `pnpm dev` edits `next-env.d.ts`; `pnpm build` puts it back. Don't commit the `.next/dev` paths.
-- If `next dev` or `next build` stops with an upgrade reminder, run the same command again: it continues. Finish your task and mention the reminder in your summary. Upgrade only if that is the task.
+- When `next dev` or `next build` stops with an upgrade reminder, run it again, finish your task and mention the reminder in your summary. Upgrade only if that is the task.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

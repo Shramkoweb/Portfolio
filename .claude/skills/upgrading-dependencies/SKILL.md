@@ -1,6 +1,6 @@
 ---
 name: upgrading-dependencies
-description: Use when bumping npm packages, Next.js, Playwright, Node or pnpm in this repo — what has to move together, the release cooldown, and how to prove the site did not change
+description: Use when bumping npm packages, Next.js, Playwright, Node or pnpm in this repo — what the version list misses, the release cooldown, and how to prove the site did not change
 ---
 
 # Upgrading Dependencies
@@ -13,30 +13,21 @@ For an advisory, use [fixing-package-security](../fixing-package-security/SKILL.
 pnpm dlx npm-check-updates        # lists; add -u to write package.json
 ```
 
-It reads `.ncurc.cjs`: only releases older than 7 days, and Prisma within 7.x. Versions in `package.json` are exact. Read the changelog of every major and of Next.js, React and Prisma minors.
+Read the changelog of every major and of Next.js, React and Prisma minors.
 
-These move together:
-
-- `react`, `react-dom` and their `@types`
-- `prisma`, `@prisma/client`, `@prisma/adapter-pg`
-- `shiki`, `@shikijs/rehype`, `@shikijs/transformers`
-- `tailwindcss`, `@tailwindcss/postcss`
-- `jest`, `jest-environment-jsdom`
-- `@commitlint/*`
-- `@playwright/test` and the Docker image: step 3
-- Node: `.nvmrc`, `engines.node`, `@types/node`. pnpm: `packageManager`, `engines.pnpm`
+Bump Node and pnpm by hand. Node: `.nvmrc` and `engines.node`, on the same major as `@types/node`. pnpm: `packageManager` and `engines.pnpm`.
 
 ## 2. Install
 
 For Next.js, React, Tailwind, MDX or Shiki, record the site before installing: `pnpm parity:record HEAD`.
 
-`pnpm install` fails on a version younger than 7 days (`minimumReleaseAge`) or published with weaker provenance than before (`trustPolicy`). Step back to the previous version rather than adding an exclusion. Commit `pnpm-lock.yaml` with `package.json`.
+When `pnpm install` refuses a version for its age or provenance, step back to the previous version rather than adding an exclusion.
 
 The Next.js guides are in `node_modules/next/dist/docs/app/guides/upgrading/`. Run `pnpm dev` once after the bump and commit what it changes in `AGENTS.md`.
 
 ## 3. Playwright
 
-The image carries the browser, so its tag and digest change with the package, in `tests/visual/docker.sh` and `.github/workflows/ci.yml` (`__tests__/visual-image.test.ts` compares them). The digest:
+The image carries the browser, so its tag and digest change with the package, in `tests/visual/docker.sh` and `.github/workflows/ci.yml`. The digest:
 
 ```bash
 curl -sI "https://mcr.microsoft.com/v2/playwright/manifests/v<version>-noble" \
