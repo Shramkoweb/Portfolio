@@ -3,16 +3,19 @@ import { Search } from 'lucide-react';
 interface SearchInputProps {
   onChange: (value: string) => void;
   placeholder?: string;
+  /** Omit to leave the input uncontrolled. */
+  value?: string;
 }
 
 function SearchInput(props: SearchInputProps) {
-  const { onChange, placeholder = 'Search articles' } = props;
+  const { onChange, placeholder = 'Search articles', value } = props;
   return (
     <div className="relative w-full mb-4">
       <input
         aria-label={placeholder}
         type="text"
         placeholder={placeholder}
+        value={value}
         onChange={(e) => onChange(e.target.value)}
         className="pr-10 block w-full px-4 py-2 text-gray-900 bg-white border border-gray-200 rounded-lg transition-[border-color] duration-150 ease-out-expo dark:border-gray-800 dark:bg-gray-800 dark:text-gray-100"
       />
