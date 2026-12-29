@@ -1,4 +1,4 @@
-import { notFoundPages } from './routes';
+import { notFoundPages, projectMarkdownPages } from './routes';
 
 // Differences between the recording (Pages Router) and the migrated site that
 // were reviewed and accepted. Each rule rewrites both sides to a common form
@@ -23,6 +23,8 @@ type Responses = Record<
 const ROOT = 'https://shramko.dev';
 const notFound = new Set(notFoundPages);
 
+const IMAGE_PRELOAD = /^as="image" .*rel="preload"/;
+
 function head(value: Head, name: string): Head {
   const links = new Map<string, boolean>();
   for (const entry of value.links) {
@@ -38,8 +40,13 @@ function head(value: Head, name: string): Head {
         `href="${ROOT}" rel="canonical"`,
       );
     // The Pages Router preloads a priority image twice: once from next/head
-    // and once from next/image itself, outside <head>.
-    links.set(link, (links.get(link) ?? false) || entry.inHead);
+    // and once from next/image itself, outside <head>. It also leaves the
+    // preload React emits for an eager image in <body>, where the App Router
+    // hoists it into <head>. A preload link works the same in either place.
+    links.set(
+      link,
+      (links.get(link) ?? false) || entry.inHead || IMAGE_PRELOAD.test(link),
+    );
   }
 
   return {
@@ -91,8 +98,48 @@ const MIGRATED_SCRIPT_SRC = "script-src 'self' 'unsafe-inline'";
 const TRANSITIONAL_SCRIPT_SRC =
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
 
+// Pages that had no getStaticProps. The Pages Router sent them without
+// Cache-Control; the App Router sends every prerendered page with the value
+// the pages that had getStaticProps already carried.
+const AUTO_STATIC_PAGES = new Set([
+  '/about',
+  '/bookmarks',
+  '/dashboard',
+  '/gear',
+  '/learning',
+  '/quizlet-list',
+  '/quizlet-list/privacy-policy',
+  '/quizlet-list/quizlet-chrome-extension',
+  '/quizlet-list/quizlet-import-csv',
+  '/udemy-reset-progress',
+  '/udemy-reset-progress/progress-not-updating',
+  '/udemy-reset-progress/troubleshooting',
+]);
+const PRERENDER_CACHE_CONTROL = 's-maxage=31536000';
+const markdownTwins = new Set(projectMarkdownPages);
+
 function responses(value: Responses): Responses {
-  for (const { headers } of Object.values(value)) {
+  for (const [probe, { headers }] of Object.entries(value)) {
+    const paths = probe.split(' ');
+    if (headers['content-type']?.startsWith('text/html')) {
+      if (
+        headers['cache-control'] === PRERENDER_CACHE_CONTROL &&
+        paths.some((path) => AUTO_STATIC_PAGES.has(path))
+      )
+        delete headers['cache-control'];
+      // KNOWN LOSS, not a preference: next.config.js adds "Vary: Accept" to
+      // the HTML of pages that also answer in Markdown, and the App Router
+      // overwrites Vary with its own list (app-page-runtime sets the header
+      // after the config headers are applied). Blog posts and snippets, which
+      // negotiate the same way, never had it either. Unverified on Vercel.
+      if (headers.vary && paths.some((path) => markdownTwins.has(path))) {
+        const fields = headers.vary
+          .split(', ')
+          .filter((field) => field !== 'accept');
+        if (fields.length) headers.vary = fields.join(', ');
+        else delete headers.vary;
+      }
+    }
     const policy = headers['content-security-policy'];
     if (policy)
       headers['content-security-policy'] = policy
