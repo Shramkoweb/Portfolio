@@ -53,11 +53,16 @@ export default defineConfig({
           ? '**/*.spec.ts'
           : colorScheme === 'light'
             ? [
+                '**/accessibility.spec.ts',
                 '**/visual.spec.ts',
                 '**/navigation.spec.ts',
                 '**/content.spec.ts',
               ]
-            : ['**/visual.spec.ts', '**/theme.spec.ts'],
+            : [
+                '**/accessibility.spec.ts',
+                '**/visual.spec.ts',
+                '**/theme.spec.ts',
+              ],
       use: {
         viewport,
         colorScheme,
