@@ -1,9 +1,8 @@
+import { evaluate, type UseMdxComponents } from '@mdx-js/mdx';
 import rehypeShikiFromHighlighter from '@shikijs/rehype/core';
 import { transformerStyleToClass } from '@shikijs/transformers';
-import {
-  compileMDX as compileRemoteMDX,
-  type MDXRemoteProps,
-} from 'next-mdx-remote/rsc';
+import { createElement } from 'react';
+import * as runtime from 'react/jsx-runtime';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeCodeTitles from 'rehype-code-titles';
 import rehypeSlug from 'rehype-slug';
@@ -62,53 +61,51 @@ const highlightCache = new Map();
  */
 export async function compileMDX(
   source: string,
-  components: MDXRemoteProps['components'],
+  components: ReturnType<UseMdxComponents>,
 ) {
   const highlighter = await highlighterPromise;
   let headings: Heading[] = [];
 
-  const { content } = await compileRemoteMDX({
-    source,
-    components,
-    options: {
-      mdxOptions: {
-        remarkPlugins: [remarkGfm],
-        rehypePlugins: [
-          rehypeImageSize,
-          rehypeSlug,
-          () => (tree: HastNode) => {
-            headings = collectHeadings(tree);
-          },
-          rehypeCodeTitles,
-          [
-            rehypeShikiFromHighlighter,
-            highlighter,
-            {
-              themes: {
-                light: 'github-light',
-                dark: 'github-dark',
-              },
-              defaultColor: false,
-              transformers: [transformer],
-              cache: highlightCache,
-            },
-          ],
-          [
-            rehypeAutolinkHeadings,
-            {
-              behavior: 'wrap',
-              properties: {
-                className: ['anchor'],
-              },
-            },
-          ],
-        ],
-        format: 'mdx',
+  const { default: Content } = await evaluate(source, {
+    ...runtime,
+    remarkPlugins: [remarkGfm],
+    rehypePlugins: [
+      rehypeImageSize,
+      rehypeSlug,
+      () => (tree: HastNode) => {
+        headings = collectHeadings(tree);
       },
-    },
+      rehypeCodeTitles,
+      [
+        rehypeShikiFromHighlighter,
+        highlighter,
+        {
+          themes: {
+            light: 'github-light',
+            dark: 'github-dark',
+          },
+          defaultColor: false,
+          transformers: [transformer],
+          cache: highlightCache,
+        },
+      ],
+      [
+        rehypeAutolinkHeadings,
+        {
+          behavior: 'wrap',
+          properties: {
+            className: ['anchor'],
+          },
+        },
+      ],
+    ],
   });
 
   const shikiCSS = transformer.getCSS();
 
-  return { content, shikiCSS, headings };
+  return {
+    content: createElement(Content, { components }),
+    shikiCSS,
+    headings,
+  };
 }
