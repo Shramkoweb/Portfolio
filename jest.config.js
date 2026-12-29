@@ -1,7 +1,6 @@
 /** @type {import('jest').Config} */
 const config = {
   clearMocks: true,
-  collectCoverage: true,
   // Scope coverage to the logic layer. Without an explicit list Jest reports
   // only the files a test happens to import, so untested files vanish from
   // the report and the percentages read far higher than they are.
@@ -17,12 +16,14 @@ const config = {
   ],
   coverageDirectory: 'coverage',
   coverageProvider: 'v8',
+  // Just under what the suite reaches, so untested logic fails the run. Only
+  // runs with --coverage (`pnpm test:ci`) check it: a single file never could.
   coverageThreshold: {
     global: {
-      statements: 85,
-      branches: 75,
-      functions: 80,
-      lines: 85,
+      statements: 98,
+      branches: 96,
+      functions: 93,
+      lines: 98,
     },
   },
   moduleNameMapper: {
@@ -35,6 +36,8 @@ const config = {
     '/node_modules/',
     '/.next/',
     '/.next-visual/',
+    // Needs Docker: `pnpm test:db`.
+    '/__tests__/db/',
     '/__tests__/helpers/',
     '/tests/',
   ],
