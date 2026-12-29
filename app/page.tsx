@@ -1,58 +1,21 @@
 import { Atom, MoveRight } from 'lucide-react';
-import { GetStaticPropsResult } from 'next';
-import Head from 'next/head';
 import Link from 'next/link';
 
 import { Avatar } from '@/components/avatar';
-import { BlogPostSquarePreview } from '@/components/blog-post-square-preview';
-import { getPostsMetadata } from '@/lib/posts/api';
-import {
-  getAdvancedReactSeries,
-  filterByFeatured,
-  filterByNotFeatured,
-  isNewPost,
-  PostLink,
-  sortByBirthtime,
-  toPostLink,
-} from '@/lib/posts/utils';
+import { JsonLd } from '@/components/json-ld';
+import { PostGrid } from '@/components/post-grid';
+import { getHomePosts } from '@/lib/posts/home';
 import { Routes } from '@/lib/routes';
-import { generateWebSiteSchema, serializeJsonLd } from '@/lib/schema';
-import { generateGradient } from '@/lib/utils';
-import { useViewCounts } from '@/lib/views';
+import { generateWebSiteSchema } from '@/lib/schema';
+import { buildMetadata, SITE_IMAGE } from '@/lib/seo';
 
-interface IndexPageProps {
-  featuredPosts: PostLink[];
-  otherPosts: PostLink[];
-  advancedReactPosts: PostLink[];
-  newSlugs: string[];
-}
-
-function IndexPage(props: IndexPageProps) {
-  const { featuredPosts, otherPosts, advancedReactPosts, newSlugs } = props;
-
-  const { getViews, isLoading: viewsLoading } = useViewCounts();
-
-  const renderPostGrid = (posts: PostLink[]) => (
-    <div className="grid w-full auto-rows-fr gap-6 md:grid-cols-3">
-      {posts.map((post) => (
-        <BlogPostSquarePreview
-          heading={post.heading}
-          slug={post.slug}
-          classNames={generateGradient(post.slug)}
-          views={getViews(post.slug)}
-          isLoading={viewsLoading}
-          isNew={newSlugs.includes(post.slug)}
-          key={post.slug}
-        />
-      ))}
-    </div>
-  );
-
-  return (
-    <>
-      <Head>
-        <meta
-          content="
+export const metadata = buildMetadata({
+  title: 'Serhii Shramko – Developer, writer, creator.',
+  description:
+    'Senior Software Engineer sharing guides on JavaScript, TypeScript, React, and Next.js. Practical tutorials, code snippets, and tips for web developers.',
+  path: '/',
+  image: SITE_IMAGE,
+  keywords: `
         dev engineer,
         Learn React,
         Learn JavaScript,
@@ -62,17 +25,19 @@ function IndexPage(props: IndexPageProps) {
         front end developer,
         web dev,
         next js,
-        react developer"
-          key="keywords"
-          name="keywords"
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(generateWebSiteSchema()),
-          }}
-        />
-      </Head>
+        react developer`,
+});
+
+// Drops an expired "New" badge without a deploy.
+export const revalidate = 86_400;
+
+export default async function HomePage() {
+  const { featuredPosts, otherPosts, advancedReactPosts } =
+    await getHomePosts();
+
+  return (
+    <>
+      <JsonLd data={generateWebSiteSchema()} />
       <section className="mx-auto flex max-w-3xl flex-col items-start justify-center border-gray-200 pb-16 dark:border-gray-700">
         <div className="flex flex-col-reverse items-start sm:flex-row">
           <div className="flex flex-col pr-8">
@@ -117,7 +82,7 @@ function IndexPage(props: IndexPageProps) {
         <h2 className="mb-6 text-2xl font-bold tracking-tight text-black dark:text-white md:text-4xl">
           Featured Posts
         </h2>
-        {renderPostGrid(featuredPosts)}
+        <PostGrid posts={featuredPosts} />
 
         <div className="w-full">
           <h2 className="mt-12 mb-6 text-2xl font-bold tracking-tight text-black dark:text-white md:text-4xl flex items-start gap-2">
@@ -127,7 +92,7 @@ function IndexPage(props: IndexPageProps) {
             </span>
           </h2>
 
-          {renderPostGrid(advancedReactPosts)}
+          <PostGrid posts={advancedReactPosts} />
 
           <Link
             href="/blog/category/advanced-react"
@@ -176,19 +141,7 @@ function IndexPage(props: IndexPageProps) {
         <h2 className="mt-16 mb-6 text-2xl font-bold tracking-tight text-black dark:text-white md:text-4xl">
           Latest posts
         </h2>
-        <div className="grid w-full auto-rows-fr gap-6 md:grid-cols-3">
-          {otherPosts.map((post) => (
-            <BlogPostSquarePreview
-              heading={post.heading}
-              slug={post.slug}
-              classNames="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800"
-              views={getViews(post.slug)}
-              isLoading={viewsLoading}
-              isNew={newSlugs.includes(post.slug)}
-              key={post.slug}
-            />
-          ))}
-        </div>
+        <PostGrid posts={otherPosts} />
 
         <Link
           href="/blog"
@@ -204,31 +157,3 @@ function IndexPage(props: IndexPageProps) {
     </>
   );
 }
-
-export async function getStaticProps(): Promise<
-  GetStaticPropsResult<IndexPageProps>
-> {
-  const posts = await getPostsMetadata();
-  const otherPosts = posts
-    .filter(filterByNotFeatured)
-    .sort(sortByBirthtime)
-    .slice(0, 3);
-  const featuredPosts = posts.filter(filterByFeatured).sort(sortByBirthtime);
-  const advancedReactPosts = getAdvancedReactSeries(posts).reverse();
-
-  return {
-    props: {
-      featuredPosts: featuredPosts.map(toPostLink),
-      otherPosts: otherPosts.map(toPostLink),
-      advancedReactPosts: advancedReactPosts.map(toPostLink),
-      // Not in render: once a post ages out, the browser's clock disagrees with the build's (React #418).
-      newSlugs: posts
-        .filter((post) => isNewPost(post))
-        .map((post) => post.data.slug),
-    },
-    // Drops an expired "New" badge without a deploy.
-    revalidate: 86_400,
-  };
-}
-
-export default IndexPage;

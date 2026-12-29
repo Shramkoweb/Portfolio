@@ -1,6 +1,8 @@
+'use client';
+
 import clsx from 'clsx';
 import Link from 'next/link';
-import { useRouter } from 'next/router';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { CrossIcon, MenuIcon } from '@/components/mobile-menu/icons';
@@ -8,9 +10,23 @@ import { Routes } from '@/lib/routes';
 
 import styles from '../../styles/mobile-menu.module.css';
 
+const MENU_LINKS = [
+  { href: Routes.Home(), text: 'Home' },
+  { href: Routes.About(), text: 'About' },
+  { href: Routes.Blog(), text: 'Blog' },
+  { href: Routes.Dashboard(), text: 'Dashboard' },
+  { href: Routes.Snippets(), text: 'Snippets' },
+  { href: Routes.Bookmarks(), text: 'Bookmarks' },
+];
+
+const ITEM_CLASS =
+  'border-b border-gray-200 text-sm font-semibold text-gray-900 dark:border-gray-800 dark:text-gray-100';
+
 export function MobileMenu() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const router = useRouter();
+  const pathname = usePathname();
+  // The menu belongs to the page it was opened on, so a navigation closes it.
+  const [openedOn, setOpenedOn] = useState<string | null>(null);
+  const isMenuOpen = openedOn !== null && openedOn === pathname;
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -22,20 +38,13 @@ export function MobileMenu() {
     };
   }, [isMenuOpen]);
 
-  useEffect(() => {
-    function closeMenu() {
-      setIsMenuOpen(false);
-    }
-
-    router.events.on('routeChangeComplete', closeMenu);
-
-    return function cleanup() {
-      router.events.off('routeChangeComplete', closeMenu);
-    };
-  }, [router.events]);
-
   function handleMenuClick() {
-    setIsMenuOpen((wasMenuOpen) => !wasMenuOpen);
+    setOpenedOn(isMenuOpen ? null : pathname);
+  }
+
+  function handleLinkClick(href: string) {
+    // A link to the current page leaves the pathname as it is.
+    if (href === pathname) setOpenedOn(null);
   }
 
   return (
@@ -57,37 +66,18 @@ export function MobileMenu() {
             'flex flex-col absolute bg-gray-100 dark:bg-gray-900',
           )}
         >
-          <li className="border-b border-gray-200 text-sm font-semibold text-gray-900 dark:border-gray-800 dark:text-gray-100">
-            <Link href={Routes.Home()} className="flex w-auto pb-4">
-              Home
-            </Link>
-          </li>
-          <li className="border-b border-gray-200 text-sm font-semibold text-gray-900 dark:border-gray-800 dark:text-gray-100">
-            <Link href={Routes.About()} className="flex w-auto pb-4">
-              About
-            </Link>
-          </li>
-          <li className="border-b border-gray-200 text-sm font-semibold text-gray-900 dark:border-gray-800 dark:text-gray-100">
-            <Link href={Routes.Blog()} className="flex w-auto pb-4">
-              Blog
-            </Link>
-          </li>
-          <li className="border-b border-gray-200 text-sm font-semibold text-gray-900 dark:border-gray-800 dark:text-gray-100">
-            <Link href={Routes.Dashboard()} className="flex w-auto pb-4">
-              Dashboard
-            </Link>
-          </li>
-          <li className="border-b border-gray-200 text-sm font-semibold text-gray-900 dark:border-gray-800 dark:text-gray-100">
-            <Link href={Routes.Snippets()} className="flex w-auto pb-4">
-              Snippets
-            </Link>
-          </li>
-          <li className="border-b border-gray-200 text-sm font-semibold text-gray-900 dark:border-gray-800 dark:text-gray-100">
-            <Link href={Routes.Bookmarks()} className="flex w-auto pb-4">
-              Bookmarks
-            </Link>
-          </li>
-          <li className="border-b border-gray-200 text-sm font-semibold text-gray-900 dark:border-gray-800 dark:text-gray-100">
+          {MENU_LINKS.map(({ href, text }) => (
+            <li key={href} className={ITEM_CLASS}>
+              <Link
+                href={href}
+                className="flex w-auto pb-4"
+                onClick={() => handleLinkClick(href)}
+              >
+                {text}
+              </Link>
+            </li>
+          ))}
+          <li className={ITEM_CLASS}>
             <Link
               href={Routes.Resume()}
               download

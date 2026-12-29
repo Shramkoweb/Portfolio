@@ -1,3 +1,5 @@
+'use client';
+
 import { FocusEvent, PointerEvent, useRef } from 'react';
 
 import { HeaderLink } from '@/components/header-link';

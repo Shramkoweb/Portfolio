@@ -1,42 +1,21 @@
-import Head from 'next/head';
 import Link from 'next/link';
-import { useEffect } from 'react';
 
-import { PageMeta } from '@/components/page-meta';
+import { NotFoundReport } from '@/components/not-found-report';
+import { buildMetadata } from '@/lib/seo';
 
-function referrerTag() {
-  if (!document.referrer) return 'direct';
-  const { origin, pathname } = new URL(document.referrer);
-  return origin + pathname;
-}
+// No path: this document answers for every unknown URL, so it has no
+// canonical of its own.
+export const metadata = buildMetadata({
+  title: '404 | Serhii Shramko',
+  description:
+    "Oops! The page you're looking for isn't here. But don't worry, we'll help you find your way back. Let's start by heading to the homepage.",
+  robots: 'noindex, follow',
+});
 
-function NotFoundPage() {
-  useEffect(() => {
-    const tags = {
-      path: window.location.pathname,
-      referrer: referrerTag(),
-    };
-
-    import('@/lib/sentry-client').then(
-      ({ captureMessage }) =>
-        captureMessage('404 not found', {
-          level: 'info',
-          fingerprint: ['404'],
-          tags,
-        }),
-      () => {},
-    );
-  }, []);
-
+export default function NotFound() {
   return (
     <>
-      <PageMeta
-        title="404 | Serhii Shramko"
-        description="Oops! The page you're looking for isn't here. But don't worry, we'll help you find your way back. Let's start by heading to the homepage."
-      />
-      <Head>
-        <meta name="robots" content="noindex, follow" key="robots" />
-      </Head>
+      <NotFoundReport />
       <section className="flex flex-col justify-center items-start max-w-3xl mx-auto mb-16">
         <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-8 text-black dark:text-white">
           YOU&apos;RE IN THE WRONG PLACE
@@ -63,5 +42,3 @@ function NotFoundPage() {
     </>
   );
 }
-
-export default NotFoundPage;

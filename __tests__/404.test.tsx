@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 
+import NotFoundPage from '@/app/not-found';
 import { captureMessage } from '@/lib/sentry-client';
-import NotFoundPage from '@/pages/404';
 
 jest.mock('@/lib/sentry-client', () => ({ captureMessage: jest.fn() }));
 

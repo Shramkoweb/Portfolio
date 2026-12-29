@@ -4,14 +4,17 @@ import { sep } from 'node:path';
 import { withSentryConfig } from '@sentry/nextjs/config';
 import matter from 'gray-matter';
 
-// The hash covers the next-themes inline theme setter. 'unsafe-eval' must
-// stay: MDXRemote evaluates every post via `Reflect.construct(Function, ...)`,
-// so dropping it renders /blog/* blank. Dev cannot have both — under CSP3 a
-// hash makes 'unsafe-inline' ignored, which would block HMR.
+// 'unsafe-inline' is what statically prerendered App Router pages need: each
+// document carries its own inline scripts with the RSC payload, so no fixed
+// hash list covers them, and a nonce would force every page to render per
+// request. Revisit when Next can emit documents without inline scripts
+// (`experimental.externalBrowserRuntime` is the first step towards that).
+// TODO(app-router): drop 'unsafe-eval' from production once pages/ is gone;
+// only the Pages Router's MDXRemote evaluates code in the browser.
 const isProduction = process.env.NODE_ENV === 'production';
 const vercelAnalyticsDebugScript = 'https://va.vercel-scripts.com/';
 const scriptSrc = isProduction
-  ? `'self' 'unsafe-eval' 'sha256-cd+HpnSsLaEz1lKWBNn+k+xOe1m2p5ZgfjoyNvHy9eU='`
+  ? `'self' 'unsafe-inline' 'unsafe-eval'`
   : `'self' 'unsafe-eval' 'unsafe-inline' ${vercelAnalyticsDebugScript}`;
 
 // Only production uses the /relay tunnel (lib/sentry-client.ts); dev posts straight to the DSN host.

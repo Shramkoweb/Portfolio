@@ -1,0 +1,113 @@
+import { notFoundPages } from './routes';
+
+// Differences between the recording (Pages Router) and the migrated site that
+// were reviewed and accepted. Each rule rewrites both sides to a common form
+// before they are compared, so anything it does not name still has to match.
+// The recording itself is never edited.
+
+type Head = {
+  title: string;
+  html: string;
+  body: string;
+  meta: { key: string; content: string; media?: string; inHead: boolean }[];
+  links: { link: string; inHead: boolean }[];
+  jsonLd: unknown[];
+  inlineStyles: string[];
+};
+
+type Responses = Record<
+  string,
+  { status: number; headers: Record<string, string> }
+>;
+
+const ROOT = 'https://shramko.dev';
+const notFound = new Set(notFoundPages);
+
+function head(value: Head, name: string): Head {
+  const links = new Map<string, boolean>();
+  for (const entry of value.links) {
+    const link = entry.link
+      // The Pages Router marks the tags next/head manages.
+      .replace(/(^| )data-next-head=""( |$)/, (_, before, after) =>
+        before && after ? ' ' : '',
+      )
+      // Next's Metadata API prints the root URL without the trailing slash.
+      // Both forms name the same resource.
+      .replace(
+        `href="${ROOT}/" rel="canonical"`,
+        `href="${ROOT}" rel="canonical"`,
+      );
+    // The Pages Router preloads a priority image twice: once from next/head
+    // and once from next/image itself, outside <head>.
+    links.set(link, (links.get(link) ?? false) || entry.inHead);
+  }
+
+  return {
+    ...value,
+    meta: value.meta
+      .map((entry) =>
+        entry.key === 'og:url' && entry.content === `${ROOT}/`
+          ? { ...entry, content: ROOT }
+          : entry,
+      )
+      .filter(({ key, content }) => {
+        if (!notFound.has(name)) return true;
+        // The 404 document is one static file for every unknown URL. The
+        // Pages Router gave it the canonical and og:url of /404 (and patched
+        // them after hydration); the migrated one states neither.
+        if (key === 'og:url') return false;
+        // The App Router adds its own noindex next to the page's
+        // "noindex, follow".
+        return !(key === 'robots' && content === 'noindex');
+      }),
+    links: [...links]
+      .filter(
+        ([link]) => !(notFound.has(name) && link.includes('rel="canonical"')),
+      )
+      .map(([link, inHead]) => ({ link, inHead }))
+      .sort((a, b) => a.link.localeCompare(b.link)),
+  };
+}
+
+// useId output depends on the router and on the tree above the component.
+const GENERATED_ID = /:[rR][0-9a-z]*:|_[rR]_[0-9A-Za-z]+_|«[rR][0-9a-z]*»/g;
+
+function dom(value: string): string {
+  const ids = new Map<string, string>();
+  return value.replace(GENERATED_ID, (id) => {
+    if (!ids.has(id)) ids.set(id, `generated-id-${ids.size + 1}`);
+    return ids.get(id)!;
+  });
+}
+
+// Statically prerendered App Router documents carry inline scripts that no
+// fixed hash list can cover, so the policy allows inline scripts instead; in
+// exchange nothing evaluates code in the browser any more, and 'unsafe-eval'
+// is gone. See the comment on scriptSrc in next.config.js.
+const RECORDED_SCRIPT_SRC =
+  "script-src 'self' 'unsafe-eval' 'sha256-cd+HpnSsLaEz1lKWBNn+k+xOe1m2p5ZgfjoyNvHy9eU='";
+const MIGRATED_SCRIPT_SRC = "script-src 'self' 'unsafe-inline'";
+// TODO(app-router): remove once pages/ is gone and the policy drops 'unsafe-eval'.
+const TRANSITIONAL_SCRIPT_SRC =
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
+
+function responses(value: Responses): Responses {
+  for (const { headers } of Object.values(value)) {
+    const policy = headers['content-security-policy'];
+    if (policy)
+      headers['content-security-policy'] = policy
+        .replace(RECORDED_SCRIPT_SRC, MIGRATED_SCRIPT_SRC)
+        .replace(TRANSITIONAL_SCRIPT_SRC, MIGRATED_SCRIPT_SRC);
+  }
+  return value;
+}
+
+export function accept(group: string, name: string, text: string): string {
+  const json = <T>(rule: (value: T, name: string) => T) =>
+    `${JSON.stringify(rule(JSON.parse(text) as T, name), null, 2)}\n`;
+
+  if (group === 'http') return json(responses);
+  if (/^(html|rendered)-head/.test(group)) return json(head);
+  if (/^(html|rendered)-dom/.test(group)) return dom(text);
+  return text;
+}

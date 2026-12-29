@@ -9,26 +9,6 @@ export function snapshotDocument(source: string | null) {
     ? new DOMParser().parseFromString(source, 'text/html')
     : document;
 
-  // React's useId output: the format and the counters depend on the router
-  // and on the tree above the component, not on what the page shows.
-  const generatedIds = new Map<string, string>();
-  const GENERATED_ID =
-    /^(?::[A-Za-z0-9]+:|_[rR]_[A-Za-z0-9]+_|«[A-Za-z0-9]+»)$/;
-  const stableId = (value: string) => {
-    if (!GENERATED_ID.test(value)) return value;
-    if (!generatedIds.has(value))
-      generatedIds.set(value, `generated-id-${generatedIds.size + 1}`);
-    return generatedIds.get(value)!;
-  };
-  const ID_REFERENCES = new Set([
-    'id',
-    'for',
-    'aria-controls',
-    'aria-labelledby',
-    'aria-describedby',
-    'aria-owns',
-  ]);
-
   const normalizeUrl = (value: string) =>
     value
       // Content hashes of bundled assets change with every build.
@@ -42,10 +22,6 @@ export function snapshotDocument(source: string | null) {
 
   const attribute = (element: Element, name: string) => {
     let value = element.getAttribute(name) ?? '';
-    if (ID_REFERENCES.has(name))
-      value = value.split(/\s+/).map(stableId).join(' ');
-    if (name === 'href' && value.startsWith('#'))
-      value = `#${stableId(value.slice(1))}`;
     if (name === 'class') value = value.trim().split(/\s+/).join(' ');
     if (['src', 'srcset', 'href', 'imagesrcset', 'poster'].includes(name))
       value = normalizeUrl(value);

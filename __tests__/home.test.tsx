@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react';
 
+import HomePage from '@/app/page';
 import { getPostsMetadata } from '@/lib/posts/api';
+import { getHomePosts } from '@/lib/posts/home';
 import { PostCategory, PostMetadata } from '@/lib/types';
-import IndexPage, { getStaticProps } from '@/pages/index';
 
 jest.mock('@/lib/posts/api');
 jest.mock('@/components/avatar', () => ({ Avatar: () => null }));
@@ -43,27 +44,28 @@ const POSTS = [
   createPost('latest', { createDate: Date.now() }),
 ];
 
-const toLink = (slug: string) => ({ slug, heading: `${slug} heading` });
-
-const PROPS = {
-  featuredPosts: [toLink('featured')],
-  otherPosts: [toLink('latest')],
-  advancedReactPosts: [toLink('series-2'), toLink('series-1')],
-  newSlugs: ['latest'],
-};
+const card = (slug: string, isNew = false) => ({
+  slug,
+  heading: `${slug} heading`,
+  classNames: expect.any(String),
+  isNew,
+});
 
 describe('Home page', () => {
-  test('passes only the slug and heading of each post to the client', async () => {
+  beforeEach(() => {
     jest.mocked(getPostsMetadata).mockResolvedValue(POSTS);
+  });
 
-    expect(await getStaticProps()).toEqual({
-      props: PROPS,
-      revalidate: 86_400,
+  test('passes only what a card shows to the client', async () => {
+    expect(await getHomePosts()).toEqual({
+      featuredPosts: [card('featured')],
+      otherPosts: [card('latest', true)],
+      advancedReactPosts: [card('series-2'), card('series-1')],
     });
   });
 
-  test('links every post by its heading', () => {
-    render(<IndexPage {...PROPS} />);
+  test('links every post by its heading', async () => {
+    render(await HomePage());
 
     for (const slug of ['featured', 'latest', 'series-1', 'series-2']) {
       expect(

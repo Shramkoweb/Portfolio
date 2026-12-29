@@ -1,3 +1,5 @@
+'use client';
+
 import clsx from 'clsx';
 import { Volume2, VolumeOff } from 'lucide-react';
 

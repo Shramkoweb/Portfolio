@@ -4,6 +4,8 @@ import { dirname, join } from 'node:path';
 
 import { expect } from '@playwright/test';
 
+import { accept } from './accepted';
+
 // Outside the checkout, so every worktree of this repo compares against the
 // same recording.
 export const PARITY_DIR =
@@ -65,6 +67,9 @@ export function check(group: string, name: string, actual: unknown) {
     );
   }
   expect
-    .soft(text, `${group}/${name} differs from the recording (${baseline})`)
-    .toBe(expected);
+    .soft(
+      accept(group, name, text),
+      `${group}/${name} differs from the recording (${baseline})`,
+    )
+    .toBe(accept(group, name, expected));
 }

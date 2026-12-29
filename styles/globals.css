@@ -35,7 +35,8 @@ html {
   }
 }
 
-/* No background on #__next, layout or main: it would cover the -z-10 starfield. */
+/* No background on the layout or main: it would cover the -z-10 starfield. */
+body,
 #__next {
   display: flex;
   flex-direction: column;

@@ -1,20 +1,10 @@
-import dynamic from 'next/dynamic';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { PropsWithChildren } from 'react';
 
-import { Footer } from '@/components/footer/footer';
-import { Header } from '@/components/header';
 import { PageMeta } from '@/components/page-meta';
-import { MEDIA_QUERIES } from '@/lib/breakpoints';
+import { SiteShell } from '@/components/site-shell';
 import { SITE_IMAGE } from '@/lib/seo';
-import { useStarfieldEnabled } from '@/lib/starfield-preference';
-import { useMediaQuery } from '@/lib/use-media-query';
-
-const Starfield = dynamic(
-  () => import('@/components/starfield').then((m) => m.Starfield),
-  { ssr: false },
-);
 
 const DESCRIPTION =
   'Senior Software Engineer sharing guides on JavaScript, TypeScript, React, and Next.js. Practical tutorials, code snippets, and tips for web developers.';
@@ -24,15 +14,9 @@ export function Layout(props: PropsWithChildren) {
   const { children } = props;
   const router = useRouter();
   const currentPath = router.asPath.split(/[?#]/)[0];
-  const starfieldEnabled = useStarfieldEnabled();
-  // Separate queries: a browser without forced-colors would fail a combined one.
-  const wide = useMediaQuery(MEDIA_QUERIES.lg);
-  const forcedColors = useMediaQuery('(forced-colors: active)');
-  const starfield = starfieldEnabled && wide && !forcedColors;
 
   return (
-    <div>
-      {starfield && <Starfield />}
+    <>
       <PageMeta title={TITLE} description={DESCRIPTION} image={SITE_IMAGE} />
       <Head>
         <meta
@@ -68,11 +52,7 @@ export function Layout(props: PropsWithChildren) {
         />
         <meta name="twitter:site" content="@shramkoweb" key="twitter:site" />
       </Head>
-      <Header />
-      <main id="skip" className="flex flex-col justify-center px-8">
-        {children}
-      </main>
-      <Footer />
-    </div>
+      <SiteShell>{children}</SiteShell>
+    </>
   );
 }
