@@ -83,8 +83,8 @@
     "baseline widely available"
   ],
   "engines": {
-    "node": "24.x",
-    "pnpm": ">=10"
+    "node": "26.x",
+    "pnpm": ">=12"
   },
   "packageManager": "pnpm@12.30.1"
 }
