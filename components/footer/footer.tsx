@@ -1,7 +1,6 @@
-import Link from 'next/link';
-
 import { FooterLink } from '@/components/footer-link';
 import { getCopyrightYearString } from '@/components/footer/get-copyright';
+import { Link } from '@/components/link';
 import {
   QUIZLET_APP_STORES,
   UDEMY_RESET_APP_STORES,

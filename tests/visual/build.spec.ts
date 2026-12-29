@@ -32,7 +32,7 @@ test('the policy allows scripts from this origin only, without eval', async ({
   const policy = (await page.request.get('/')).headers()[
     'content-security-policy'
   ];
-  expect(policy.split(';').map((directive) => directive.trim())).toContain(
-    "script-src 'self' 'unsafe-inline'",
-  );
+  const directives = policy.split(';').map((directive) => directive.trim());
+  expect(directives).toContain("script-src 'self' 'unsafe-inline'");
+  expect(directives).toContain("script-src-attr 'none'");
 });

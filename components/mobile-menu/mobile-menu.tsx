@@ -3,7 +3,7 @@
 import clsx from 'clsx';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { CrossIcon, MenuIcon } from '@/components/mobile-menu/icons';
 import { Routes } from '@/lib/routes';
@@ -19,6 +19,8 @@ const MENU_LINKS = [
   { href: Routes.Bookmarks(), text: 'Bookmarks' },
 ];
 
+const MENU_ID = 'mobile-menu';
+
 const ITEM_CLASS =
   'border-b border-gray-200 text-sm font-semibold text-gray-900 dark:border-gray-800 dark:text-gray-100';
 
@@ -29,14 +31,28 @@ export function MobileMenu() {
   // Forgotten as soon as that page is left, or coming back would reopen it.
   if (openedOn !== null && openedOn !== pathname) setOpenedOn(null);
   const isMenuOpen = openedOn === pathname;
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isMenuOpen) return;
 
+    // The menu covers everything below the header.
+    const covered = document.querySelectorAll('main, footer');
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      setOpenedOn(null);
+      buttonRef.current?.focus();
+    }
+
     document.body.style.overflow = 'hidden';
+    covered.forEach((element) => element.setAttribute('inert', ''));
+    document.addEventListener('keydown', handleKeyDown);
 
     return function cleanup() {
       document.body.style.overflow = '';
+      covered.forEach((element) => element.removeAttribute('inert'));
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isMenuOpen]);
 
@@ -52,8 +68,11 @@ export function MobileMenu() {
   return (
     <>
       <button
+        ref={buttonRef}
         className={clsx(styles.burger, 'visible md:hidden')}
         aria-label="Toggle menu"
+        aria-expanded={isMenuOpen}
+        aria-controls={isMenuOpen ? MENU_ID : undefined}
         type="button"
         onClick={handleMenuClick}
       >
@@ -62,6 +81,7 @@ export function MobileMenu() {
       </button>
       {isMenuOpen && (
         <ul
+          id={MENU_ID}
           className={clsx(
             styles.menu,
             styles.menuRendered,

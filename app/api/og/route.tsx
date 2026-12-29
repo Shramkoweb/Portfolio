@@ -4,7 +4,7 @@ import path from 'node:path';
 import { ImageResponse } from '@vercel/og';
 import type { NextRequest } from 'next/server';
 
-import { apiRoute, text } from '@/lib/api/route';
+import { apiRoute, NO_STORE, reportApiError, text } from '@/lib/api/route';
 import { categoryToSeoData } from '@/lib/utils';
 
 const MAX_TITLE_LENGTH = 100;
@@ -25,8 +25,6 @@ const allowedTitles = new Set<string>([
   ...Object.values(categoryToSeoData).map(({ title }) => title),
   ...JSON.parse(process.env.OG_CONTENT_TITLES ?? '[]'),
 ]);
-
-const NO_STORE = { 'Cache-Control': 'no-store' };
 
 async function renderOg(request: NextRequest): Promise<Response> {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -104,7 +102,8 @@ async function renderOg(request: NextRequest): Promise<Response> {
   let body: ArrayBuffer;
   try {
     body = await image.arrayBuffer();
-  } catch {
+  } catch (error) {
+    reportApiError(error, request);
     return text(500, 'Internal Server Error', NO_STORE);
   }
 

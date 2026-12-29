@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 
 import { InstallLinks } from '@/components/install-links';
 import { JsonLd } from '@/components/json-ld';
+import { Link } from '@/components/link';
 import { StoreRating } from '@/components/store-rating';
 import { ViewTracker } from '@/components/view-tracker';
 import { MEDIA_QUERIES } from '@/lib/breakpoints';
@@ -194,7 +194,7 @@ export default function QuizletPage() {
           alt='A Spanish reading page titled "Un domingo en el mercado" with the word "entrañable" selected, and the Quizlet QuickList popup open at the top right showing the "Spanish" list of six words, an "Add a new word..." field, a "Copy to Clipboard" button and "Export TSV", "Export CSV" and "Clear" buttons.'
           src={readingImage}
           sizes={`${MEDIA_QUERIES.md} 768px, 100vw`}
-          priority
+          preload
         />
 
         <h2>How it works</h2>

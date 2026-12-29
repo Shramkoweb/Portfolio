@@ -1,9 +1,9 @@
 import Image from 'next/image';
-import Link from 'next/link';
 
 import { ArticleDates } from '@/components/article-dates';
 import { InstallLinks } from '@/components/install-links';
 import { JsonLd } from '@/components/json-ld';
+import { Link } from '@/components/link';
 import { MEDIA_QUERIES } from '@/lib/breakpoints';
 import {
   QUIZLET_APP_RATING,

@@ -42,6 +42,11 @@ export const filterByAdvanceReact = (post: Post | PostMetadata) =>
     .map((category) => category.toLowerCase())
     .includes(PostCategory.AdvancedReact.toLowerCase() as PostCategory);
 
+/** Every category in use, in the order the posts mention them. */
+export const getCategories = (posts: PostMetadata[]): PostCategory[] => [
+  ...new Set(posts.flatMap((post) => post.data.categories)),
+];
+
 export type PostLink = { slug: string; heading: string };
 
 export const toPostLink = ({

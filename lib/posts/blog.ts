@@ -1,9 +1,11 @@
-import { getPostsCategories, getPostsMetadata } from '@/lib/posts/api';
-import { sortByBirthtime } from '@/lib/posts/utils';
+import { getPostsMetadata } from '@/lib/posts/api';
+import { getCategories, sortByBirthtime } from '@/lib/posts/utils';
 
 export async function getBlogPosts() {
-  const posts = (await getPostsMetadata()).sort(sortByBirthtime);
-  const categories = await getPostsCategories();
+  const posts = await getPostsMetadata();
+  // Before the sort, which would change the order they are listed in.
+  const categories = getCategories(posts);
+  posts.sort(sortByBirthtime);
 
   const jsonLd = {
     '@context': 'https://schema.org',

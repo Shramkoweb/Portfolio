@@ -1,11 +1,9 @@
 import type { NextRequest } from 'next/server';
 
-import { jsonError } from '@/lib/api/route';
+import { jsonError, NO_STORE } from '@/lib/api/route';
 import { isKnownSlug } from '@/lib/valid-slugs';
 
 export type SlugContext = { params: Promise<{ slug: string }> };
-
-export const NO_STORE = { 'Cache-Control': 'no-store' };
 
 /** Resolves to the slug, or to the response that rejects the request. */
 export async function validateSlugRouteRequest(

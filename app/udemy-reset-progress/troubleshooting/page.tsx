@@ -1,9 +1,9 @@
 import Image from 'next/image';
-import Link from 'next/link';
 
 import { ArticleDates } from '@/components/article-dates';
 import { InstallLinks } from '@/components/install-links';
 import { JsonLd } from '@/components/json-ld';
+import { Link } from '@/components/link';
 import { UdemyPacingModes } from '@/components/udemy-pacing-modes';
 import { MEDIA_QUERIES } from '@/lib/breakpoints';
 import { SITE_URL, UDEMY_RESET_APP_STORES } from '@/lib/constants';

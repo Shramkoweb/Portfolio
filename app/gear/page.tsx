@@ -35,7 +35,7 @@ export default function GearPage() {
           width={1000}
           height={667}
           sizes={`${MEDIA_QUERIES.md} 768px, 100vw`}
-          priority
+          preload
           fetchPriority="high"
         />
       </div>

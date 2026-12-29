@@ -1,7 +1,7 @@
 import Image, { ImageProps } from 'next/image';
-import Link from 'next/link';
 import { AnchorHTMLAttributes, ClassAttributes, JSX } from 'react';
 
+import { Link } from '@/components/link';
 import { Routes } from '@/lib/routes';
 
 import { ArticleUpdate } from './article-update';
@@ -13,14 +13,20 @@ function CustomLink(
     AnchorHTMLAttributes<HTMLAnchorElement>,
 ) {
   const { href, children, className } = props;
-  const isInternalLink =
-    href &&
-    (href.startsWith('/') || href.startsWith('.') || href.startsWith('#'));
+  const isInternalLink = href && (href.startsWith('/') || href.startsWith('.'));
   const isItLinkTree = href && href === Routes.LinkTree();
 
   if (isItLinkTree) {
     return (
       <a target="_blank" href={href} className={className} rel="noopener">
+        {children}
+      </a>
+    );
+  }
+  if (href?.startsWith('#')) {
+    // next/link would fetch the page that is already open.
+    return (
+      <a href={href} className={className}>
         {children}
       </a>
     );

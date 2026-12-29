@@ -3,7 +3,7 @@ import { buildMetadata } from '@/lib/seo';
 
 interface LearningItem {
   title: string;
-  url?: string;
+  url: string;
   author?: string;
   description?: string;
 }

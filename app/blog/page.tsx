@@ -1,8 +1,8 @@
 import { Rss } from 'lucide-react';
-import Link from 'next/link';
 
 import { Categories } from '@/components/categories';
 import { JsonLd } from '@/components/json-ld';
+import { Link } from '@/components/link';
 import { BlogSearch } from '@/components/post-search';
 import { getBlogPosts } from '@/lib/posts/blog';
 import {

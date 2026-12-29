@@ -79,4 +79,52 @@ describe('MobileMenu', () => {
     ).not.toBeInTheDocument();
     expect(document.body.style.overflow).toBe('');
   });
+
+  it('tells whether the menu is open', async () => {
+    const user = userEvent.setup();
+    render(<MobileMenu />);
+    const button = screen.getByRole('button', { name: 'Toggle menu' });
+
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(document.getElementById('mobile-menu')).toBe(
+      screen.getByRole('list'),
+    );
+    expect(button).toHaveAttribute('aria-controls', 'mobile-menu');
+  });
+
+  it('closes on Escape and returns focus to the button', async () => {
+    const user = userEvent.setup();
+    render(<MobileMenu />);
+    const button = screen.getByRole('button', { name: 'Toggle menu' });
+
+    await user.click(button);
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+  });
+
+  it('keeps the page it covers out of reach while open', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <MobileMenu />
+        <main data-testid="main" />
+        <footer data-testid="footer" />
+      </>,
+    );
+    const button = screen.getByRole('button', { name: 'Toggle menu' });
+    const covered = [screen.getByTestId('main'), screen.getByTestId('footer')];
+
+    await user.click(button);
+    for (const element of covered) expect(element).toHaveAttribute('inert');
+
+    await user.click(button);
+    for (const element of covered) expect(element).not.toHaveAttribute('inert');
+  });
 });

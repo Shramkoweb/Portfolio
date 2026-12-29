@@ -1,17 +1,12 @@
 'use client';
 
 import NextError from 'next/error';
-import { useEffect } from 'react';
 
-// A render error caught here never reaches window.onerror, which is where
-// instrumentation-client.ts picks errors up, so it is reported explicitly.
-export default function GlobalError({ error }: { error: Error }) {
-  useEffect(() => {
-    import('@/lib/sentry-client').then(
-      ({ captureException }) => captureException(error),
-      () => {},
-    );
-  }, [error]);
+import { useErrorReport } from '@/lib/use-error-report';
+
+// Only for errors in the root layout; app/error.tsx answers for the pages.
+export default function GlobalError({ error }: { error: unknown }) {
+  useErrorReport(error);
 
   return (
     <html lang="en">

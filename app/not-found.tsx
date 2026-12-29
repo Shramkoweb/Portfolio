@@ -1,5 +1,5 @@
-import Link from 'next/link';
-
+import { Link } from '@/components/link';
+import { LoopingVideo } from '@/components/looping-video';
 import { NotFoundReport } from '@/components/not-found-report';
 import { buildMetadata } from '@/lib/seo';
 
@@ -20,18 +20,17 @@ export default function NotFound() {
         <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-8 text-black dark:text-white">
           YOU&apos;RE IN THE WRONG PLACE
         </h1>
-        <video
-          loop
-          autoPlay
-          muted
-          playsInline
+        <LoopingVideo
+          src="/static/images/404.mp4"
+          poster="/static/images/404-poster.webp"
+          width={614}
+          height={368}
           aria-label="Animated illustration of a confused traveler, representing a page not found"
           className="mb-8 w-full"
         >
-          <source src="/static/images/404.mp4" type="video/mp4" />
           Your browser does not support the video tag. The page you are looking
           for was not found.
-        </video>
+        </LoopingVideo>
         <Link
           href="/"
           className="p-1 sm:p-4 w-64 font-bold mx-auto bg-gray-200 dark:bg-gray-800 text-center rounded-lg text-black dark:text-white transition-[background-color,transform] duration-200 ease-out-expo hover:bg-gray-300 dark:hover:bg-gray-700 active:scale-[0.97]"

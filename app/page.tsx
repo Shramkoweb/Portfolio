@@ -1,8 +1,8 @@
 import { Atom, MoveRight } from 'lucide-react';
-import Link from 'next/link';
 
 import { Avatar } from '@/components/avatar';
 import { JsonLd } from '@/components/json-ld';
+import { Link } from '@/components/link';
 import { PostGrid } from '@/components/post-grid';
 import { getHomePosts } from '@/lib/posts/home';
 import { Routes } from '@/lib/routes';
