@@ -79,12 +79,18 @@ function head(value: Head, name: string): Head {
 // useId output depends on the router and on the tree above the component.
 const GENERATED_ID = /:[rR][0-9a-z]*:|_[rR]_[0-9A-Za-z]+_|«[rR][0-9a-z]*»/g;
 
-function dom(value: string): string {
+function dom(value: string, name: string): string {
   const ids = new Map<string, string>();
-  return value.replace(GENERATED_ID, (id) => {
-    if (!ids.has(id)) ids.set(id, `generated-id-${ids.size + 1}`);
-    return ids.get(id)!;
-  });
+  return (
+    value
+      // next/link printed a same-page "#id" href resolved against the page's
+      // path; the App Router prints it as written. Both name the same target.
+      .replaceAll(`href="${name}#`, 'href="#')
+      .replace(GENERATED_ID, (id) => {
+        if (!ids.has(id)) ids.set(id, `generated-id-${ids.size + 1}`);
+        return ids.get(id)!;
+      })
+  );
 }
 
 // Statically prerendered App Router documents carry inline scripts that no
@@ -157,6 +163,6 @@ export function accept(group: string, name: string, text: string): string {
 
   if (group === 'http') return json(responses);
   if (/^(html|rendered)-head/.test(group)) return json(head);
-  if (/^(html|rendered)-dom/.test(group)) return dom(text);
+  if (/^(html|rendered)-dom/.test(group)) return dom(text, name);
   return text;
 }
