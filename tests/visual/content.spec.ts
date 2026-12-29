@@ -161,24 +161,32 @@ for (const path of ['/blog/npm-semantic-versioning', '/snippets/debounce']) {
   });
 }
 
-test('clipboard failure can be retried successfully', async ({ page }) => {
-  await page.addInitScript(() => {
-    let attempts = 0;
-    Object.defineProperty(navigator.clipboard, 'writeText', {
-      value: () =>
-        ++attempts === 1
-          ? Promise.reject(new Error('Clipboard denied'))
-          : Promise.resolve(),
-    });
+test.describe('clipboard failure', () => {
+  test.use({
+    expectedConsoleError: /^Failed to copy: Error: Clipboard denied/,
   });
-  await visit(page, '/snippets/debounce');
-  const pre = page.locator('pre').first();
-  await pre.getByRole('button', { name: 'Copy code' }).click();
-  await expect(pre.getByRole('status')).toBeEmpty();
-  await pre.getByRole('button', { name: 'Copy code' }).click();
-  await expect(pre.getByRole('button', { name: 'Copied!' })).toBeVisible();
-  await expect(pre.getByRole('status')).toHaveText('Code copied to clipboard');
-  await expect(pre.getByRole('status')).toBeEmpty();
+
+  test('can be retried successfully', async ({ page }) => {
+    await page.addInitScript(() => {
+      let attempts = 0;
+      Object.defineProperty(navigator.clipboard, 'writeText', {
+        value: () =>
+          ++attempts === 1
+            ? Promise.reject(new Error('Clipboard denied'))
+            : Promise.resolve(),
+      });
+    });
+    await visit(page, '/snippets/debounce');
+    const pre = page.locator('pre').first();
+    await pre.getByRole('button', { name: 'Copy code' }).click();
+    await expect(pre.getByRole('status')).toBeEmpty();
+    await pre.getByRole('button', { name: 'Copy code' }).click();
+    await expect(pre.getByRole('button', { name: 'Copied!' })).toBeVisible();
+    await expect(pre.getByRole('status')).toHaveText(
+      'Code copied to clipboard',
+    );
+    await expect(pre.getByRole('status')).toBeEmpty();
+  });
 });
 
 test('all share controls remain visible and open the correct target', async ({

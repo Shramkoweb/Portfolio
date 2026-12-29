@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto';
 
+import { captureRequestError } from '@sentry/nextjs';
 import type { NextRequest } from 'next/server';
+
+export const NO_STORE = { 'Cache-Control': 'no-store' };
 
 const MAX_BODY_BYTES = 1024 * 1024;
 
@@ -30,7 +33,7 @@ async function parseBody(request: Request): Promise<unknown> {
     throw new BodyError(400, 'Invalid body');
   }
 
-  const type = contentType.split(';')[0].trim().toLowerCase();
+  const type = contentType.split(';')[0]!.trim().toLowerCase();
   if (type !== 'application/json' && type !== 'application/ld+json') {
     return decoded;
   }
@@ -65,6 +68,24 @@ async function withEtag(
     : new Response(body, { status, headers });
 }
 
+/**
+ * Reports an error the caller answers for. Next hands `onRequestError` only
+ * the ones nobody caught, so anything caught in a route has to come through
+ * here or it is never heard of.
+ */
+export function reportApiError(error: unknown, request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  captureRequestError(
+    error,
+    {
+      path: pathname + search,
+      method: request.method,
+      headers: Object.fromEntries(request.headers),
+    },
+    { routerKind: 'App Router', routePath: pathname, routeType: 'route' },
+  );
+}
+
 type Handler<Context> = (
   request: NextRequest,
   context: Context,
@@ -75,12 +96,17 @@ type Handler<Context> = (
  * Adds what Pages Router API routes did for every request and Route Handlers
  * do not: a malformed or oversized body is refused before the handler sees the
  * request, and responses carry an ETag, so feed readers and agents that poll
- * get a 304. Export the result under every HTTP method the handler answers:
+ * get a 304. An error the handler throws is reported and answered with a 500
+ * that carries `errorHeaders`.
+ * Export the result under every HTTP method the handler answers:
  * for a missing one Next sends its own empty 405.
  */
 export function apiRoute<Context>(
   handler: Handler<Context>,
-  { bodyParser = true } = {},
+  {
+    bodyParser = true,
+    errorHeaders,
+  }: { bodyParser?: boolean; errorHeaders?: HeadersInit } = {},
 ) {
   return async (request: NextRequest, context: Context): Promise<Response> => {
     let body: unknown;
@@ -93,7 +119,15 @@ export function apiRoute<Context>(
         status: error.status,
       });
     }
-    return withEtag(request, await handler(request, context, body));
+
+    let response: Response;
+    try {
+      response = await handler(request, context, body);
+    } catch (error) {
+      reportApiError(error, request);
+      response = jsonError(500, 'Internal Server Error', errorHeaders);
+    }
+    return withEtag(request, response);
   };
 }
 

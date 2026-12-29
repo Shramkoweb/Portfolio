@@ -1,8 +1,8 @@
 import { Rss } from 'lucide-react';
-import Link from 'next/link';
 
 import { Categories } from '@/components/categories';
 import { JsonLd } from '@/components/json-ld';
+import { Link } from '@/components/link';
 import { BlogSearch } from '@/components/post-search';
 import { getBlogPosts } from '@/lib/posts/blog';
 import {
@@ -34,8 +34,8 @@ export default async function BlogPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <div className="flex flex-col items-start justify-center max-w-3xl mx-auto mb-16 w-full">
-        <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white flex self-center w-full items-center">
+      <div className="mx-auto mb-16 flex w-full max-w-3xl flex-col items-start justify-center">
+        <h1 className="mb-4 flex w-full items-center self-center text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
           Blog
           <span className="ml-auto inline-block text-sm font-medium">
             {postsLength} {postsLength === 1 ? 'article' : 'articles'}
@@ -48,7 +48,7 @@ export default async function BlogPage() {
             href="/feed.xml"
             // A Link in view is prefetched as a page, and this one is a file.
             prefetch={false}
-            className="inline-flex items-center gap-1 text-gray-900 dark:text-white underline decoration-gray-300 decoration-1 underline-offset-[3px] hover:decoration-gray-500 dark:decoration-gray-600 dark:hover:decoration-gray-400 transition-[text-decoration-color] duration-150 ease-out-expo"
+            className="inline-flex items-center gap-1 text-gray-900 underline decoration-gray-300 decoration-1 underline-offset-[3px] transition-[text-decoration-color] duration-150 ease-out-expo hover:decoration-gray-500 dark:text-white dark:decoration-gray-600 dark:hover:decoration-gray-400"
           >
             <Rss size={14} aria-hidden="true" />
             RSS

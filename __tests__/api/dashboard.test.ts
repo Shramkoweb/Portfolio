@@ -1,6 +1,10 @@
 /** @jest-environment node */
+import { captureRequestError } from '@sentry/nextjs';
+
 import { GET, POST } from '../../app/api/dashboard/route';
 import { createRequest } from '../helpers/api-mocks';
+
+jest.mock('@sentry/nextjs');
 
 const mockAggregate = jest.fn();
 
@@ -47,12 +51,15 @@ describe('API /api/dashboard', () => {
     );
   });
 
-  it('uses short cache when one source fails', async () => {
-    mockAggregate.mockRejectedValue(new Error('DB down'));
+  it('uses short cache when one source fails, and reports it', async () => {
+    const error = new Error('DB down');
+    mockAggregate.mockRejectedValue(error);
     mockFetchGitHubStats.mockResolvedValue({ stars: 10, followers: 5 });
 
     const response = await GET(request(), undefined);
 
+    expect(captureRequestError).toHaveBeenCalledTimes(1);
+    expect(jest.mocked(captureRequestError).mock.calls[0]![0]).toBe(error);
     // Views fallback to 0
     expect(await response.json()).toEqual({
       totalViews: 0,

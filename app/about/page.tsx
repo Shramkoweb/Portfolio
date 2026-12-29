@@ -99,12 +99,12 @@ export default function AboutPage() {
   return (
     <>
       <JsonLd data={JSON_LD} />
-      <section className="flex flex-col justify-center items-start max-w-3xl mx-auto mb-8 w-full">
-        <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-4 text-black dark:text-white">
+      <section className="mx-auto mb-8 flex w-full max-w-3xl flex-col items-start justify-center">
+        <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
           About Me
         </h1>
 
-        <div className="w-full mb-8 flex">
+        <div className="mb-8 flex w-full">
           <Image
             className="rounded-lg"
             alt="Serhii Shramko holding a vintage FED-5 film camera up to his eye in a black-and-white portrait"
@@ -112,12 +112,12 @@ export default function AboutPage() {
             width={1269}
             height={846}
             sizes={`${MEDIA_QUERIES.md} 768px, 100vw`}
-            priority
+            preload
             fetchPriority="high"
           />
         </div>
 
-        <div className="mb-8 prose dark:prose-dark leading-6">
+        <div className="prose mb-8 leading-6 dark:prose-dark">
           <p className="text-lg">
             I&apos;m Serhii, a software engineer in Boston, originally from
             Dnipro, <span className="cursor-ukraine">Ukraine</span>. I build the
@@ -165,11 +165,13 @@ export default function AboutPage() {
           <h2>Experience</h2>
 
           <div className="flex justify-between">
-            <em className="text-gray-300 text-xs">
+            <em className="text-xs text-gray-500 dark:text-gray-300">
               <time dateTime="2025-01">January 2025</time>
               &ensp;–&ensp; Present
             </em>
-            <em className="text-gray-300 text-xs">Boston, MA</em>
+            <em className="text-xs text-gray-500 dark:text-gray-300">
+              Boston, MA
+            </em>
           </div>
 
           <h3 className="m-0 mb-4">
@@ -222,12 +224,14 @@ export default function AboutPage() {
           <hr />
 
           <div className="flex justify-between">
-            <em className="text-gray-300 text-xs">
+            <em className="text-xs text-gray-500 dark:text-gray-300">
               <time dateTime="2021-11">November 2021</time>
               &ensp;–&ensp;
               <time dateTime="2024-12">December 2024</time>
             </em>
-            <em className="text-gray-300 text-xs">Boston, MA</em>
+            <em className="text-xs text-gray-500 dark:text-gray-300">
+              Boston, MA
+            </em>
           </div>
 
           <h3 className="m-0 mb-4">
@@ -293,12 +297,14 @@ export default function AboutPage() {
           <hr />
 
           <div className="flex justify-between">
-            <em className="text-gray-300 text-xs">
+            <em className="text-xs text-gray-500 dark:text-gray-300">
               <time dateTime="2020-10">October 2020</time>
               &ensp;–&ensp;
               <time dateTime="2021-11">November 2021</time>
             </em>
-            <em className="text-gray-300 text-xs">Hicksville, NY</em>
+            <em className="text-xs text-gray-500 dark:text-gray-300">
+              Hicksville, NY
+            </em>
           </div>
 
           <h3 className="m-0 mb-4">
@@ -356,13 +362,15 @@ export default function AboutPage() {
           <hr />
 
           <div className="flex justify-between">
-            <em className="text-gray-300 text-xs">
+            <em className="text-xs text-gray-500 dark:text-gray-300">
               <time dateTime="2018-10">October 2018</time>
               &ensp;–&ensp;
               <time dateTime="2020-10">October 2020</time>
             </em>
 
-            <em className="text-gray-300 text-xs">Brookline, MA</em>
+            <em className="text-xs text-gray-500 dark:text-gray-300">
+              Brookline, MA
+            </em>
           </div>
 
           <h3 className="m-0 mb-4">
@@ -471,7 +479,7 @@ export default function AboutPage() {
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Image
-              className="pointer-events-none rounded-lg w-full md:col-span-2"
+              className="pointer-events-none w-full rounded-lg md:col-span-2"
               alt="Serhii Shramko smiling and holding a trophy, standing next to a woman holding a 500 UAH certificate in a casual office setting with a whiteboard in the background."
               placeholder="blur"
               src={tennis}

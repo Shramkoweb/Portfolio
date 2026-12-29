@@ -12,11 +12,11 @@ const mockIsKnownSlug = jest.mocked(isKnownSlug);
 
 function validate({
   method = 'GET',
-  slug = 'test-post' as unknown,
+  slug = 'test-post',
   search = '',
-} = {}) {
+}: { method?: string; slug?: string | string[]; search?: string } = {}) {
   return validateSlugRouteRequest(
-    new NextRequest(`https://shramko.dev/api/views/${slug}${search}`, {
+    new NextRequest(`https://shramko.dev/api/views/${String(slug)}${search}`, {
       method,
     }),
     { params: Promise.resolve({ slug: slug as string }) },

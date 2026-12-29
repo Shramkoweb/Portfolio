@@ -1,9 +1,10 @@
 import { ArrowUpRight } from 'lucide-react';
-import Link from 'next/link';
+
+import { Link } from '@/components/link';
 
 export interface ResourceCardProps {
   title: string;
-  url?: string;
+  url: string;
   description?: string;
   headingLevel?: 2 | 3;
 }
@@ -21,7 +22,7 @@ function CardContent(props: ResourceCardProps) {
         <Heading className="font-semibold text-gray-900 dark:text-gray-100">
           {title}
         </Heading>
-        {url && isExternalUrl(url) && (
+        {isExternalUrl(url) && (
           <ArrowUpRight
             aria-hidden="true"
             className="mt-0.5 h-4 w-4 shrink-0 text-gray-400 dark:text-gray-500"
@@ -44,7 +45,7 @@ function isExternalUrl(url: string): boolean {
 export function ResourceCard(props: ResourceCardProps) {
   const { url } = props;
 
-  if (url && !isExternalUrl(url)) {
+  if (!isExternalUrl(url)) {
     return (
       <li>
         <Link href={url} className={cardClasses}>

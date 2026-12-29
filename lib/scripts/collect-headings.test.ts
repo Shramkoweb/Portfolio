@@ -1,4 +1,4 @@
-import { collectHeadings, HastNode } from '@/lib/scripts/collect-headings';
+import { collectHeadings, type HastNode } from '@/lib/scripts/collect-headings';
 
 const text = (value: string): HastNode => ({ type: 'text', value });
 

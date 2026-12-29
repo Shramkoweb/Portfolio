@@ -53,11 +53,16 @@ export default defineConfig({
           ? '**/*.spec.ts'
           : colorScheme === 'light'
             ? [
+                '**/accessibility.spec.ts',
                 '**/visual.spec.ts',
                 '**/navigation.spec.ts',
                 '**/content.spec.ts',
               ]
-            : ['**/visual.spec.ts', '**/theme.spec.ts'],
+            : [
+                '**/accessibility.spec.ts',
+                '**/visual.spec.ts',
+                '**/theme.spec.ts',
+              ],
       use: {
         viewport,
         colorScheme,
@@ -72,5 +77,11 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 180_000,
     gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
+    env: {
+      // http.spec.ts calls the real API: a developer's .env must not lead it
+      // to a real database or account.
+      DATABASE_URL: 'postgres://visual:visual@127.0.0.1:1/visual',
+      GITHUB_TOKEN: '',
+    },
   },
 });

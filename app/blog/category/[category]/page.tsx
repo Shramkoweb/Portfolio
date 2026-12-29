@@ -3,15 +3,15 @@ import type { Metadata } from 'next';
 import { Categories } from '@/components/categories';
 import { JsonLd } from '@/components/json-ld';
 import { CategorySearch } from '@/components/post-search';
+import { filterPostsByCategory, getPostsMetadata } from '@/lib/posts/api';
 import {
-  filterPostsByCategory,
-  getPostsCategories,
-  getPostsMetadata,
-} from '@/lib/posts/api';
-import { sortByBirthtime, toPostPreview } from '@/lib/posts/utils';
+  getCategories,
+  sortByBirthtime,
+  toPostPreview,
+} from '@/lib/posts/utils';
 import { generateBreadcrumbSchema } from '@/lib/schema';
 import { buildMetadata } from '@/lib/seo';
-import { PostCategory, PostMetadata } from '@/lib/types';
+import type { PostCategory, PostMetadata } from '@/lib/types';
 import { categoryToSeoData, formatCategoryName } from '@/lib/utils';
 
 interface CategoryPageProps {
@@ -21,7 +21,7 @@ interface CategoryPageProps {
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
-  const categories = await getPostsCategories();
+  const categories = getCategories(await getPostsMetadata());
 
   return categories.map((category) => ({ category: category.toLowerCase() }));
 }
@@ -43,9 +43,10 @@ export async function generateMetadata({
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { category } = await params;
-  const categories = await getPostsCategories();
+  const allPosts = await getPostsMetadata();
+  const categories = getCategories(allPosts);
   const posts = (
-    filterPostsByCategory(await getPostsMetadata(), category) as PostMetadata[]
+    filterPostsByCategory(allPosts, category) as PostMetadata[]
   ).sort(sortByBirthtime);
   const postsLength = posts.length;
   // The URL is lowercase; the heading keeps the casing of the frontmatter.
@@ -65,8 +66,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           },
         ])}
       />
-      <div className="flex flex-col items-start justify-center max-w-3xl mx-auto mb-16 w-full">
-        <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white flex self-center w-full items-center">
+      <div className="mx-auto mb-16 flex w-full max-w-3xl flex-col items-start justify-center">
+        <h1 className="mb-4 flex w-full items-center self-center text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
           {displayCategory}
           <span className="ml-auto inline-block text-sm">
             {postsLength} {postsLength === 1 ? 'article' : 'articles'}

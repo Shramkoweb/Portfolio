@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronRight } from 'lucide-react';
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import type { Heading } from '@/lib/scripts/collect-headings';
 
@@ -18,7 +18,7 @@ export function TableOfContent(props: TableOfContentProps) {
     <nav aria-label="Table of contents">
       <button
         type="button"
-        className="flex items-center gap-2 font-semibold text-base text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white transition-colors duration-200 ease-out-expo"
+        className="flex items-center gap-2 text-base font-semibold text-gray-700 transition-colors duration-200 ease-out-expo hover:text-gray-900 dark:text-gray-200 dark:hover:text-white"
         onClick={() => setIsOpen((v) => !v)}
         aria-expanded={isOpen}
         aria-controls="toc-list"
@@ -26,16 +26,14 @@ export function TableOfContent(props: TableOfContentProps) {
         <span>Table of Contents</span>
         <ChevronRight
           aria-hidden="true"
-          className={`transition-transform duration-200 ease-out-expo w-4 h-4 ${isOpen ? 'rotate-90' : ''}`}
+          className={`h-4 w-4 transition-transform duration-200 ease-out-expo ${isOpen ? 'rotate-90' : ''}`}
         />
       </button>
       <ul
         id="toc-list"
         className={`pl-0 transition-[max-height,opacity] duration-200 ease-out-expo ${isOpen ? 'max-h-[60vh] overflow-y-auto' : 'max-h-0 overflow-hidden'}`}
-        style={{
-          opacity: isOpen ? 1 : 0,
-          pointerEvents: isOpen ? 'auto' : 'none',
-        }}
+        style={{ opacity: isOpen ? 1 : 0 }}
+        inert={!isOpen}
       >
         {headings.map((heading) => (
           <li
@@ -44,8 +42,7 @@ export function TableOfContent(props: TableOfContentProps) {
           >
             <a
               href={`#${heading.id}`}
-              tabIndex={isOpen ? undefined : -1}
-              className="block py-1 text-gray-700 dark:text-gray-300 underline decoration-gray-300 decoration-1 underline-offset-[3px] hover:decoration-gray-500 dark:decoration-gray-600 dark:hover:decoration-gray-400 transition-[text-decoration-color] duration-150 ease-out-expo text-sm"
+              className="block py-1 text-sm text-gray-700 underline decoration-gray-300 decoration-1 underline-offset-[3px] transition-[text-decoration-color] duration-150 ease-out-expo hover:decoration-gray-500 dark:text-gray-300 dark:decoration-gray-600 dark:hover:decoration-gray-400"
             >
               {heading.text}
             </a>

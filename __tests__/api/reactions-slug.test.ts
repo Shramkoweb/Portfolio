@@ -4,7 +4,6 @@ import { createContext, createRequest } from '../helpers/api-mocks';
 
 const mockFindMany = jest.fn();
 const mockUpsert = jest.fn();
-const mock$transaction = jest.fn();
 
 jest.mock('@/lib/posts/api', () => ({
   __esModule: true,
@@ -27,9 +26,6 @@ jest.mock('@/lib/prisma', () => ({
         return mockUpsert;
       },
     },
-    get $transaction() {
-      return mock$transaction;
-    },
   },
 }));
 
@@ -44,14 +40,17 @@ type Options = {
 
 function send({
   method = 'GET',
-  headers = { 'content-type': 'application/json' },
+  headers = {
+    'content-type': 'application/json',
+    'sec-fetch-site': 'same-origin',
+  },
   body,
   search = '',
   ...rest
 }: Options = {}) {
   const slug = 'slug' in rest ? rest.slug : 'my-post';
   return route[method](
-    createRequest(`/api/reactions/${slug}${search}`, {
+    createRequest(`/api/reactions/${String(slug)}${search}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -136,19 +135,24 @@ describe('API /api/reactions/[slug]', () => {
     });
 
     it('upserts and returns updated counts', async () => {
-      mock$transaction.mockResolvedValue([
-        { slug: 'my-post', type: 'heart', count: 6n },
-        [
-          { type: 'heart', count: 6n },
-          { type: 'beer', count: 1n },
-          { type: 'trophy', count: 0n },
-        ],
+      mockFindMany.mockResolvedValue([
+        { type: 'heart', count: 6n },
+        { type: 'beer', count: 1n },
+        { type: 'trophy', count: 0n },
       ]);
       const response = await send({
         method: 'POST',
         body: { type: 'heart' },
       });
 
+      expect(mockUpsert).toHaveBeenCalledWith({
+        where: { slug_type: { slug: 'my-post', type: 'heart' } },
+        create: { slug: 'my-post', type: 'heart', count: 1 },
+        update: { count: { increment: 1 } },
+      });
+      expect(mockUpsert.mock.invocationCallOrder[0]).toBeLessThan(
+        mockFindMany.mock.invocationCallOrder[0]!,
+      );
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual({
         reactions: { heart: 6, beer: 1, trophy: 0 },
@@ -157,10 +161,7 @@ describe('API /api/reactions/[slug]', () => {
     });
 
     it('zero-fills types missing from the DB (first reaction on a post)', async () => {
-      mock$transaction.mockResolvedValue([
-        { slug: 'my-post', type: 'heart', count: 1n },
-        [{ type: 'heart', count: 1n }],
-      ]);
+      mockFindMany.mockResolvedValue([{ type: 'heart', count: 1n }]);
       const response = await send({
         method: 'POST',
         body: { type: 'heart' },
@@ -182,7 +183,7 @@ describe('API /api/reactions/[slug]', () => {
         body: { type: 'heart' },
       });
 
-      expect(mock$transaction).not.toHaveBeenCalled();
+      expect(mockUpsert).not.toHaveBeenCalled();
       expect(response.status).toBe(403);
       expect(await response.json()).toEqual({
         error: { message: 'Forbidden' },
@@ -192,11 +193,14 @@ describe('API /api/reactions/[slug]', () => {
     it('rejects a form-encoded body with 415 and never writes', async () => {
       const response = await send({
         method: 'POST',
-        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        headers: {
+          'content-type': 'application/x-www-form-urlencoded',
+          'sec-fetch-site': 'same-origin',
+        },
         body: { type: 'heart' },
       });
 
-      expect(mock$transaction).not.toHaveBeenCalled();
+      expect(mockUpsert).not.toHaveBeenCalled();
       expect(response.status).toBe(415);
       expect(await response.json()).toEqual({
         error: { message: 'Unsupported Media Type' },
@@ -204,10 +208,7 @@ describe('API /api/reactions/[slug]', () => {
     });
 
     it('accepts a same-origin JSON request', async () => {
-      mock$transaction.mockResolvedValue([
-        { slug: 'my-post', type: 'heart', count: 1n },
-        [{ type: 'heart', count: 1n }],
-      ]);
+      mockFindMany.mockResolvedValue([{ type: 'heart', count: 1n }]);
       const response = await send({
         method: 'POST',
         headers: {
@@ -227,7 +228,6 @@ describe('API /api/reactions/[slug]', () => {
         body: { type: 'heart' },
       });
 
-      expect(mock$transaction).not.toHaveBeenCalled();
       expect(mockUpsert).not.toHaveBeenCalled();
       expect(response.status).toBe(404);
       expect(await response.json()).toEqual({
@@ -242,7 +242,6 @@ describe('API /api/reactions/[slug]', () => {
         body: { type: 'heart' },
       });
 
-      expect(mock$transaction).not.toHaveBeenCalled();
       expect(mockUpsert).not.toHaveBeenCalled();
       expect(response.status).toBe(404);
       expect(await response.json()).toEqual({

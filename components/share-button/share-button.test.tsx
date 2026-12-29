@@ -55,17 +55,13 @@ describe('social sharing', () => {
       );
 
       expect(open).toHaveBeenCalledTimes(1);
-      const [destination, , features] = open.mock.calls[0];
+      const [destination, , features] = open.mock.calls[0]!;
       const url = new URL(String(destination));
       expect(url.searchParams.getAll(urlKey)).toEqual([window.location.href]);
       expect(url.hash).toBe('');
-      if (textKey) {
-        expect(url.searchParams.getAll(textKey)).toEqual([
-          `${document.title} Blog`,
-        ]);
-      } else {
-        expect(url.searchParams.has('text')).toBe(false);
-      }
+      expect(url.searchParams.getAll(textKey ?? 'text')).toEqual(
+        textKey ? [`${document.title} Blog`] : [],
+      );
       expect(features?.split(',')).toEqual(
         expect.arrayContaining(['noopener', 'noreferrer']),
       );

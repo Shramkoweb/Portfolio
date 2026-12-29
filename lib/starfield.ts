@@ -7,7 +7,7 @@ export interface Star {
   tilt: number;
 }
 
-export interface Meteor {
+interface Meteor {
   x: number;
   y: number;
   progress: number;

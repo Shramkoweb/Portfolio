@@ -29,7 +29,7 @@ In order of preference:
 
 Put a comment above each override, in the style already in the file: advisory ID, severity and vulnerability class, the parent that pins the bad version, and a drop condition (`# Drop when satori pins fflate >=0.7.5 on its own`). Take the class from the current audit output, not from an older comment. The next pass relies on this comment.
 
-A caret override takes the newest version that is past the release cooldown. If only a fresh one satisfies the range, pnpm takes it and adds a waiver by itself (step 4).
+A caret override takes the newest version that is past the release cooldown. If only a fresh one satisfies the range, the install fails and the fix needs a waiver (step 4).
 
 ## 3. Re-test the existing overrides
 
@@ -64,13 +64,15 @@ Edit `pnpm-workspace.yaml` to match the verdicts, then run `pnpm install`.
 
 ## 4. Prune cooldown waivers
 
-pnpm 11+ has a one-day release cooldown (`minimumReleaseAge`, 1440 minutes by default) against compromised releases, which are usually caught within hours. This repo doesn't set it explicitly, so it doesn't block an exact pin: `pnpm install` exits 0, installs the fresh version and adds it to `minimumReleaseAgeExclude` itself. After every install, check `git diff pnpm-workspace.yaml` for entries you didn't write.
+`pnpm-workspace.yaml` sets `minimumReleaseAge` to 7 days against compromised releases, and `.ncurc.cjs` applies the same wait to version suggestions. The setting is strict: an install that needs a younger version fails, and every lockfile entry is checked, with `--frozen-lockfile` too. Only an entry in `minimumReleaseAgeExclude` waives it.
 
-- **Prefer waiting.** For a routine bump, go back to the previous version until the window has passed instead of keeping the entry. `curl -s https://registry.npmjs.org/<pkg> | jq -r '.time["<version>"]'` prints the publish time.
+- **Prefer waiting.** Add a waiver only for a security fix that can't wait. For a routine bump, go back to the previous version until the window has passed. `curl -s https://registry.npmjs.org/<pkg> | jq -r '.time["<version>"]'` prints the publish time.
 - **Name exact versions only** (`'@types/node@26.6.1'`). They go inert once the pin moves on. A bare name or a glob (`'@types/*'`) switches the protection off for good.
 - **Note the publish time** in a comment next to the entry.
 
-An entry is spent when its version has left the lockfile or is more than a day old. Find the ones that left:
+`trustPolicy: no-downgrade` also fails an install when a version was published with weaker provenance than the ones before it. A `trustPolicyExclude` entry needs the same care: an exact version, what you reviewed, and when to drop it. Drop it when the pin moves on.
+
+An entry is spent when its version has left the lockfile or is more than 7 days old. Find the ones that left:
 
 ```bash
 pnpm config get minimumReleaseAgeExclude --json | jq -r '.[]' \
@@ -83,7 +85,7 @@ pnpm config get minimumReleaseAgeExclude --json | jq -r '.[]' \
     done
 ```
 
-It reads the list through pnpm because pnpm writes its own entries inline (`[ '…' ]`), and it matches the whole lockfile key on purpose: as a substring, `postcss@8.5.3` would match `postcss@8.5.34` and a dead entry would look live. Check the publish time of the `LIVE` ones.
+It matches the whole lockfile key on purpose: as a substring, `postcss@8.5.3` would match `postcss@8.5.34` and a dead entry would look live. Check the publish time of the `LIVE` ones.
 
 Pruning must not change resolution. Compare with a copy taken just before it, because git's version of the lockfile predates step 3:
 

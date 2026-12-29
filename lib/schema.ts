@@ -1,6 +1,6 @@
 import { SITE_URL, type StoreRating } from '@/lib/constants';
 import { getSocialImage } from '@/lib/seo';
-import { BaseFrontmatter } from '@/lib/types';
+import type { BaseFrontmatter } from '@/lib/types';
 const AUTHOR_ID = `${SITE_URL}/#person`;
 
 const author = {
@@ -54,7 +54,7 @@ export function generateBlogPostingSchema(
     },
     image: getSocialImage(post.heading).url,
     keywords: post.keywords,
-    articleSection: post.categories?.[0] || 'Technology',
+    articleSection: post.categories?.[0] ?? 'Technology',
     inLanguage: 'en',
   };
 }
@@ -86,12 +86,13 @@ export function generateTechArticleSchema(
       '@type': 'WebPage',
       '@id': `${SITE_URL}/snippets/${snippet.slug}`,
     },
+    image: getSocialImage(snippet.heading).url,
     keywords: snippet.keywords,
     inLanguage: 'en',
     proficiencyLevel,
     about: {
       '@type': 'SoftwareSourceCode',
-      programmingLanguage: snippet.programmingLanguage || 'JavaScript',
+      programmingLanguage: snippet.programmingLanguage ?? 'JavaScript',
     },
   };
 }
@@ -101,6 +102,7 @@ export function generateGuideSchema(guide: {
   heading: string;
   description: string;
   createDate: number;
+  updateDate?: number | null;
   keywords: string[];
 }) {
   const datePublished = toIsoDate(guide.createDate);
@@ -108,6 +110,8 @@ export function generateGuideSchema(guide: {
   if (!datePublished) {
     throw new Error(`Invalid createDate for guide "${guide.path}"`);
   }
+
+  const dateModified = toIsoDate(guide.updateDate);
 
   const url = `${SITE_URL}${guide.path}`;
 
@@ -119,6 +123,7 @@ export function generateGuideSchema(guide: {
     description: guide.description,
     url,
     datePublished,
+    ...(dateModified && { dateModified }),
     author,
     publisher: author,
     mainEntityOfPage: {

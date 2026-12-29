@@ -19,15 +19,15 @@ export const metadata = buildMetadata({
 
 export default function GearPage() {
   return (
-    <section className="flex flex-col justify-center items-start max-w-3xl mx-auto mb-8 w-full">
-      <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-4 text-black dark:text-white">
+    <section className="mx-auto mb-8 flex w-full max-w-3xl flex-col items-start justify-center">
+      <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
         My Gear
       </h1>
-      <p className="text-gray-700 dark:text-gray-300 mt-2 mb-8">
+      <p className="mt-2 mb-8 text-gray-700 dark:text-gray-300">
         Here is what gear I am currently using for coding and life.
       </p>
 
-      <div className="w-full mb-8 flex">
+      <div className="mb-8 flex w-full">
         <Image
           className="rounded-lg"
           alt="Serhii Shramko is sitting at a table in front of a computer and coding"
@@ -35,11 +35,11 @@ export default function GearPage() {
           width={1000}
           height={667}
           sizes={`${MEDIA_QUERIES.md} 768px, 100vw`}
-          priority
+          preload
           fetchPriority="high"
         />
       </div>
-      <div className="prose dark:prose-dark w-full">
+      <div className="prose w-full dark:prose-dark">
         <h2 id="computer-office">Computer</h2>
         <ul>
           <li>14&quot; MacBook Pro M3 Max</li>

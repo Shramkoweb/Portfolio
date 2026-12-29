@@ -1,8 +1,8 @@
 import { Atom, MoveRight } from 'lucide-react';
-import Link from 'next/link';
 
 import { Avatar } from '@/components/avatar';
 import { JsonLd } from '@/components/json-ld';
+import { Link } from '@/components/link';
 import { PostGrid } from '@/components/post-grid';
 import { getHomePosts } from '@/lib/posts/home';
 import { Routes } from '@/lib/routes';
@@ -41,7 +41,7 @@ export default async function HomePage() {
       <section className="mx-auto flex max-w-3xl flex-col items-start justify-center border-gray-200 pb-16 dark:border-gray-700">
         <div className="flex flex-col-reverse items-start sm:flex-row">
           <div className="flex flex-col pr-8">
-            <h1 className="mb-4 text-3xl font-bold tracking-tight text-black dark:text-white md:text-5xl">
+            <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
               Serhii Shramko
             </h1>
             <h2 className="mb-4 text-gray-700 dark:text-gray-200">
@@ -50,7 +50,7 @@ export default async function HomePage() {
                 href="https://betterme.world/"
                 rel="noopener noreferrer"
                 target="_blank"
-                className="cursor-betterme underline decoration-gray-300 decoration-1 underline-offset-[3px] hover:decoration-gray-500 dark:decoration-gray-600 dark:hover:decoration-gray-400 transition-[text-decoration-color] duration-150 ease-out-expo"
+                className="cursor-betterme underline decoration-gray-300 decoration-1 underline-offset-[3px] transition-[text-decoration-color] duration-150 ease-out-expo hover:decoration-gray-500 dark:decoration-gray-600 dark:hover:decoration-gray-400"
               >
                 BetterMe
               </a>
@@ -67,7 +67,7 @@ export default async function HomePage() {
             </p>
             <Link
               href="/about"
-              className="group mt-6 gap-2 mb-8 flex h-6 items-center rounded-lg leading-7 text-gray-600 transition-[color,transform] duration-200 ease-out-expo hover:text-gray-800 active:scale-[0.97] dark:text-gray-400 dark:hover:text-gray-200"
+              className="group mt-6 mb-8 flex h-6 items-center gap-2 rounded-lg leading-7 text-gray-600 transition-[color,transform] duration-200 ease-out-expo hover:text-gray-800 active:scale-[0.97] dark:text-gray-400 dark:hover:text-gray-200"
             >
               Read more about me
               <MoveRight
@@ -79,16 +79,16 @@ export default async function HomePage() {
           <Avatar />
         </div>
 
-        <h2 className="mb-6 text-2xl font-bold tracking-tight text-black dark:text-white md:text-4xl">
+        <h2 className="mb-6 text-2xl font-bold tracking-tight text-black md:text-4xl dark:text-white">
           Featured Posts
         </h2>
         <PostGrid posts={featuredPosts} />
 
         <div className="w-full">
-          <h2 className="mt-12 mb-6 text-2xl font-bold tracking-tight text-black dark:text-white md:text-4xl flex items-start gap-2">
+          <h2 className="mt-12 mb-6 flex items-start gap-2 text-2xl font-bold tracking-tight text-black md:text-4xl dark:text-white">
             Advanced React{' '}
-            <span aria-hidden="true" className="w-6 h-6">
-              <Atom className="w-6 h-6" strokeWidth={1.5} />
+            <span aria-hidden="true" className="h-6 w-6">
+              <Atom className="h-6 w-6" strokeWidth={1.5} />
             </span>
           </h2>
 
@@ -96,7 +96,7 @@ export default async function HomePage() {
 
           <Link
             href="/blog/category/advanced-react"
-            className="group mt-6 flex gap-2 h-6 items-center rounded-lg leading-10 text-gray-600 transition-[color,transform] duration-200 ease-out-expo hover:text-gray-800 active:scale-[0.97] dark:text-gray-400 dark:hover:text-gray-200"
+            className="group mt-6 flex h-6 items-center gap-2 rounded-lg leading-10 text-gray-600 transition-[color,transform] duration-200 ease-out-expo hover:text-gray-800 active:scale-[0.97] dark:text-gray-400 dark:hover:text-gray-200"
           >
             Read more about React
             <MoveRight
@@ -107,7 +107,7 @@ export default async function HomePage() {
         </div>
 
         <div className="my-6 w-full">
-          <h2 className="mb-6 text-2xl font-bold tracking-tight text-black dark:text-white md:text-4xl">
+          <h2 className="mb-6 text-2xl font-bold tracking-tight text-black md:text-4xl dark:text-white">
             Projects
           </h2>
 
@@ -117,8 +117,8 @@ export default async function HomePage() {
                 href={Routes.QuizletList()}
                 className="w-full rounded-lg transition-transform duration-300 ease-out-expo hover:scale-[1.02] active:scale-[0.97]"
               >
-                <div className="flex w-full items-end justify-start rounded-lg border border-gray-200 p-6 text-gray-100 h-48 md:h-64 bg-pattern dark:border-gray-800 dark:text-gray-900">
-                  <h3 className="bg-gray-800 m-0 w-fit rounded-lg px-4 py-2 text-lg font-medium tracking-tight dark:text-gray-100 md:text-lg">
+                <div className="bg-pattern flex h-48 w-full items-end justify-start rounded-lg border border-gray-200 p-6 text-gray-100 md:h-64 dark:border-gray-800 dark:text-gray-900">
+                  <h3 className="m-0 w-fit rounded-lg bg-gray-900 px-4 py-2 text-lg font-medium tracking-tight md:text-lg dark:bg-gray-800 dark:text-gray-100">
                     Quizlet QuickList
                   </h3>
                 </div>
@@ -128,8 +128,8 @@ export default async function HomePage() {
                 href={Routes.UdemyResetProgress()}
                 className="w-full rounded-lg transition-transform duration-300 ease-out-expo hover:scale-[1.02] active:scale-[0.97]"
               >
-                <div className="flex w-full items-end justify-start rounded-lg border border-gray-200 p-6 text-gray-100 h-48 md:h-64 bg-pattern-waves dark:border-gray-800 dark:text-gray-900">
-                  <h3 className="bg-gray-800 m-0 w-fit rounded-lg px-4 py-2 text-lg font-medium tracking-tight dark:text-gray-100 md:text-lg">
+                <div className="bg-pattern-waves flex h-48 w-full items-end justify-start rounded-lg border border-gray-200 p-6 text-gray-100 md:h-64 dark:border-gray-800 dark:text-gray-900">
+                  <h3 className="m-0 w-fit rounded-lg bg-gray-900 px-4 py-2 text-lg font-medium tracking-tight md:text-lg dark:bg-gray-800 dark:text-gray-100">
                     Udemy Reset Progress
                   </h3>
                 </div>
@@ -138,14 +138,14 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <h2 className="mt-16 mb-6 text-2xl font-bold tracking-tight text-black dark:text-white md:text-4xl">
+        <h2 className="mt-16 mb-6 text-2xl font-bold tracking-tight text-black md:text-4xl dark:text-white">
           Latest posts
         </h2>
         <PostGrid posts={otherPosts} />
 
         <Link
           href="/blog"
-          className="group mt-6 flex gap-2 h-6 items-center rounded-lg leading-10 text-gray-600 transition-[color,transform] duration-200 ease-out-expo hover:text-gray-800 active:scale-[0.97] dark:text-gray-400 dark:hover:text-gray-200"
+          className="group mt-6 flex h-6 items-center gap-2 rounded-lg leading-10 text-gray-600 transition-[color,transform] duration-200 ease-out-expo hover:text-gray-800 active:scale-[0.97] dark:text-gray-400 dark:hover:text-gray-200"
         >
           Read more posts
           <MoveRight

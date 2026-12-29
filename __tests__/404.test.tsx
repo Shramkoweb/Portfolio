@@ -3,6 +3,7 @@ import { act, render, screen } from '@testing-library/react';
 import NotFoundPage from '@/app/not-found';
 import { captureMessage } from '@/lib/sentry-client';
 
+jest.mock('@/components/looping-video');
 jest.mock('@/lib/sentry-client', () => ({ captureMessage: jest.fn() }));
 
 // The page loads Sentry on demand, so reports land after the first render.

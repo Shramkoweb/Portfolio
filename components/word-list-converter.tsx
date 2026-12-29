@@ -7,7 +7,7 @@ import {
   countMissingDefinitions,
   countRemNoteConflicts,
   formatWordList,
-  ImportFormat,
+  type ImportFormat,
   parseWordList,
 } from '@/lib/word-list';
 

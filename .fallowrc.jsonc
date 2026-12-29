@@ -1,12 +1,27 @@
 {
-  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
-  // Loaded through NODE_OPTIONS --require by tests/visual/server.mjs.
-  "entry": ["tests/visual/fixed-date.cjs"],
+  "$schema": "./node_modules/fallow/schema.json",
+  // Hooks for coding agents: scripts run by path, with their own tests.
+  "ignorePatterns": [".claude/**"],
+  "entry": [
+    // Loaded through NODE_OPTIONS --require by tests/visual/server.mjs.
+    "tests/visual/fixed-date.cjs",
+    // Named as a path by the bundler rules in next.config.js.
+    "lib/scripts/sentry-client-loader.cjs",
+    // Injected by the parity suite while it takes screenshots.
+    "tests/parity/screenshot.css",
+  ],
+  "overrides": [
+    {
+      // API routes export one handler under every method they answer.
+      "files": ["app/api/**/route.{ts,tsx}"],
+      "rules": { "duplicate-export-aliases": "off" },
+    },
+  ],
   "ignoreDependencies": [
-    // Next.js requires this peer at runtime without a direct application import.
+    // Next.js requires this peer at runtime; only tests import it here.
     "react-dom",
-    // Tailwind consumes this plugin while compiling styles/globals.css.
-    "@tailwindcss/typography",
+    // Only a type in .ncurc.cjs. The tool runs through npx.
+    "npm-check-updates",
     // MDX compilation only runs while the build prerenders: both content routes
     // set dynamicParams = false without revalidation. Revisit if they adopt
     // dynamic rendering or ISR.
@@ -16,13 +31,5 @@
     "rehype-code-titles",
     "rehype-slug",
     "remark-gfm",
-  ],
-  // Fallow 3.28 reports these as unused, but pnpm 12 resolves them in the
-  // second lockfile document. Keep them for the reasons in pnpm-workspace.yaml
-  // and revisit these exceptions when Fallow recognizes the lockfile entries.
-  "ignoreDependencyOverrides": [
-    { "package": "fflate", "source": "pnpm-workspace.yaml" },
-    { "package": "mysql2", "source": "pnpm-workspace.yaml" },
-    { "package": "deepmerge-ts", "source": "pnpm-workspace.yaml" },
   ],
 }

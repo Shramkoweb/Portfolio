@@ -1,16 +1,16 @@
 import type { ImportFormat } from '@/lib/word-list';
 
-export interface GuideSource {
+interface GuideSource {
   label: string;
   url: string;
 }
 
-export interface GuideNote {
+interface GuideNote {
   title: string;
   body: string;
 }
 
-export interface FlashcardApp {
+interface FlashcardApp {
   slug: ImportFormat;
   name: string;
   title: string;

@@ -1,12 +1,16 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import BlogPage from '@/app/blog/page';
-import { getPostsCategories, getPostsMetadata } from '@/lib/posts/api';
+import { getPostsMetadata } from '@/lib/posts/api';
 import { getBlogPosts } from '@/lib/posts/blog';
-import { Post, PostCategory, PostMetadata } from '@/lib/types';
+import { type Post, PostCategory, type PostMetadata } from '@/lib/types';
 
 jest.mock('@/lib/posts/api');
 jest.mock('@/components/categories');
+jest.mock('@/lib/views', () => ({
+  ...jest.requireActual('@/lib/views'),
+  useViewCounts: () => ({ getViews: () => 0, isLoading: false }),
+}));
 
 const CATEGORIES = [PostCategory.JS, PostCategory.React];
 const POSTS: Post[] = [
@@ -45,7 +49,6 @@ const POSTS: Post[] = [
 async function renderBlogPage(posts: PostMetadata[] = POSTS) {
   // A copy: the loader sorts in place.
   jest.mocked(getPostsMetadata).mockResolvedValue([...posts]);
-  jest.mocked(getPostsCategories).mockResolvedValue(CATEGORIES);
   render(await BlogPage());
 }
 
@@ -67,7 +70,7 @@ describe('Blog Page', () => {
   });
 
   test('uses singular "article" in the counter for exactly one post', async () => {
-    await renderBlogPage([POSTS[0]]);
+    await renderBlogPage([POSTS[0]!]);
     const heading = screen.getByRole('heading', { name: 'Blog 1 article' });
 
     expect(heading).toBeInTheDocument();
@@ -77,9 +80,9 @@ describe('Blog Page', () => {
     await renderBlogPage();
     const inputElement = screen.getByLabelText('Search articles');
 
-    fireEvent.change(inputElement, { target: { value: POSTS[0].data.title } });
+    fireEvent.change(inputElement, { target: { value: POSTS[0]!.data.title } });
     const post = screen.getByRole('heading', {
-      name: POSTS[0].data.title,
+      name: POSTS[0]!.data.title,
     });
 
     expect(post).toBeInTheDocument();
@@ -169,7 +172,6 @@ describe('Blog Page — getBlogPosts (business logic)', () => {
     const middle = makeMeta('middle', new Date('2022-01-01').getTime());
 
     (getPostsMetadata as jest.Mock).mockResolvedValue([older, newer, middle]);
-    (getPostsCategories as jest.Mock).mockResolvedValue([PostCategory.JS]);
 
     const result = await getBlogPosts();
 
@@ -186,13 +188,12 @@ describe('Blog Page — getBlogPosts (business logic)', () => {
     );
 
     (getPostsMetadata as jest.Mock).mockResolvedValue(posts);
-    (getPostsCategories as jest.Mock).mockResolvedValue([]);
 
     const result = await getBlogPosts();
 
     expect(result.jsonLd.blogPost).toHaveLength(25);
     // Newest first — last seeded post should be first in jsonLd
-    expect(result.jsonLd.blogPost[0].url).toBe('https://shramko.dev/blog/p29');
+    expect(result.jsonLd.blogPost[0]!.url).toBe('https://shramko.dev/blog/p29');
   });
 
   test('builds JSON-LD entries from each post heading/description/slug', async () => {
@@ -201,7 +202,6 @@ describe('Blog Page — getBlogPosts (business logic)', () => {
       description: 'A greeting',
     });
     (getPostsMetadata as jest.Mock).mockResolvedValue([post]);
-    (getPostsCategories as jest.Mock).mockResolvedValue([]);
 
     const result = await getBlogPosts();
     const [entry] = result.jsonLd.blogPost;
@@ -216,14 +216,18 @@ describe('Blog Page — getBlogPosts (business logic)', () => {
     );
   });
 
-  test('forwards categories from the data layer untouched', async () => {
-    const cats = [PostCategory.React, PostCategory.TS];
-    (getPostsMetadata as jest.Mock).mockResolvedValue([]);
-    (getPostsCategories as jest.Mock).mockResolvedValue(cats);
+  test('lists each category once, reading the posts a single time', async () => {
+    jest.mocked(getPostsMetadata).mockResolvedValue([
+      makeMeta('older', 1, { categories: [PostCategory.TS] }),
+      makeMeta('newer', 2, {
+        categories: [PostCategory.React, PostCategory.TS],
+      }),
+    ]);
 
     const result = await getBlogPosts();
 
-    expect(result.categories).toEqual(cats);
+    expect(result.categories).toEqual([PostCategory.TS, PostCategory.React]);
+    expect(getPostsMetadata).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -232,7 +236,7 @@ describe('Blog Page — JSON-LD render path', () => {
     await renderBlogPage();
 
     const script = document.querySelector('script[type="application/ld+json"]');
-    expect(JSON.parse(script!.textContent!)).toMatchObject({
+    expect(JSON.parse(script!.textContent)).toMatchObject({
       '@type': 'Blog',
       blogPost: [
         { url: 'https://shramko.dev/blog/second-article' },

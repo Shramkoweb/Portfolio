@@ -2,7 +2,6 @@ import { readdir, readFile } from 'node:fs/promises';
 
 import {
   getSnippetBySlug,
-  getSnippets,
   getSnippetsMetadata,
   getSnippetSlugs,
 } from '@/lib/snippets/api';
@@ -109,27 +108,6 @@ describe('Snippets API', () => {
       mockReaddir.mockResolvedValue(['node.js-tips.md']);
 
       await expect(getSnippetSlugs()).resolves.toEqual(['node.js-tips']);
-    });
-  });
-
-  describe('getSnippets', () => {
-    it('loads every markdown file', async () => {
-      mockReaddir.mockResolvedValue(['a.md', 'notes.txt', 'b.md']);
-      mockReadFile.mockResolvedValue(markdown(FRONTMATTER));
-
-      const snippets = await getSnippets();
-
-      expect(snippets.map((s) => s.data.slug)).toEqual(['a', 'b']);
-      expect(mockReadFile).toHaveBeenCalledTimes(2);
-    });
-
-    it('rejects when any snippet fails to load', async () => {
-      mockReaddir.mockResolvedValue(['a.md', 'b.md']);
-      mockReadFile
-        .mockResolvedValueOnce(markdown(FRONTMATTER))
-        .mockRejectedValueOnce(new Error('EACCES'));
-
-      await expect(getSnippets()).rejects.toThrow('EACCES');
     });
   });
 

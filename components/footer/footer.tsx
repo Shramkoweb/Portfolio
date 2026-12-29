@@ -1,7 +1,6 @@
-import Link from 'next/link';
-
 import { FooterLink } from '@/components/footer-link';
 import { getCopyrightYearString } from '@/components/footer/get-copyright';
+import { Link } from '@/components/link';
 import {
   QUIZLET_APP_STORES,
   UDEMY_RESET_APP_STORES,
@@ -16,7 +15,7 @@ export function Footer() {
   return (
     <footer className="flex flex-col justify-center px-8">
       <div className="mx-auto flex w-full max-w-3xl flex-col items-start justify-center">
-        <hr className="mb-16 w-full border-gray-200 border dark:border-gray-800" />
+        <hr className="mb-16 w-full border border-gray-200 dark:border-gray-800" />
         <nav aria-label="Footer">
           <div className="grid w-full max-w-3xl grid-cols-1 gap-4 pb-12 sm:grid-cols-2 lg:grid-cols-4">
             <ul className="flex flex-col space-y-4">
@@ -149,7 +148,7 @@ export function Footer() {
           {getCopyrightYearString(YEAR_OF_CREATE, CURRENT_YEAR)}{' '}
           <Link
             href="/about"
-            className="underline decoration-gray-300 decoration-1 underline-offset-[3px] hover:decoration-gray-500 dark:decoration-gray-600 dark:hover:decoration-gray-400 transition-[text-decoration-color] duration-150 ease-out-expo"
+            className="underline decoration-gray-300 decoration-1 underline-offset-[3px] transition-[text-decoration-color] duration-150 ease-out-expo hover:decoration-gray-500 dark:decoration-gray-600 dark:hover:decoration-gray-400"
           >
             Serhii Shramko
           </Link>

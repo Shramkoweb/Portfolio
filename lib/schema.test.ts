@@ -82,6 +82,7 @@ describe('generateTechArticleSchema', () => {
     expect(schema.url).toBe('https://shramko.dev/snippets/test-snippet');
     expect(schema.proficiencyLevel).toBe('Beginner');
     expect(schema.about.programmingLanguage).toBe('JavaScript');
+    expect(schema.image).toBe('https://shramko.dev/og?title=Snippet%20Heading');
   });
 
   it('should use provided proficiencyLevel', () => {
@@ -147,6 +148,17 @@ describe('generateGuideSchema', () => {
     );
   });
 
+  it('includes dateModified only for an updated guide', () => {
+    const updateDate = new Date('2026-11-05').getTime();
+
+    expect(generateGuideSchema({ ...guide, updateDate }).dateModified).toBe(
+      '2026-11-05T00:00:00.000Z',
+    );
+    expect(
+      generateGuideSchema({ ...guide, updateDate: null }),
+    ).not.toHaveProperty('dateModified');
+  });
+
   it('throws on an invalid createDate', () => {
     expect(() => generateGuideSchema({ ...guide, createDate: NaN })).toThrow(
       'Invalid createDate for guide "/quizlet-list/to/anki"',
@@ -163,9 +175,9 @@ describe('generateBreadcrumbSchema', () => {
 
     expect(schema['@type']).toBe('BreadcrumbList');
     expect(schema.itemListElement).toHaveLength(2);
-    expect(schema.itemListElement[0].position).toBe(1);
-    expect(schema.itemListElement[1].position).toBe(2);
-    expect(schema.itemListElement[0].name).toBe('Home');
+    expect(schema.itemListElement[0]!.position).toBe(1);
+    expect(schema.itemListElement[1]!.position).toBe(2);
+    expect(schema.itemListElement[0]!.name).toBe('Home');
   });
 
   it('should handle single item', () => {

@@ -7,25 +7,16 @@ paths:
   - 'components/udemy-pacing-modes.tsx'
   - 'public/**/*.md'
   - 'public/llms*.txt'
-  - 'public/sitemap.xml'
   - 'public/static/images/**'
 ---
 
 # Content
 
-Nothing fails if you skip these:
+To publish, update, rename or remove a post or snippet, follow [.claude/skills/publishing-content](../skills/publishing-content/SKILL.md).
 
-- **`public/llms-full.txt`:** put the entry under the matching topic section and add a `Keywords:` line: curated search phrases the post covers, not a copy of the frontmatter `keywords`.
-- Text added after publishing goes in `<Update date="YYYY-MM-DD">…</Update>`; set the frontmatter `updateDate` to match.
-- Some pages under `app/quizlet-list/` and `app/udemy-reset-progress/` have a hand-written Markdown copy at `public/<path>.md`. Update it when you change the page, or the text those pages take from `lib/flashcard-apps.ts` and `components/udemy-pacing-modes.tsx`.
-
-Also:
-
-- Add every post and snippet to `public/llms.txt` and `public/llms-full.txt` as `- [title](url): description` from the frontmatter, sorted by title within its section. `__tests__/llms.test.ts` checks this. No post counts.
-- The newest post with `featured: true` is the first card on the home page, so publishing one changes the `featured-card*.png` baselines. `verify:full` stays green and CI fails: run `pnpm test:visual:update visual.spec.ts --grep 'featured card'`.
-- A new category needs both a `PostCategory` member (`lib/types.ts`) and a `categoryToSeoData` entry (`lib/utils.ts`), or the build fails with `Cannot read properties of undefined`.
 - Images live in `public/static/images/` and are referenced by file name: `<Image src="name.png" alt="..." />`.
-- `public/sitemap.xml` is regenerated on build. Don't edit it.
+- JSX attributes in posts are strings or bare names (`width="400"`, `priority`), never `{expressions}`.
+- Pages under `app/quizlet-list/` and `app/udemy-reset-progress/` have a hand-written Markdown copy at `public/<path>.md`, except the privacy policy. Nothing fails when the two differ: update it when you change the page, or the text those pages take from `lib/flashcard-apps.ts` and `components/udemy-pacing-modes.tsx`.
 
 ## Article illustrations
 
@@ -47,5 +38,3 @@ Diagrams, tables and covers share one hand-drawn look so every post is recognisa
 | Red    | `#d70015` | the problem, errors, what re-renders        |
 | Blue   | `#0066cc` | process, tools, code keywords               |
 | Green  | `#248a3d` | after / fixed; large text only (4.2:1)      |
-
-When a post's code examples change, check its diagrams still use the same component and state names.

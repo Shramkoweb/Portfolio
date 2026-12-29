@@ -39,14 +39,14 @@ export function Code(props: CodeProps) {
       <button
         onClick={handleCopy}
         type="button"
-        className="copy-button absolute top-2 right-2 p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
+        className="copy-button absolute top-2 right-2 rounded p-2 transition-colors hover:bg-gray-200 dark:hover:bg-gray-800"
         aria-label={copyStatus === 'success' ? 'Copied!' : 'Copy code'}
       >
         {copyStatus === 'success' ? (
-          <Check className="w-4 h-4 text-green-500" aria-hidden="true" />
+          <Check className="h-4 w-4 text-green-500" aria-hidden="true" />
         ) : (
           <Copy
-            className="w-4 h-4 text-gray-600 dark:text-gray-400"
+            className="h-4 w-4 text-gray-600 dark:text-gray-400"
             aria-hidden="true"
           />
         )}
@@ -54,7 +54,18 @@ export function Code(props: CodeProps) {
       <output aria-live="polite" className="sr-only">
         {copyStatus === 'success' ? 'Code copied to clipboard' : ''}
       </output>
-      <div className="overflow-x-auto">{children}</div>
+      {/* Long lines scroll sideways, and Safari lets the keyboard scroll only
+          what can take focus. */}
+      <div
+        className="overflow-x-auto"
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a fieldset is for form controls
+        role="group"
+        aria-label="Code"
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll area needs a tab stop
+        tabIndex={0}
+      >
+        {children}
+      </div>
     </pre>
   );
 }

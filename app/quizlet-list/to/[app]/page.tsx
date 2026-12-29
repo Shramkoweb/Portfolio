@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { ArticleDates } from '@/components/article-dates';
 import { InlineText } from '@/components/inline-text';
 import { InstallLinks } from '@/components/install-links';
 import { JsonLd } from '@/components/json-ld';
+import { Link } from '@/components/link';
 import { WordListConverter } from '@/components/word-list-converter';
 import { QUIZLET_APP_STORES, SITE_URL } from '@/lib/constants';
 import {
@@ -87,16 +87,16 @@ export default async function FlashcardImportPage(
           },
         ])}
       />
-      <article className="flex flex-col justify-center items-start max-w-3xl mx-auto mb-16 w-full">
-        <div className="flex justify-between w-full mb-8">
+      <article className="mx-auto mb-16 flex w-full max-w-3xl flex-col items-start justify-center">
+        <div className="mb-8 flex w-full justify-between">
           <div>
-            <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-4 text-black dark:text-white">
+            <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
               {app.heading}
             </h1>
             <ArticleDates createDate={createDate} updateDate={null} />
           </div>
         </div>
-        <div className="prose dark:prose-dark w-full max-w-none">
+        <div className="prose w-full max-w-none dark:prose-dark">
           <p>
             <InlineText text={app.intro} />
           </p>

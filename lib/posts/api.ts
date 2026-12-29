@@ -1,10 +1,10 @@
 import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'path';
+import { join } from 'node:path';
 
 import matter from 'gray-matter';
 import readingTime from 'reading-time';
 
-import { Post, PostCategory, PostMetadata } from '@/lib/types';
+import type { Post, PostMetadata } from '@/lib/types';
 import { extractMarkdownSlug } from '@/lib/utils';
 
 const POSTS_DIRECTORY = join(process.cwd(), '_posts');
@@ -77,55 +77,18 @@ export async function getPostBySlug(slug?: string): Promise<Post> {
   }
 }
 
-export async function getPosts(): Promise<Post[]> {
+export async function getPostSlugs(): Promise<string[]> {
   const fileNames = await readdir(POSTS_DIRECTORY);
-  const markdownFiles = fileNames.filter((fileName) =>
-    fileName.endsWith('.md'),
-  );
 
-  const postPromises = markdownFiles
-    .map(extractMarkdownSlug)
-    .map(getPostBySlug);
-
-  return Promise.all(postPromises);
+  return fileNames
+    .filter((fileName) => fileName.endsWith('.md'))
+    .map(extractMarkdownSlug);
 }
 
 export async function getPostsMetadata(): Promise<PostMetadata[]> {
-  const fileNames = await readdir(POSTS_DIRECTORY);
-  const markdownFiles = fileNames.filter((fileName) =>
-    fileName.endsWith('.md'),
-  );
+  const slugs = await getPostSlugs();
 
-  const metadataPromises = markdownFiles
-    .map(extractMarkdownSlug)
-    .map(getPostMetadataBySlug);
-
-  return Promise.all(metadataPromises);
-}
-
-export async function getPostSlugs() {
-  const fileNames = await readdir(POSTS_DIRECTORY);
-  const markdownFiles = fileNames.filter((fileName) =>
-    fileName.endsWith('.md'),
-  );
-
-  return markdownFiles.map(extractMarkdownSlug);
-}
-
-export async function getPostsCategories(): Promise<PostCategory[]> {
-  const posts = await getPostsMetadata();
-
-  const uniqueCategories = posts.reduce(
-    (acc: Set<PostCategory>, post: PostMetadata) => {
-      post.data.categories.forEach((category: PostCategory) => {
-        acc.add(category);
-      });
-      return acc;
-    },
-    new Set<PostCategory>(),
-  );
-
-  return [...uniqueCategories];
+  return Promise.all(slugs.map(getPostMetadataBySlug));
 }
 
 export function filterPostsByCategory(

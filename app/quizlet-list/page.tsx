@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 
 import { InstallLinks } from '@/components/install-links';
 import { JsonLd } from '@/components/json-ld';
+import { Link } from '@/components/link';
 import { StoreRating } from '@/components/store-rating';
 import { ViewTracker } from '@/components/view-tracker';
 import { MEDIA_QUERIES } from '@/lib/breakpoints';
@@ -148,8 +148,8 @@ export default function QuizletPage() {
         }}
       />
 
-      <section className="prose dark:prose-dark flex flex-col justify-center items-start max-w-3xl border-gray-200 dark:border-gray-700 mx-auto pb-16">
-        <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-4 text-black dark:text-white">
+      <section className="mx-auto prose flex max-w-3xl flex-col items-start justify-center border-gray-200 pb-16 dark:prose-dark dark:border-gray-700">
+        <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
           Save Words from Any Page for Quizlet and Anki
         </h1>
 
@@ -194,7 +194,7 @@ export default function QuizletPage() {
           alt='A Spanish reading page titled "Un domingo en el mercado" with the word "entrañable" selected, and the Quizlet QuickList popup open at the top right showing the "Spanish" list of six words, an "Add a new word..." field, a "Copy to Clipboard" button and "Export TSV", "Export CSV" and "Clear" buttons.'
           src={readingImage}
           sizes={`${MEDIA_QUERIES.md} 768px, 100vw`}
-          priority
+          preload
         />
 
         <h2>How it works</h2>
@@ -240,7 +240,6 @@ export default function QuizletPage() {
         </p>
 
         <Image
-          role="presentation"
           alt={
             'A screenshot of a webpage displaying highlighted text. A context menu is opened, with the option "Add to Quizlet QuickList" highlighted. This indicates the ability to quickly add a selected word to the Quizlet QuickList extension from a webpage.'
           }
@@ -324,7 +323,6 @@ export default function QuizletPage() {
         </p>
 
         <Image
-          role="presentation"
           alt={
             'A screenshot showing the Quizlet flashcard set creation interface. On the left, the user is creating a flashcard set titled "My first flashcard set." Each flashcard has an English term and its corresponding Spanish definition.'
           }

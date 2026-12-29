@@ -15,16 +15,29 @@ cd "$(dirname "$0")/../.."
 GIT_COMMON_DIR="$(git rev-parse --path-format=absolute --git-common-dir)"
 
 # Named volumes keep Linux node_modules, the Prisma client and the build
-# separate from the host's macOS copies in the same checkout.
+# separate from the host's macOS copies in the same checkout. The name carries
+# the checkout's path, so that two worktrees can run the suite at once; only
+# the pnpm store is shared.
+VOLUME="portfolio-visual-$(printf %s "$PWD" | git hash-object --stdin | cut -c1-12)"
+LABEL='dev.portfolio.checkout'
+
+# Volumes outlive the worktree they belong to: drop those whose path is gone.
+docker volume ls --filter "label=$LABEL" --format "{{.Name}} {{.Label \"$LABEL\"}}" |
+  while read -r name checkout; do
+    [ -d "$checkout" ] || docker volume rm "$name" >/dev/null || true
+  done
+for part in node-modules generated next; do
+  docker volume create --label "$LABEL=$PWD" "$VOLUME-$part" >/dev/null
+done
+
 exec docker run --rm --init --ipc=host --platform linux/amd64 \
   -v "$PWD":/work -w /work \
   -v "$GIT_COMMON_DIR":"$GIT_COMMON_DIR" \
-  -v portfolio-visual-node-modules:/work/node_modules \
-  -v portfolio-visual-generated:/work/generated \
-  -v portfolio-visual-next:/work/.next-visual \
+  -v "$VOLUME-node-modules":/work/node_modules \
+  -v "$VOLUME-generated":/work/generated \
+  -v "$VOLUME-next":/work/.next-visual \
   -v portfolio-visual-pnpm-store:/pnpm-store \
   -e VISUAL_DOCKER=1 \
-  -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
   -e pnpm_config_store_dir=/pnpm-store \
   "$IMAGE" bash -c '
     git config --global --add safe.directory /work

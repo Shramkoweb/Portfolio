@@ -240,7 +240,7 @@ function suspendAfter(context: AudioContext, end: number) {
   busyUntil = Math.max(busyUntil, end);
   clearTimeout(idleTimer);
   idleTimer = setTimeout(
-    () => context.suspend().catch(() => {}),
+    () => void context.suspend().catch(() => {}),
     (busyUntil - context.currentTime) * 1000 + IDLE_MS,
   );
 }

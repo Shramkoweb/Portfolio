@@ -1,9 +1,9 @@
 import Image from 'next/image';
-import Link from 'next/link';
 
 import { ArticleDates } from '@/components/article-dates';
 import { InstallLinks } from '@/components/install-links';
 import { JsonLd } from '@/components/json-ld';
+import { Link } from '@/components/link';
 import { UdemyPacingModes } from '@/components/udemy-pacing-modes';
 import { MEDIA_QUERIES } from '@/lib/breakpoints';
 import { SITE_URL, UDEMY_RESET_APP_STORES } from '@/lib/constants';
@@ -52,6 +52,7 @@ export default function UdemyTroubleshootingPage() {
           heading: HEADING,
           description: DESCRIPTION,
           createDate: CREATE_DATE,
+          updateDate: UPDATE_DATE,
           keywords: KEYWORDS,
         })}
       />
@@ -68,16 +69,16 @@ export default function UdemyTroubleshootingPage() {
           },
         ])}
       />
-      <article className="flex flex-col justify-center items-start max-w-3xl mx-auto mb-16 w-full">
-        <div className="flex justify-between w-full mb-8">
+      <article className="mx-auto mb-16 flex w-full max-w-3xl flex-col items-start justify-center">
+        <div className="mb-8 flex w-full justify-between">
           <div>
-            <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-4 text-black dark:text-white">
+            <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
               {HEADING}
             </h1>
             <ArticleDates createDate={CREATE_DATE} updateDate={UPDATE_DATE} />
           </div>
         </div>
-        <div className="prose dark:prose-dark w-full max-w-none">
+        <div className="prose w-full max-w-none dark:prose-dark">
           <p>
             <Link href={Routes.UdemyResetProgress()}>Udemy Reset Progress</Link>{' '}
             does one thing: it clicks the lecture checkboxes in the course

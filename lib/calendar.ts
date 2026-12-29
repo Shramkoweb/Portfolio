@@ -1,4 +1,4 @@
-export interface CalendarDuration {
+interface CalendarDuration {
   years: number;
   months: number;
   days: number;

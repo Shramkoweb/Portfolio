@@ -41,7 +41,7 @@ test('SEO: every sitemap page has unique prerendered metadata', async ({
     (xml) => {
       const doc = new DOMParser().parseFromString(xml, 'application/xml');
       return [...doc.querySelectorAll('loc')].map(
-        (el) => new URL(el.textContent!).pathname,
+        (el) => new URL(el.textContent).pathname,
       );
     },
     await sitemap.text(),
@@ -64,8 +64,8 @@ test('SEO: every sitemap page has unique prerendered metadata', async ({
           const doc = new DOMParser().parseFromString(html, 'text/html');
           const tags: Record<string, string[]> = {};
           for (const el of doc.head.querySelectorAll('meta')) {
-            const key = el.getAttribute('name') || el.getAttribute('property');
-            if (key) (tags[key] ??= []).push(el.getAttribute('content') || '');
+            const key = el.getAttribute('name') ?? el.getAttribute('property');
+            if (key) (tags[key] ??= []).push(el.getAttribute('content') ?? '');
           }
           return {
             path,
@@ -77,7 +77,7 @@ test('SEO: every sitemap page has unique prerendered metadata', async ({
             // Crawlers read JSON-LD from <body> as well as <head>.
             schemas: [
               ...doc.querySelectorAll('script[type="application/ld+json"]'),
-            ].map((el) => JSON.parse(el.textContent!)),
+            ].map((el) => JSON.parse(el.textContent)),
           };
         }),
       pages,
@@ -90,7 +90,7 @@ test('SEO: every sitemap page has unique prerendered metadata', async ({
       ]);
       for (const key of singletonTags) {
         expect(tags[key], `${path}: ${key}`).toHaveLength(1);
-        expect(tags[key][0], `${path}: empty ${key}`).not.toBe('');
+        expect(tags[key]![0], `${path}: empty ${key}`).not.toBe('');
       }
       expect(tags['twitter:title']).toEqual(tags['og:title']);
       expect(tags['twitter:description']).toEqual(tags['og:description']);
@@ -98,7 +98,7 @@ test('SEO: every sitemap page has unique prerendered metadata', async ({
       expect(tags['twitter:image:alt']).toEqual(tags['og:image:alt']);
       expect(tags['og:url']).toEqual(canonical);
       if (path !== '/')
-        expect(tags['og:title'][0]).not.toBe(
+        expect(tags['og:title']![0]).not.toBe(
           'Serhii Shramko – Developer, writer, creator.',
         );
 
@@ -110,10 +110,10 @@ test('SEO: every sitemap page has unique prerendered metadata', async ({
         expect(tags['og:description']).toEqual([data.description]);
         expect(tags['og:type']).toEqual(['article']);
         expect(tags['article:published_time']).toHaveLength(1);
-        expect(new Date(tags['article:published_time'][0]).toUTCString()).toBe(
-          new Date(data.createDate).toUTCString(),
-        );
-        const image = new URL(tags['og:image'][0]);
+        expect(
+          new Date(tags['article:published_time']![0]!).toUTCString(),
+        ).toBe(new Date(data.createDate).toUTCString());
+        const image = new URL(tags['og:image']![0]!);
         expect(image.origin).toBe(origin);
         expect(image.pathname).toBe('/og');
         expect(image.searchParams.get('title')).toBe(data.heading);
@@ -257,9 +257,9 @@ test('SEO: feed thumbnails and favicon are publicly served', async ({
         error: doc.querySelector('parsererror')?.textContent,
         logo: doc.querySelector('channel > image > url')?.textContent,
         items: [...doc.querySelectorAll('item')].map((item) => ({
-          link: item.querySelector('link')!.textContent!,
-          guid: item.querySelector('guid')!.textContent!,
-          date: item.querySelector('pubDate')!.textContent!,
+          link: item.querySelector('link')!.textContent,
+          guid: item.querySelector('guid')!.textContent,
+          date: item.querySelector('pubDate')!.textContent,
           image: item
             .getElementsByTagNameNS(
               'http://search.yahoo.com/mrss/',
@@ -284,10 +284,8 @@ test('SEO: feed thumbnails and favicon are publicly served', async ({
       `${origin}/og?title=${encodeURIComponent(data.heading)}`,
     );
   }
-  const image = await request.get(
-    new URL(parsed.items[0].image!).pathname +
-      new URL(parsed.items[0].image!).search,
-  );
+  const thumbnail = new URL(parsed.items[0]!.image!);
+  const image = await request.get(thumbnail.pathname + thumbnail.search);
   expect(image.status()).toBe(200);
   expect(image.headers()['content-type']).toContain('image/png');
   expect((await image.body()).readUInt32BE(16)).toBe(1200);
@@ -354,7 +352,7 @@ test('SEO: posts and snippets have Markdown twins', async ({
     ['text/html, text/markdown;q=0.1', 'text/html; charset=utf-8'],
     ['xtext/markdown', 'text/html; charset=utf-8'],
     ['text/markdownx', 'text/html; charset=utf-8'],
-  ]) {
+  ] as const) {
     const response = await request.get('/blog/react-useref', {
       headers: { accept },
     });

@@ -1,4 +1,4 @@
-export interface WordCard {
+interface WordCard {
   term: string;
   definition: string;
 }

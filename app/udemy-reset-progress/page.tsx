@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 
 import { InstallLinks } from '@/components/install-links';
 import { JsonLd } from '@/components/json-ld';
+import { Link } from '@/components/link';
+import { LoopingVideo } from '@/components/looping-video';
 import { StoreRating } from '@/components/store-rating';
 import { UdemyPacingModes } from '@/components/udemy-pacing-modes';
 import { ViewTracker } from '@/components/view-tracker';
@@ -155,8 +156,8 @@ export default function UdemyResetProgressPage() {
         }}
       />
 
-      <section className="prose dark:prose-dark flex flex-col justify-center items-start max-w-3xl border-gray-200 dark:border-gray-700 mx-auto pb-16">
-        <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-4 text-black dark:text-white">
+      <section className="mx-auto prose flex max-w-3xl flex-col items-start justify-center border-gray-200 pb-16 dark:prose-dark dark:border-gray-700">
+        <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
           How to Reset Udemy Course Progress
         </h1>
 
@@ -196,19 +197,14 @@ export default function UdemyResetProgressPage() {
           campaign="udemy-reset-progress"
         />
 
-        <video
-          loop
-          autoPlay
-          muted
-          playsInline
+        <LoopingVideo
+          src="/static/images/udemy-progress-reset/video.mp4"
+          poster="/static/images/udemy-progress-reset/video-poster.webp"
+          width={1664}
+          height={1080}
           aria-label="Demo of Udemy Reset Progress extension resetting a course"
-          className="mb-6 mx-auto mt-10"
-        >
-          <source
-            src="/static/images/udemy-progress-reset/video.mp4"
-            type="video/mp4"
-          />
-        </video>
+          className="mx-auto mt-10 mb-6"
+        />
 
         <h2>How it works</h2>
 

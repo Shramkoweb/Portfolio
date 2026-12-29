@@ -1,7 +1,10 @@
 /** @jest-environment node */
+import { captureRequestError } from '@sentry/nextjs';
 import { NextRequest } from 'next/server';
 
 import { apiRoute, json } from '@/lib/api/route';
+
+jest.mock('@sentry/nextjs');
 
 const JSON_TYPE = { 'content-type': 'application/json' };
 
@@ -65,7 +68,7 @@ describe('apiRoute request body', () => {
   ])(
     'answers %i %s without calling the handler',
     async (status, message, body, headers) => {
-      const response = await post(body, headers as Record<string, string>);
+      const response = await post(body, headers);
 
       expect(response.status).toBe(status);
       expect(await response.text()).toBe(message);
@@ -116,5 +119,41 @@ describe('apiRoute conditional requests', () => {
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual({ a: 1 });
     }
+  });
+});
+
+describe('apiRoute errors', () => {
+  it('reports what the handler throws and answers with a 500', async () => {
+    const error = new Error('DB down');
+    const response = await apiRoute(() => Promise.reject(error), {
+      errorHeaders: { 'Cache-Control': 'no-store' },
+    })(
+      new NextRequest('https://shramko.dev/api/test?a=1', {
+        headers: { 'user-agent': 'jest' },
+      }),
+      undefined,
+    );
+
+    expect(response.status).toBe(500);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(await response.json()).toEqual({
+      error: { message: 'Internal Server Error' },
+    });
+    expect(captureRequestError).toHaveBeenCalledTimes(1);
+    expect(captureRequestError).toHaveBeenCalledWith(
+      error,
+      {
+        path: '/api/test?a=1',
+        method: 'GET',
+        headers: { 'user-agent': 'jest' },
+      },
+      expect.objectContaining({ routePath: '/api/test', routeType: 'route' }),
+    );
+  });
+
+  it('does not report a response the handler chose to send', async () => {
+    await send(() => json({}, { status: 404 }));
+
+    expect(captureRequestError).not.toHaveBeenCalled();
   });
 });

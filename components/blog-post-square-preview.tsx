@@ -1,8 +1,8 @@
 import clsx from 'clsx';
 import { Eye } from 'lucide-react';
-import Link from 'next/link';
 
 import { Badge } from '@/components/badge';
+import { Link } from '@/components/link';
 import { formatViewCount } from '@/lib/views';
 
 interface BlogPostPreviewProps {
@@ -33,9 +33,9 @@ export function BlogPostSquarePreview(props: BlogPostPreviewProps) {
         classNames,
       )}
     >
-      <div className="flex flex-col justify-between h-full bg-white dark:bg-gray-900 rounded p-4">
-        <div className="flex items-start justify-between gap-2 mb-4 sm:mb-6">
-          <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 tracking-tight">
+      <div className="flex h-full flex-col justify-between rounded bg-white p-4 dark:bg-gray-900">
+        <div className="mb-4 flex items-start justify-between gap-2 sm:mb-6">
+          <h3 className="text-lg font-medium tracking-tight text-gray-900 dark:text-gray-100">
             {heading}
           </h3>
           {isNew && <Badge label="New" />}

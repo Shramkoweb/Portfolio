@@ -1,8 +1,7 @@
 /** @jest-environment node */
-import { PostCategory, PostMetadata } from '@/lib/types';
+import { PostCategory, type PostMetadata } from '@/lib/types';
 
 import { GET } from '../../app/api/feed/route';
-import { createRequest } from '../helpers/api-mocks';
 
 const mockGetPostsMetadata = jest.fn();
 
@@ -32,7 +31,7 @@ function post(
 }
 
 async function requestFeed() {
-  const response = await GET(createRequest('/api/feed'), undefined);
+  const response = await GET();
   return {
     status: response.status,
     headers: response.headers,
