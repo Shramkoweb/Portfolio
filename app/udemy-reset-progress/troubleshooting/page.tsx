@@ -52,6 +52,7 @@ export default function UdemyTroubleshootingPage() {
           heading: HEADING,
           description: DESCRIPTION,
           createDate: CREATE_DATE,
+          updateDate: UPDATE_DATE,
           keywords: KEYWORDS,
         })}
       />

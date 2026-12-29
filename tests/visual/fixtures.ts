@@ -81,7 +81,7 @@ export const test = base.extend<Options & { api: MockApi }>({
       const apiState = api.state;
 
       if (
-        !/^\/api\/(views(?:\/[^/]+)?|dashboard|github|reactions\/[^/]+)$/.test(
+        !/^\/api\/(views(?:\/[^/]+)?|dashboard|reactions\/[^/]+)$/.test(
           url.pathname,
         )
       ) {

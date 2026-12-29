@@ -13,6 +13,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
+          persist-credentials: false
       # main takes squash merges, so the deployed commit holds the whole change.
       # The key must match public/<key>.txt. A project page is matched by its
       # own file or by its Markdown copy, which is updated with it and is the

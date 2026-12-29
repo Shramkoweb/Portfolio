@@ -12,6 +12,8 @@ import { createContext, createRequest } from '../helpers/api-mocks';
 jest.mock('@/lib/github');
 
 const slug = 'react-useref';
+// Writes are accepted only from a page of the site.
+const fromPage = { 'sec-fetch-site': 'same-origin' };
 
 async function body(response: Promise<Response>) {
   const { status } = await response;
@@ -25,7 +27,7 @@ const getViews = (of = slug) =>
 const addView = (of = slug) =>
   body(
     views.POST(
-      createRequest(`/api/views/${of}`, { method: 'POST' }),
+      createRequest(`/api/views/${of}`, { method: 'POST', headers: fromPage }),
       createContext({ slug: of }),
     ),
   );
@@ -41,7 +43,7 @@ const react = (type: string, of = slug) =>
     reactions.POST(
       createRequest(`/api/reactions/${of}`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { ...fromPage, 'content-type': 'application/json' },
         body: JSON.stringify({ type }),
       }),
       createContext({ slug: of }),
