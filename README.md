@@ -73,7 +73,8 @@ Sentry variables only matter for production builds.
 
 | Path            | Purpose                                                       |
 | --------------- | ------------------------------------------------------------- |
-| `pages/`        | Routes and API endpoints (`pages/api/`)                       |
+| `app/api/`      | API endpoints (Route Handlers)                                |
+| `pages/`        | Page routes                                                   |
 | `components/`   | Shared React components, with unit tests alongside them       |
 | `lib/`          | Utilities, JSON-LD schema, GitHub/feed helpers, bot blocklist |
 | `_posts/`       | Blog post MDX sources                                         |
@@ -113,7 +114,7 @@ Unit tests sit next to the code they cover (`components/**/*.test.tsx`, `lib/**/
 page-level and API-route tests live in `__tests__/`.
 
 Coverage is collected on every run, scoped by `collectCoverageFrom` in `jest.config.js` to
-the logic layer — `lib/`, `pages/api/` and `middleware.ts`. Presentational pages and
+the logic layer — `lib/`, `app/api/` and `middleware.ts`. Presentational pages and
 components render in the test suite but are not counted, so the number reports how well the
 logic is exercised rather than how much JSX was touched. Jest exits non-zero when coverage
 on that scope drops below the thresholds set in `jest.config.js`.

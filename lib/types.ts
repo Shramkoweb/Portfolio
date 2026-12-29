@@ -2,6 +2,10 @@ export type Views = {
   total: number;
 };
 
+export type AllViewsResponse = {
+  views: Record<string, number>;
+};
+
 export type DashboardData = {
   totalViews: number;
   stars: number;
