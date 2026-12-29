@@ -1,12 +1,10 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-
 import type { Metadata } from 'next';
 
 import AboutPage, { metadata as aboutMetadata } from '@/app/about/page';
 import { metadata as blogMetadata } from '@/app/blog/page';
 import { metadata as snippetsMetadata } from '@/app/snippets/page';
 import { SITE_URL } from '@/lib/constants';
+import { renderLlms } from '@/lib/llms';
 import { elementToMarkdown } from '@/lib/markdown/element-to-markdown';
 import {
   escapeLabel,
@@ -71,7 +69,7 @@ async function renderAbout(): Promise<string> {
 const PAGES: Record<string, { path: string; render: () => Promise<string> }> = {
   home: {
     path: '/',
-    render: () => readFile(join(process.cwd(), 'public/llms.txt'), 'utf8'),
+    render: renderLlms,
   },
   about: { path: '/about', render: renderAbout },
   blog: { path: '/blog', render: renderBlog },

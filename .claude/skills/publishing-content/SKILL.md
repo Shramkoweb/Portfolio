@@ -10,9 +10,7 @@ A post is `_posts/<slug>.md`, a snippet `_snippets/<slug>.md`. The file name is 
 ## Publish
 
 1. Copy the frontmatter from a recent file of the same kind.
-2. Add the entry to `public/llms.txt` and `public/llms-full.txt`; the tests below print the exact line. No post counts.
-3. In `llms-full.txt` pick the matching topic section and write the `Keywords:` line below the entry: search phrases the post answers, not a copy of the frontmatter `keywords`.
-4. A post with `featured: true` that is newer than the other featured ones becomes the first card on the home page and changes the `featured-card*.png` baselines. Only the Docker suite notices: run `pnpm test:visual:update visual.spec.ts --grep 'featured card'` and commit the images.
+2. A post with `featured: true` that is newer than the other featured ones becomes the first card on the home page and changes the `featured-card*.png` baselines. Only the Docker suite notices: run `pnpm test:visual:update visual.spec.ts --grep 'featured card'` and commit the images.
 
 ## Update
 
@@ -26,7 +24,7 @@ Add a permanent redirect in `next.config.js`: nothing fails without it. View and
 ## Check
 
 ```bash
-pnpm test __tests__/publishing.test.ts __tests__/llms.test.ts __tests__/content.test.ts
+pnpm test __tests__/publishing.test.ts __tests__/content.test.ts
 pnpm verify:full
 ```
 

@@ -1,9 +1,8 @@
 /**
  * @jest-environment node
  */
-import { readFileSync } from 'node:fs';
-
 import { metadata as aboutMetadata } from '@/app/about/page';
+import { renderLlms } from '@/lib/llms';
 import { getPostSlugs, getPostsMetadata } from '@/lib/posts/api';
 import { getSnippetSlugs } from '@/lib/snippets/api';
 
@@ -64,7 +63,7 @@ describe('API /api/markdown/[...path]', () => {
     const { headers, body } = await get('home');
 
     expect(headers.link).toBe('<https://shramko.dev/>; rel="canonical"');
-    expect(body).toBe(readFileSync('public/llms.txt', 'utf8'));
+    expect(body).toBe(await renderLlms());
   });
 
   it('lists every post by year, newest first, with Markdown links', async () => {

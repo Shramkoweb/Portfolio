@@ -54,7 +54,7 @@ describe('IndexNow submission', () => {
         'app/page.tsx',
         'app/quizlet-list/to/[app]/page.tsx',
         'lib/flashcard-apps.ts',
-        'public/llms.txt',
+        'public/robots.txt',
         'public/static/images/quizlet-list/og-quizlet.jpg',
       ]),
     ).toEqual([]);

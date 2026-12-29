@@ -6,7 +6,6 @@ paths:
   - 'lib/flashcard-apps.ts'
   - 'components/udemy-pacing-modes.tsx'
   - 'public/**/*.md'
-  - 'public/llms*.txt'
   - 'public/static/images/**'
 ---
 
