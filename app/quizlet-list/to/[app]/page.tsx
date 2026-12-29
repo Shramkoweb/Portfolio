@@ -1,17 +1,11 @@
-import { ParsedUrlQuery } from 'querystring';
-
-import {
-  GetStaticPathsResult,
-  GetStaticPropsContext,
-  GetStaticPropsResult,
-} from 'next';
-import Head from 'next/head';
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 
 import { ArticleDates } from '@/components/article-dates';
-import { ArticleMeta } from '@/components/article-meta';
 import { InlineText } from '@/components/inline-text';
 import { InstallLinks } from '@/components/install-links';
+import { JsonLd } from '@/components/json-ld';
 import { WordListConverter } from '@/components/word-list-converter';
 import { QUIZLET_APP_STORES, SITE_URL } from '@/lib/constants';
 import {
@@ -21,76 +15,78 @@ import {
 } from '@/lib/flashcard-apps';
 import { formatPostDate, parsePostDate } from '@/lib/posts/utils';
 import { Routes } from '@/lib/routes';
-import {
-  generateBreadcrumbSchema,
-  generateGuideSchema,
-  serializeJsonLd,
-} from '@/lib/schema';
-import type { ImportFormat } from '@/lib/word-list';
-
-interface Params extends ParsedUrlQuery {
-  app: string;
-}
+import { generateBreadcrumbSchema, generateGuideSchema } from '@/lib/schema';
+import { buildMetadata, getSocialImage } from '@/lib/seo';
 
 interface FlashcardImportPageProps {
-  slug: ImportFormat;
+  params: Promise<{ app: string }>;
 }
 
-function FlashcardImportPage(props: FlashcardImportPageProps) {
-  const app = FLASHCARD_APPS[props.slug];
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return FLASHCARD_APP_SLUGS.map((app) => ({ app }));
+}
+
+async function getGuide({ params }: FlashcardImportPageProps) {
+  const { app: slug } = await params;
+
+  if (!isFlashcardAppSlug(slug)) {
+    notFound();
+  }
+
+  const app = FLASHCARD_APPS[slug];
+
+  return { app, createDate: parsePostDate(app.checkedAt) ?? 0 };
+}
+
+export async function generateMetadata(
+  props: FlashcardImportPageProps,
+): Promise<Metadata> {
+  const { app, createDate } = await getGuide(props);
+
+  return buildMetadata({
+    title: app.title,
+    description: app.description,
+    path: Routes.FlashcardImport(app.slug),
+    image: getSocialImage(app.heading),
+    keywords: app.keywords.join(', '),
+    markdown: true,
+    article: { publishedTime: createDate, modifiedTime: null },
+  });
+}
+
+export default async function FlashcardImportPage(
+  props: FlashcardImportPageProps,
+) {
+  const { app, createDate } = await getGuide(props);
   const otherApps = FLASHCARD_APP_SLUGS.filter((slug) => slug !== app.slug);
-  const createDate = parsePostDate(app.checkedAt) ?? 0;
   const brands = app.name === 'Quizlet' ? 'Quizlet' : `Quizlet or ${app.name}`;
 
   return (
     <>
-      <ArticleMeta
-        title={app.title}
-        heading={app.heading}
-        description={app.description}
-        createDate={createDate}
-        updateDate={null}
-        keywords={app.keywords}
+      <JsonLd
+        data={generateGuideSchema({
+          path: Routes.FlashcardImport(app.slug),
+          heading: app.heading,
+          description: app.description,
+          createDate,
+          keywords: app.keywords,
+        })}
       />
-      <Head>
-        <link
-          rel="alternate"
-          type="text/markdown"
-          href={`https://shramko.dev/quizlet-list/to/${app.slug}.md`}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(
-              generateGuideSchema({
-                path: Routes.FlashcardImport(app.slug),
-                heading: app.heading,
-                description: app.description,
-                createDate,
-                keywords: app.keywords,
-              }),
-            ),
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(
-              generateBreadcrumbSchema([
-                { name: 'Home', url: SITE_URL },
-                {
-                  name: 'Quizlet QuickList',
-                  url: `${SITE_URL}${Routes.QuizletList()}`,
-                },
-                {
-                  name: app.heading,
-                  url: `${SITE_URL}${Routes.FlashcardImport(app.slug)}`,
-                },
-              ]),
-            ),
-          }}
-        />
-      </Head>
+      <JsonLd
+        data={generateBreadcrumbSchema([
+          { name: 'Home', url: SITE_URL },
+          {
+            name: 'Quizlet QuickList',
+            url: `${SITE_URL}${Routes.QuizletList()}`,
+          },
+          {
+            name: app.heading,
+            url: `${SITE_URL}${Routes.FlashcardImport(app.slug)}`,
+          },
+        ])}
+      />
       <article className="flex flex-col justify-center items-start max-w-3xl mx-auto mb-16 w-full">
         <div className="flex justify-between w-full mb-8">
           <div>
@@ -175,26 +171,3 @@ function FlashcardImportPage(props: FlashcardImportPageProps) {
     </>
   );
 }
-
-export async function getStaticProps({
-  params,
-}: GetStaticPropsContext<Params>): Promise<
-  GetStaticPropsResult<FlashcardImportPageProps>
-> {
-  const slug = params?.app;
-
-  if (!isFlashcardAppSlug(slug)) {
-    return { notFound: true };
-  }
-
-  return { props: { slug } };
-}
-
-export async function getStaticPaths(): Promise<GetStaticPathsResult<Params>> {
-  return {
-    paths: FLASHCARD_APP_SLUGS.map((app) => ({ params: { app } })),
-    fallback: false,
-  };
-}
-
-export default FlashcardImportPage;

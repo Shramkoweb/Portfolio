@@ -1,17 +1,13 @@
-import Head from 'next/head';
 import Link from 'next/link';
 
 import { ArticleDates } from '@/components/article-dates';
-import { ArticleMeta } from '@/components/article-meta';
 import { InstallLinks } from '@/components/install-links';
+import { JsonLd } from '@/components/json-ld';
 import { QUIZLET_APP_STORES, SITE_URL } from '@/lib/constants';
 import { parsePostDate } from '@/lib/posts/utils';
 import { Routes } from '@/lib/routes';
-import {
-  generateBreadcrumbSchema,
-  generateGuideSchema,
-  serializeJsonLd,
-} from '@/lib/schema';
+import { generateBreadcrumbSchema, generateGuideSchema } from '@/lib/schema';
+import { buildMetadata, getSocialImage } from '@/lib/seo';
 
 const QUIZLET_IMPORT_HELP =
   'https://help.quizlet.com/hc/en-us/articles/360029977151-Creating-sets-by-importing-content';
@@ -30,6 +26,16 @@ const KEYWORDS = [
   'quizlet import format',
   'quizlet export csv',
 ];
+
+export const metadata = buildMetadata({
+  title: 'Quizlet Import CSV: How to Get a CSV File into Quizlet',
+  description: DESCRIPTION,
+  path: Routes.QuizletImportCsv(),
+  image: getSocialImage(HEADING),
+  keywords: KEYWORDS.join(', '),
+  markdown: true,
+  article: { publishedTime: CREATE_DATE, modifiedTime: null },
+});
 
 const FAQ = [
   {
@@ -54,70 +60,42 @@ const FAQ = [
   },
 ];
 
-function QuizletImportCsvPage() {
+export default function QuizletImportCsvPage() {
   return (
     <>
-      <ArticleMeta
-        title="Quizlet Import CSV: How to Get a CSV File into Quizlet"
-        heading={HEADING}
-        description={DESCRIPTION}
-        createDate={CREATE_DATE}
-        updateDate={null}
-        keywords={KEYWORDS}
+      <JsonLd
+        data={generateGuideSchema({
+          path: Routes.QuizletImportCsv(),
+          heading: HEADING,
+          description: DESCRIPTION,
+          createDate: CREATE_DATE,
+          keywords: KEYWORDS,
+        })}
       />
-      <Head>
-        <link
-          rel="alternate"
-          type="text/markdown"
-          href="https://shramko.dev/quizlet-list/quizlet-import-csv.md"
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(
-              generateGuideSchema({
-                path: Routes.QuizletImportCsv(),
-                heading: HEADING,
-                description: DESCRIPTION,
-                createDate: CREATE_DATE,
-                keywords: KEYWORDS,
-              }),
-            ),
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(
-              generateBreadcrumbSchema([
-                { name: 'Home', url: SITE_URL },
-                {
-                  name: 'Quizlet QuickList',
-                  url: `${SITE_URL}${Routes.QuizletList()}`,
-                },
-                {
-                  name: 'Import a CSV into Quizlet',
-                  url: `${SITE_URL}${Routes.QuizletImportCsv()}`,
-                },
-              ]),
-            ),
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd({
-              '@context': 'https://schema.org',
-              '@type': 'FAQPage',
-              mainEntity: FAQ.map((item) => ({
-                '@type': 'Question',
-                name: item.question,
-                acceptedAnswer: { '@type': 'Answer', text: item.answer },
-              })),
-            }),
-          }}
-        />
-      </Head>
+      <JsonLd
+        data={generateBreadcrumbSchema([
+          { name: 'Home', url: SITE_URL },
+          {
+            name: 'Quizlet QuickList',
+            url: `${SITE_URL}${Routes.QuizletList()}`,
+          },
+          {
+            name: 'Import a CSV into Quizlet',
+            url: `${SITE_URL}${Routes.QuizletImportCsv()}`,
+          },
+        ])}
+      />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: FAQ.map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: { '@type': 'Answer', text: item.answer },
+          })),
+        }}
+      />
       <article className="flex flex-col justify-center items-start max-w-3xl mx-auto mb-16 w-full">
         <div className="flex justify-between w-full mb-8">
           <div>
@@ -320,5 +298,3 @@ function QuizletImportCsvPage() {
     </>
   );
 }
-
-export default QuizletImportCsvPage;

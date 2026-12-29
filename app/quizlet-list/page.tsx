@@ -1,11 +1,11 @@
-import Head from 'next/head';
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect } from 'react';
 
 import { InstallLinks } from '@/components/install-links';
-import { PageMeta } from '@/components/page-meta';
+import { JsonLd } from '@/components/json-ld';
 import { StoreRating } from '@/components/store-rating';
+import { ViewTracker } from '@/components/view-tracker';
 import { MEDIA_QUERIES } from '@/lib/breakpoints';
 import {
   QUIZLET_APP_OG_IMAGE,
@@ -15,9 +15,9 @@ import {
 } from '@/lib/constants';
 import { FLASHCARD_APP_SLUGS, FLASHCARD_APPS } from '@/lib/flashcard-apps';
 import { Routes } from '@/lib/routes';
-import { generateAggregateRatingSchema, serializeJsonLd } from '@/lib/schema';
+import { generateAggregateRatingSchema } from '@/lib/schema';
+import { buildMetadata } from '@/lib/seo';
 import { withStoreUtm } from '@/lib/store-links';
-import { registerView, whenVisible } from '@/lib/views';
 
 import secondImage from '../../public/static/images/quizlet-list/quizlet-quicklist-2.png';
 import fourthImage from '../../public/static/images/quizlet-list/quizlet-quicklist-4.png';
@@ -27,146 +27,126 @@ import readingImage from '../../public/static/images/quizlet-list/quizlet-quickl
 
 const storeLink = (url: string) => withStoreUtm(url, 'landing', 'quizlet-list');
 
-function QuizletPage() {
-  useEffect(
-    () =>
-      whenVisible(() => {
-        void registerView('quizlet-page');
-      }),
-    [],
-  );
+export const metadata: Metadata = {
+  ...buildMetadata({
+    title: 'Quizlet QuickList: Save Words for Quizlet and Anki',
+    description:
+      'Free browser extension: select a word on any page and right-click to save it to a list. Copy the list into Quizlet, or export a TSV or CSV file for Anki, Google Sheets or Excel.',
+    path: Routes.QuizletList(),
+    socialDescription:
+      'Save unfamiliar words from any page in one click, then copy them into Quizlet or export them for Anki.',
+    image: {
+      url: QUIZLET_APP_OG_IMAGE,
+      width: 880,
+      height: 560,
+      type: 'image/jpeg',
+      alt: 'Quizlet QuickList browser extension',
+    },
+    keywords:
+      'Quizlet QuickList, save words for Quizlet, Quizlet extension, Anki, Chrome extension, Firefox extension, vocabulary list, study word list, language learning tool, export to Quizlet, export to Anki',
+    markdown: true,
+  }),
+  authors: [{ name: 'Serhii Shramko' }],
+};
 
+export default function QuizletPage() {
   return (
     <>
-      <PageMeta
-        title="Quizlet QuickList: Save Words for Quizlet and Anki"
-        description="Free browser extension: select a word on any page and right-click to save it to a list. Copy the list into Quizlet, or export a TSV or CSV file for Anki, Google Sheets or Excel."
-        socialDescription="Save unfamiliar words from any page in one click, then copy them into Quizlet or export them for Anki."
-        image={{
-          url: QUIZLET_APP_OG_IMAGE,
-          width: 880,
-          height: 560,
-          type: 'image/jpeg',
-          alt: 'Quizlet QuickList browser extension',
+      <ViewTracker slug="quizlet-page" />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'SoftwareApplication',
+          name: 'Quizlet QuickList',
+          description:
+            'A browser extension that saves selected words into lists and exports them for Quizlet, Anki or a spreadsheet.',
+          url: 'https://shramko.dev/quizlet-list',
+          image: QUIZLET_APP_OG_IMAGE,
+          screenshot: [
+            `${SITE_URL}/static/images/quizlet-list/quizlet-quicklist-reading.png`,
+            `${SITE_URL}/static/images/quizlet-list/quizlet-quicklist-popup.png`,
+            `${SITE_URL}/static/images/quizlet-list/quizlet-quicklist-lists.png`,
+          ],
+          featureList: [
+            'Save a selected word from any page with the right-click menu',
+            'Several named word lists',
+            'Skips words that are already on the list',
+            'Word count on the toolbar icon',
+            'Copy a list to the clipboard, one word per line',
+            'Export a list as a TSV or CSV file',
+            'Lists stay in the browser, with no account and no server',
+          ],
+          author: {
+            '@type': 'Person',
+            '@id': 'https://shramko.dev/#person',
+            name: 'Serhii Shramko',
+            url: 'https://shramko.dev/about',
+          },
+          aggregateRating: generateAggregateRatingSchema(QUIZLET_APP_RATING),
+          operatingSystem: 'Chrome, Firefox, Edge',
+          applicationCategory: ['BrowserApplication', 'EducationalApplication'],
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: 'USD',
+            price: '0.00',
+            availability: 'https://schema.org/InStock',
+            url: QUIZLET_APP_STORES.chrome,
+          },
+          downloadUrl: [
+            QUIZLET_APP_STORES.chrome,
+            QUIZLET_APP_STORES.firefox,
+            QUIZLET_APP_STORES.edge,
+          ],
         }}
       />
-      <Head>
-        <link
-          rel="alternate"
-          type="text/markdown"
-          href="https://shramko.dev/quizlet-list.md"
-        />
-        <meta
-          name="keywords"
-          key="keywords"
-          content="Quizlet QuickList, save words for Quizlet, Quizlet extension, Anki, Chrome extension, Firefox extension, vocabulary list, study word list, language learning tool, export to Quizlet, export to Anki"
-        />
-        <meta name="author" key="author" content="Serhii Shramko" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd({
-              '@context': 'https://schema.org',
-              '@type': 'SoftwareApplication',
-              name: 'Quizlet QuickList',
-              description:
-                'A browser extension that saves selected words into lists and exports them for Quizlet, Anki or a spreadsheet.',
-              url: 'https://shramko.dev/quizlet-list',
-              image: QUIZLET_APP_OG_IMAGE,
-              screenshot: [
-                `${SITE_URL}/static/images/quizlet-list/quizlet-quicklist-reading.png`,
-                `${SITE_URL}/static/images/quizlet-list/quizlet-quicklist-popup.png`,
-                `${SITE_URL}/static/images/quizlet-list/quizlet-quicklist-lists.png`,
-              ],
-              featureList: [
-                'Save a selected word from any page with the right-click menu',
-                'Several named word lists',
-                'Skips words that are already on the list',
-                'Word count on the toolbar icon',
-                'Copy a list to the clipboard, one word per line',
-                'Export a list as a TSV or CSV file',
-                'Lists stay in the browser, with no account and no server',
-              ],
-              author: {
-                '@type': 'Person',
-                '@id': 'https://shramko.dev/#person',
-                name: 'Serhii Shramko',
-                url: 'https://shramko.dev/about',
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'Is Quizlet QuickList free?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Yes, it is free to use.',
               },
-              aggregateRating:
-                generateAggregateRatingSchema(QUIZLET_APP_RATING),
-              operatingSystem: 'Chrome, Firefox, Edge',
-              applicationCategory: [
-                'BrowserApplication',
-                'EducationalApplication',
-              ],
-              offers: {
-                '@type': 'Offer',
-                priceCurrency: 'USD',
-                price: '0.00',
-                availability: 'https://schema.org/InStock',
-                url: QUIZLET_APP_STORES.chrome,
+            },
+            {
+              '@type': 'Question',
+              name: 'Do I need a Quizlet account to use Quizlet QuickList?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'No. The extension works without any account, and you can paste the list into Quizlet whenever you want flashcards.',
               },
-              downloadUrl: [
-                QUIZLET_APP_STORES.chrome,
-                QUIZLET_APP_STORES.firefox,
-                QUIZLET_APP_STORES.edge,
-              ],
-            }),
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd({
-              '@context': 'https://schema.org',
-              '@type': 'FAQPage',
-              mainEntity: [
-                {
-                  '@type': 'Question',
-                  name: 'Is Quizlet QuickList free?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'Yes, it is free to use.',
-                  },
-                },
-                {
-                  '@type': 'Question',
-                  name: 'Do I need a Quizlet account to use Quizlet QuickList?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'No. The extension works without any account, and you can paste the list into Quizlet whenever you want flashcards.',
-                  },
-                },
-                {
-                  '@type': 'Question',
-                  name: 'Does Quizlet QuickList save the meaning of a word?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'No. It saves the word itself. Add the meanings in your flashcard app, or in the free formatters for Quizlet, Anki and RemNote on this site.',
-                  },
-                },
-                {
-                  '@type': 'Question',
-                  name: 'Can I use Quizlet QuickList on any website?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'Yes. As long as you can highlight the text, you can add words to your list.',
-                  },
-                },
-                {
-                  '@type': 'Question',
-                  name: 'Is Quizlet QuickList made by Quizlet?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'No. It is an independent extension I built, and it is not affiliated with or endorsed by Quizlet. Quizlet does not make a browser extension of its own, and the Quizlet extensions in the Chrome Web Store come from other developers.',
-                  },
-                },
-              ],
-            }),
-          }}
-        />
-      </Head>
+            },
+            {
+              '@type': 'Question',
+              name: 'Does Quizlet QuickList save the meaning of a word?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'No. It saves the word itself. Add the meanings in your flashcard app, or in the free formatters for Quizlet, Anki and RemNote on this site.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Can I use Quizlet QuickList on any website?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Yes. As long as you can highlight the text, you can add words to your list.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Is Quizlet QuickList made by Quizlet?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'No. It is an independent extension I built, and it is not affiliated with or endorsed by Quizlet. Quizlet does not make a browser extension of its own, and the Quizlet extensions in the Chrome Web Store come from other developers.',
+              },
+            },
+          ],
+        }}
+      />
 
       <section className="prose dark:prose-dark flex flex-col justify-center items-start max-w-3xl border-gray-200 dark:border-gray-700 mx-auto pb-16">
         <h1 className="font-bold text-3xl md:text-5xl tracking-tight mb-4 text-black dark:text-white">
@@ -490,5 +470,3 @@ function QuizletPage() {
     </>
   );
 }
-
-export default QuizletPage;

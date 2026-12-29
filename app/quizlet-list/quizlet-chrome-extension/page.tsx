@@ -1,10 +1,9 @@
-import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
 
 import { ArticleDates } from '@/components/article-dates';
-import { ArticleMeta } from '@/components/article-meta';
 import { InstallLinks } from '@/components/install-links';
+import { JsonLd } from '@/components/json-ld';
 import { MEDIA_QUERIES } from '@/lib/breakpoints';
 import {
   QUIZLET_APP_RATING,
@@ -13,13 +12,10 @@ import {
 } from '@/lib/constants';
 import { parsePostDate } from '@/lib/posts/utils';
 import { Routes } from '@/lib/routes';
-import {
-  generateBreadcrumbSchema,
-  generateGuideSchema,
-  serializeJsonLd,
-} from '@/lib/schema';
+import { generateBreadcrumbSchema, generateGuideSchema } from '@/lib/schema';
+import { buildMetadata, getSocialImage } from '@/lib/seo';
 
-import readingImage from '../../public/static/images/quizlet-list/quizlet-quicklist-reading.png';
+import readingImage from '../../../public/static/images/quizlet-list/quizlet-quicklist-reading.png';
 
 const QUIZLET_IMPORT_HELP =
   'https://help.quizlet.com/hc/en-us/articles/360029977151-Creating-sets-by-importing-content';
@@ -70,6 +66,16 @@ const EXTENSIONS = [
   },
 ];
 
+export const metadata = buildMetadata({
+  title: 'Quizlet Chrome Extension: Is There an Official One?',
+  description: DESCRIPTION,
+  path: Routes.QuizletChromeExtension(),
+  image: getSocialImage(HEADING),
+  keywords: KEYWORDS.join(', '),
+  markdown: true,
+  article: { publishedTime: CREATE_DATE, modifiedTime: null },
+});
+
 const FAQ = [
   {
     question: 'Is there an official Quizlet Chrome extension?',
@@ -93,70 +99,42 @@ const FAQ = [
   },
 ];
 
-function QuizletChromeExtensionPage() {
+export default function QuizletChromeExtensionPage() {
   return (
     <>
-      <ArticleMeta
-        title="Quizlet Chrome Extension: Is There an Official One?"
-        heading={HEADING}
-        description={DESCRIPTION}
-        createDate={CREATE_DATE}
-        updateDate={null}
-        keywords={KEYWORDS}
+      <JsonLd
+        data={generateGuideSchema({
+          path: Routes.QuizletChromeExtension(),
+          heading: HEADING,
+          description: DESCRIPTION,
+          createDate: CREATE_DATE,
+          keywords: KEYWORDS,
+        })}
       />
-      <Head>
-        <link
-          rel="alternate"
-          type="text/markdown"
-          href="https://shramko.dev/quizlet-list/quizlet-chrome-extension.md"
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(
-              generateGuideSchema({
-                path: Routes.QuizletChromeExtension(),
-                heading: HEADING,
-                description: DESCRIPTION,
-                createDate: CREATE_DATE,
-                keywords: KEYWORDS,
-              }),
-            ),
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(
-              generateBreadcrumbSchema([
-                { name: 'Home', url: SITE_URL },
-                {
-                  name: 'Quizlet QuickList',
-                  url: `${SITE_URL}${Routes.QuizletList()}`,
-                },
-                {
-                  name: 'Quizlet Chrome extension',
-                  url: `${SITE_URL}${Routes.QuizletChromeExtension()}`,
-                },
-              ]),
-            ),
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd({
-              '@context': 'https://schema.org',
-              '@type': 'FAQPage',
-              mainEntity: FAQ.map((item) => ({
-                '@type': 'Question',
-                name: item.question,
-                acceptedAnswer: { '@type': 'Answer', text: item.answer },
-              })),
-            }),
-          }}
-        />
-      </Head>
+      <JsonLd
+        data={generateBreadcrumbSchema([
+          { name: 'Home', url: SITE_URL },
+          {
+            name: 'Quizlet QuickList',
+            url: `${SITE_URL}${Routes.QuizletList()}`,
+          },
+          {
+            name: 'Quizlet Chrome extension',
+            url: `${SITE_URL}${Routes.QuizletChromeExtension()}`,
+          },
+        ])}
+      />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: FAQ.map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: { '@type': 'Answer', text: item.answer },
+          })),
+        }}
+      />
       <article className="flex flex-col justify-center items-start max-w-3xl mx-auto mb-16 w-full">
         <div className="flex justify-between w-full mb-8">
           <div>
@@ -400,5 +378,3 @@ function QuizletChromeExtensionPage() {
     </>
   );
 }
-
-export default QuizletChromeExtensionPage;
