@@ -1,3 +1,5 @@
+'use client';
+
 import { Linkedin } from '@/components/share-button/brand-icons';
 import { ShareButton } from '@/components/share-button/share-button';
 

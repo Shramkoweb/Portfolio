@@ -1,3 +1,5 @@
+'use client';
+
 import { Twitter } from '@/components/share-button/brand-icons';
 import { ShareButton } from '@/components/share-button/share-button';
 

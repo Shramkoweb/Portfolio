@@ -48,6 +48,15 @@ export const toPostLink = ({
   data: { slug, heading },
 }: Post | PostMetadata): PostLink => ({ slug, heading });
 
+/** What a post list shows; everything else in the frontmatter stays on the server. */
+export type PostPreview = {
+  data: Pick<PostMetadata['data'], 'slug' | 'heading' | 'description'>;
+};
+
+export const toPostPreview = ({
+  data: { slug, heading, description },
+}: PostMetadata): PostPreview => ({ data: { slug, heading, description } });
+
 export type SeriesPosition = {
   part: number;
   total: number;
@@ -85,7 +94,7 @@ export const getSeriesPosition = (
   };
 };
 
-export const filterByHeading = (post: Post | PostMetadata, heading: string) =>
+export const filterByHeading = (post: PostPreview, heading: string) =>
   post.data.heading.toLowerCase().includes(heading.toLowerCase());
 
 export const parsePostDate = (
@@ -120,7 +129,7 @@ export type YearSeparator = {
 export type PostWithSeparator = PostMetadata | YearSeparator;
 
 export const isYearSeparator = (
-  item: PostWithSeparator,
+  item: PostPreview | YearSeparator,
 ): item is YearSeparator => {
   return 'type' in item && item.type === 'year-separator';
 };

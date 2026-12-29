@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { useSWRConfig } from 'swr';
 
@@ -12,8 +14,8 @@ interface ViewCounterProps {
   slug: string;
 }
 
-// Pages Router reuses the page component on client-side navigation between
-// posts, so the registered total is tied to its slug and never carries over.
+// The registered total is tied to its slug, so it never carries over to another
+// post even if the component outlives a navigation.
 export function ViewCounter(props: ViewCounterProps) {
   const { slug } = props;
   const { mutate } = useSWRConfig();
