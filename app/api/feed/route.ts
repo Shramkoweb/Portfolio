@@ -1,13 +1,9 @@
-import { NextApiRequest, NextApiResponse } from 'next';
-
+import { apiRoute } from '@/lib/api/route';
 import { generateRss } from '@/lib/feed';
 import { getPostsMetadata } from '@/lib/posts/api';
 import { sortByBirthtime } from '@/lib/posts/utils';
 
-export default async function handler(
-  _req: NextApiRequest,
-  res: NextApiResponse,
-) {
+const handler = apiRoute(async () => {
   const posts = await getPostsMetadata();
   const sortedPosts = posts.sort(sortByBirthtime);
 
@@ -18,10 +14,20 @@ export default async function handler(
 
   const rss = generateRss(sortedPosts, new Date(latestDate).toUTCString());
 
-  res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=3600, stale-while-revalidate=86400',
-  );
-  res.status(200).send(rss);
-}
+  return new Response(rss, {
+    headers: {
+      'Content-Type': 'application/rss+xml; charset=utf-8',
+      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+    },
+  });
+});
+
+export {
+  handler as DELETE,
+  handler as GET,
+  handler as HEAD,
+  handler as OPTIONS,
+  handler as PATCH,
+  handler as POST,
+  handler as PUT,
+};

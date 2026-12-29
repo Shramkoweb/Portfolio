@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { ImageResponse } from '@vercel/og';
-import type { NextApiRequest, NextApiResponse } from 'next';
+import type { NextRequest } from 'next/server';
 
+import { apiRoute, text } from '@/lib/api/route';
 import { categoryToSeoData } from '@/lib/utils';
 
 const MAX_TITLE_LENGTH = 100;
@@ -25,42 +26,23 @@ const allowedTitles = new Set<string>([
   ...JSON.parse(process.env.OG_CONTENT_TITLES ?? '[]'),
 ]);
 
-// The method check must decide before Next's body parser can reject a
-// malformed POST body with 400.
-export const config = {
-  api: { bodyParser: false },
-};
+const NO_STORE = { 'Cache-Control': 'no-store' };
 
-function sendText(res: NextApiResponse, status: number, body: string) {
-  res
-    .status(status)
-    .setHeader('Content-Type', 'text/plain; charset=utf-8')
-    .setHeader('Cache-Control', 'no-store')
-    .send(body);
-}
-
-export default async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse,
-): Promise<void> {
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
-    res.setHeader('Allow', 'GET, HEAD');
-    sendText(res, 405, 'Method not allowed');
-    return;
+async function renderOg(request: NextRequest): Promise<Response> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return text(405, 'Method not allowed', { Allow: 'GET, HEAD', ...NO_STORE });
   }
 
-  const { searchParams } = new URL(req.url ?? '/', 'http://localhost');
+  const { searchParams } = request.nextUrl;
   if (
     [...searchParams.keys()].some((key) => key !== 'title') ||
     searchParams.getAll('title').length > 1
   ) {
-    sendText(res, 400, 'Invalid query parameters');
-    return;
+    return text(400, 'Invalid query parameters', NO_STORE);
   }
   const rawTitle = searchParams.get('title') ?? 'Serhii Shramko';
   if (!allowedTitles.has(rawTitle)) {
-    sendText(res, 404, 'Unknown title');
-    return;
+    return text(404, 'Unknown title', NO_STORE);
   }
 
   const title =
@@ -117,20 +99,30 @@ export default async function handler(
     },
   );
 
-  // Render before setting any headers, so a failure cannot go out as a
-  // year-long cacheable PNG.
-  let body: Buffer;
+  // Render before responding, so a failure cannot go out as a year-long
+  // cacheable PNG.
+  let body: ArrayBuffer;
   try {
-    body = Buffer.from(await image.arrayBuffer());
+    body = await image.arrayBuffer();
   } catch {
-    sendText(res, 500, 'Internal Server Error');
-    return;
+    return text(500, 'Internal Server Error', NO_STORE);
   }
 
-  image.headers.forEach((value, key) => res.setHeader(key, value));
-  if (req.method === 'HEAD') {
-    res.end();
-    return;
-  }
-  res.send(body);
+  return new Response(request.method === 'HEAD' ? null : body, {
+    headers: image.headers,
+  });
 }
+
+// The method check must decide before the body parser can reject a malformed
+// POST body with 400.
+const handler = apiRoute(renderOg, { bodyParser: false });
+
+export {
+  handler as DELETE,
+  handler as GET,
+  handler as HEAD,
+  handler as OPTIONS,
+  handler as PATCH,
+  handler as POST,
+  handler as PUT,
+};

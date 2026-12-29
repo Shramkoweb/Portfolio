@@ -1,8 +1,7 @@
 import useSWR, { useSWRConfig } from 'swr';
 
 import { fetcher } from '@/lib/fetcher';
-import { Views } from '@/lib/types';
-import type { AllViewsResponse } from '@/pages/api/views';
+import type { AllViewsResponse, Views } from '@/lib/types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SEEN_KEY = 'views:seen';

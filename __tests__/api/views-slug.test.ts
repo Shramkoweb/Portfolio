@@ -1,8 +1,6 @@
-import type { NextApiRequest } from 'next';
-
-import handler from '@/pages/api/views/[slug]';
-
-import { createMockReqRes as createBaseMockReqRes } from '../helpers/api-mocks';
+/** @jest-environment node */
+import * as route from '../../app/api/views/[slug]/route';
+import { createContext, createRequest } from '../helpers/api-mocks';
 
 const mockUpsert = jest.fn();
 const mockFindUnique = jest.fn();
@@ -31,20 +29,27 @@ jest.mock('@/lib/prisma', () => ({
   },
 }));
 
-function createMockReqRes(overrides: Partial<NextApiRequest> = {}) {
-  return createBaseMockReqRes({
-    query: { slug: 'test-post' },
-    ...overrides,
-  });
+type Options = {
+  method?: keyof typeof route;
+  headers?: Record<string, string>;
+  // Not only a string: a malformed parameter must be refused too.
+  slug?: unknown;
+  search?: string;
+};
+
+function send({ method = 'GET', headers, search = '', ...rest }: Options = {}) {
+  const slug = 'slug' in rest ? rest.slug : 'test-post';
+  return route[method](
+    createRequest(`/api/views/${slug}${search}`, { method, headers }),
+    createContext({ slug: slug as string }),
+  );
 }
 
 describe('API /api/views/[slug]', () => {
   describe('POST — increment view', () => {
     it('upserts and returns total count', async () => {
       mockUpsert.mockResolvedValue({ count: 42n });
-      const { req, res, status, json } = createMockReqRes({ method: 'POST' });
-
-      await handler(req, res);
+      const response = await send({ method: 'POST' });
 
       expect(mockUpsert).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -54,74 +59,67 @@ describe('API /api/views/[slug]', () => {
           select: { count: true },
         }),
       );
-      expect(status).toHaveBeenCalledWith(200);
-      expect(json).toHaveBeenCalledWith({ total: 42 });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ total: 42 });
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
     });
 
     it('accepts the synthetic, non-MDX page slugs', async () => {
       mockUpsert.mockResolvedValue({ count: 7n });
-      const { req, res, status, json } = createMockReqRes({
+      const response = await send({
         method: 'POST',
-        query: { slug: 'quizlet-page' },
+        slug: 'quizlet-page',
       });
 
-      await handler(req, res);
-
-      expect(status).toHaveBeenCalledWith(200);
-      expect(json).toHaveBeenCalledWith({ total: 7 });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ total: 7 });
     });
 
     it('rejects a cross-site browser request with 403 and never writes', async () => {
-      const { req, res, status, json } = createMockReqRes({
+      const response = await send({
         method: 'POST',
         headers: { 'sec-fetch-site': 'cross-site' },
       });
 
-      await handler(req, res);
-
       expect(mockUpsert).not.toHaveBeenCalled();
-      expect(status).toHaveBeenCalledWith(403);
-      expect(json).toHaveBeenCalledWith({ error: { message: 'Forbidden' } });
+      expect(response.status).toBe(403);
+      expect(await response.json()).toEqual({
+        error: { message: 'Forbidden' },
+      });
     });
 
     it('accepts a same-origin request', async () => {
       mockUpsert.mockResolvedValue({ count: 1n });
-      const { req, res, status } = createMockReqRes({
+      const response = await send({
         method: 'POST',
         headers: { 'sec-fetch-site': 'same-origin' },
       });
 
-      await handler(req, res);
-
-      expect(status).toHaveBeenCalledWith(200);
+      expect(response.status).toBe(200);
     });
 
     it('rejects an unknown slug with 404 and never writes', async () => {
-      const { req, res, status, json } = createMockReqRes({
+      const response = await send({
         method: 'POST',
-        query: { slug: 'not-a-real-post' },
+        slug: 'not-a-real-post',
       });
 
-      await handler(req, res);
-
       expect(mockUpsert).not.toHaveBeenCalled();
-      expect(status).toHaveBeenCalledWith(404);
-      expect(json).toHaveBeenCalledWith({
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({
         error: { message: 'Unknown slug' },
       });
     });
 
     it('rejects an array slug with 404 and never writes', async () => {
-      const { req, res, status, json } = createMockReqRes({
+      const response = await send({
         method: 'POST',
-        query: { slug: ['test-post', 'evil'] },
+        slug: ['test-post', 'evil'],
       });
 
-      await handler(req, res);
-
       expect(mockUpsert).not.toHaveBeenCalled();
-      expect(status).toHaveBeenCalledWith(404);
-      expect(json).toHaveBeenCalledWith({
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({
         error: { message: 'Unknown slug' },
       });
     });
@@ -130,65 +128,54 @@ describe('API /api/views/[slug]', () => {
   describe('GET — read views', () => {
     it('returns count when record exists', async () => {
       mockFindUnique.mockResolvedValue({ count: 100n });
-      const { req, res, status, json, setHeader } = createMockReqRes();
+      const response = await send();
 
-      await handler(req, res);
-
-      expect(status).toHaveBeenCalledWith(200);
-      expect(json).toHaveBeenCalledWith({ total: 100 });
-      expect(setHeader).toHaveBeenCalledWith(
-        'Cache-Control',
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ total: 100 });
+      expect(response.headers.get('Cache-Control')).toBe(
         's-maxage=60, stale-while-revalidate=120, stale-if-error=86400',
       );
     });
 
     it('returns 0 when record not found', async () => {
       mockFindUnique.mockResolvedValue(null);
-      const { req, res, json } = createMockReqRes();
+      const response = await send();
 
-      await handler(req, res);
-
-      expect(json).toHaveBeenCalledWith({ total: 0 });
+      expect(await response.json()).toEqual({ total: 0 });
     });
 
     it.each(['not-a-real-post', ['test-post', 'evil'], undefined])(
       'rejects unknown or malformed read slugs (%j) before querying the DB',
       async (slug) => {
-        const { req, res, status, json, setHeader } = createMockReqRes({
-          query: { slug },
+        const response = await send({
+          slug,
         });
-
-        await handler(req, res);
 
         expect(mockFindUnique).not.toHaveBeenCalled();
-        expect(status).toHaveBeenCalledWith(404);
-        expect(json).toHaveBeenCalledWith({
+        expect(response.status).toBe(404);
+        expect(await response.json()).toEqual({
           error: { message: 'Unknown slug' },
         });
-        expect(setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
+        expect(response.headers.get('Cache-Control')).toBe('no-store');
       },
     );
 
     it('rejects cache-busting query parameters before querying the DB', async () => {
-      const { req, res, status } = createMockReqRes({
-        query: { slug: 'test-post', cacheBust: 'random' },
+      const response = await send({
+        search: '?cacheBust=random',
       });
 
-      await handler(req, res);
-
       expect(mockFindUnique).not.toHaveBeenCalled();
-      expect(status).toHaveBeenCalledWith(400);
+      expect(response.status).toBe(400);
     });
   });
 
   describe('unsupported method', () => {
     it('returns 405 for PUT', async () => {
-      const { req, res, status, json } = createMockReqRes({ method: 'PUT' });
+      const response = await send({ method: 'PUT' });
 
-      await handler(req, res);
-
-      expect(status).toHaveBeenCalledWith(405);
-      expect(json).toHaveBeenCalledWith({
+      expect(response.status).toBe(405);
+      expect(await response.json()).toEqual({
         error: { message: 'Method not allowed' },
       });
     });
@@ -197,14 +184,13 @@ describe('API /api/views/[slug]', () => {
   describe('error handling', () => {
     it('returns 500 on DB failure', async () => {
       mockFindUnique.mockRejectedValue(new Error('DB down'));
-      const { req, res, status, json } = createMockReqRes();
+      const response = await send();
 
-      await handler(req, res);
-
-      expect(status).toHaveBeenCalledWith(500);
-      expect(json).toHaveBeenCalledWith({
+      expect(response.status).toBe(500);
+      expect(await response.json()).toEqual({
         error: { message: 'Internal Server Error' },
       });
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
     });
   });
 });

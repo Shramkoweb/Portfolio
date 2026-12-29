@@ -1,14 +1,10 @@
 /** @jest-environment node */
 import { readFileSync } from 'node:fs';
-import { createServer, request as httpRequest } from 'node:http';
-import type { AddressInfo } from 'node:net';
 
-import type { NextApiResponse } from 'next';
-import { apiResolver } from 'next/dist/server/api-utils/node/api-resolver';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import { createMockReqRes } from '../helpers/api-mocks';
+import { createRequest } from '../helpers/api-mocks';
 
 const mockImageResponse = jest.fn();
 const mockPng = Buffer.from('png');
@@ -31,11 +27,13 @@ jest.mock('@vercel/og', () => ({
 
 const TEXT = 'text/plain; charset=utf-8';
 
+type OgModule = typeof import('../../app/api/og/route');
+
 function loadModule(titles: string[] = []) {
   process.env.OG_CONTENT_TITLES = JSON.stringify(titles);
-  let ogModule: typeof import('@/pages/api/og');
+  let ogModule: OgModule;
   jest.isolateModules(() => {
-    ogModule = require('@/pages/api/og');
+    ogModule = require('../../app/api/og/route');
   });
   return ogModule!;
 }
@@ -44,32 +42,30 @@ async function request({
   query = '',
   method = 'GET',
   titles = [],
+  headers,
+  body,
 }: {
   query?: string;
-  method?: string;
+  method?: keyof OgModule;
   titles?: string[];
+  headers?: Record<string, string>;
+  body?: string;
 } = {}) {
-  const mocks = createMockReqRes({ url: `/api/og${query}`, method });
-  mocks.setHeader.mockReturnThis();
-  const end = jest.fn();
-  (mocks.res as NextApiResponse & { end: jest.Mock }).end = end;
-  await loadModule(titles).default(mocks.req, mocks.res);
-  return { ...mocks, end };
+  return loadModule(titles)[method](
+    createRequest(`/api/og${query}`, { method, headers, body }),
+    undefined,
+  );
 }
 
 function renderedImage() {
   return renderToStaticMarkup(mockImageResponse.mock.calls[0][0]);
 }
 
-function expectTextError(
-  { status, setHeader, send }: Awaited<ReturnType<typeof request>>,
-  code: number,
-  body: string,
-) {
-  expect(status).toHaveBeenCalledWith(code);
-  expect(setHeader).toHaveBeenCalledWith('Content-Type', TEXT);
-  expect(setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
-  expect(send).toHaveBeenCalledWith(body);
+async function expectTextError(response: Response, code: number, body: string) {
+  expect(response.status).toBe(code);
+  expect(response.headers.get('Content-Type')).toBe(TEXT);
+  expect(response.headers.get('Cache-Control')).toBe('no-store');
+  expect(await response.text()).toBe(body);
 }
 
 afterEach(() => {
@@ -94,7 +90,7 @@ describe('API /api/og', () => {
   });
 
   it('falls back to the site owner and returns a cacheable image', async () => {
-    const { setHeader, send } = await request();
+    const response = await request();
     const [element, options] = mockImageResponse.mock.calls[0];
     expect(renderToStaticMarkup(element)).toContain('Serhii Shramko');
     expect(options).toEqual({
@@ -105,33 +101,24 @@ describe('API /api/og', () => {
           'public, no-transform, max-age=3600, s-maxage=31536000',
       },
     });
-    expect(setHeader).toHaveBeenCalledWith('content-type', 'image/png');
-    expect(setHeader).toHaveBeenCalledWith(
-      'cache-control',
+    expect(response.headers.get('content-type')).toBe('image/png');
+    expect(response.headers.get('cache-control')).toBe(
       'public, no-transform, max-age=3600, s-maxage=31536000',
     );
-    expect(send).toHaveBeenCalledWith(mockPng);
+    expect(Buffer.from(await response.arrayBuffer())).toEqual(mockPng);
   });
 
   it('sends headers without a body for HEAD', async () => {
-    const { setHeader, send, end } = await request({ method: 'HEAD' });
-    expect(setHeader).toHaveBeenCalledWith('content-type', 'image/png');
-    expect(send).not.toHaveBeenCalled();
-    expect(end).toHaveBeenCalledWith();
+    const response = await request({ method: 'HEAD' });
+    expect(response.headers.get('content-type')).toBe('image/png');
+    expect(response.body).toBeNull();
   });
 
   it('answers a failed render with an uncacheable 500', async () => {
     mockImageResponse.mockReturnValueOnce(new Error('resvg failed'));
     const response = await request();
-    expectTextError(response, 500, 'Internal Server Error');
-    expect(response.setHeader).not.toHaveBeenCalledWith(
-      'content-type',
-      'image/png',
-    );
-    expect(response.setHeader).not.toHaveBeenCalledWith(
-      'cache-control',
-      expect.stringContaining('s-maxage'),
-    );
+    // Pins both headers, so neither image/png nor s-maxage can leak through.
+    await expectTextError(response, 500, 'Internal Server Error');
   });
 
   it('draws the background from the image file, not over HTTP', async () => {
@@ -156,7 +143,7 @@ describe('API /api/og', () => {
   it.each(['?title=untrusted', '?title=', `?title=${'a'.repeat(101)}`])(
     'rejects arbitrary titles without rendering an image: %s',
     async (query) => {
-      expectTextError(await request({ query }), 404, 'Unknown title');
+      await expectTextError(await request({ query }), 404, 'Unknown title');
       expect(mockImageResponse).not.toHaveBeenCalled();
     },
   );
@@ -164,7 +151,7 @@ describe('API /api/og', () => {
   it.each(['?title=Serhii%20Shramko&title=untrusted', '?cacheBust=123'])(
     'rejects ambiguous or cache-busting parameters: %s',
     async (query) => {
-      expectTextError(
+      await expectTextError(
         await request({ query }),
         400,
         'Invalid query parameters',
@@ -175,56 +162,19 @@ describe('API /api/og', () => {
 
   it('rejects unsupported methods without rendering', async () => {
     const response = await request({ method: 'POST' });
-    expectTextError(response, 405, 'Method not allowed');
-    expect(response.setHeader).toHaveBeenCalledWith('Allow', 'GET, HEAD');
+    await expectTextError(response, 405, 'Method not allowed');
+    expect(response.headers.get('Allow')).toBe('GET, HEAD');
     expect(mockImageResponse).not.toHaveBeenCalled();
   });
 
-  it('answers a malformed JSON POST with 405 through the Next resolver', async () => {
-    const ogModule = loadModule();
-    const server = createServer((req, res) =>
-      apiResolver(
-        req,
-        res,
-        {},
-        ogModule,
-        {
-          previewModeId: '',
-          previewModeEncryptionKey: '',
-          previewModeSigningKey: '',
-          dev: false,
-        },
-        false,
-      ),
-    );
-    await new Promise<void>((resolve) => server.listen(0, resolve));
-    try {
-      const { port } = server.address() as AddressInfo;
-      // jest.setup.js replaces global fetch, so talk to the server directly.
-      const response = await new Promise<{
-        status?: number;
-        headers: Record<string, unknown>;
-      }>((resolve, reject) => {
-        httpRequest(
-          {
-            port,
-            path: '/api/og',
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-          },
-          (res) => {
-            res.resume();
-            resolve({ status: res.statusCode, headers: res.headers });
-          },
-        )
-          .on('error', reject)
-          .end('{not json');
-      });
-      expect(response.status).toBe(405);
-      expect(response.headers['content-type']).toBe(TEXT);
-      expect(response.headers.allow).toBe('GET, HEAD');
-    } finally {
-      server.close();
-    }
+  it('answers a malformed JSON POST with 405, not a body parser 400', async () => {
+    const response = await request({
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{not json',
+    });
+    expect(response.status).toBe(405);
+    expect(response.headers.get('content-type')).toBe(TEXT);
+    expect(response.headers.get('allow')).toBe('GET, HEAD');
   });
 });
