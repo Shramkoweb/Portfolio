@@ -4,7 +4,7 @@ import {
   type BlockGroup,
 } from '@/lib/bot-blocklist/tokens';
 
-export type MatchResult =
+type MatchResult =
   | { blocked: false }
   | { blocked: true; token: string; group: BlockGroup };
 

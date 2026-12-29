@@ -49,7 +49,7 @@ export const getCategories = (posts: PostMetadata[]): PostCategory[] => [
 
 export type PostLink = { slug: string; heading: string };
 
-export const toPostLink = ({
+const toPostLink = ({
   data: { slug, heading },
 }: Post | PostMetadata): PostLink => ({ slug, heading });
 
@@ -131,7 +131,7 @@ export type YearSeparator = {
   year: number;
 };
 
-export type PostWithSeparator = PostMetadata | YearSeparator;
+type PostWithSeparator = PostMetadata | YearSeparator;
 
 export const isYearSeparator = (
   item: PostPreview | YearSeparator,

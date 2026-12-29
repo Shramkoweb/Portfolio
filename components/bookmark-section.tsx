@@ -5,7 +5,7 @@ import {
   type ResourceCardProps,
 } from '@/components/resource-card';
 
-export interface BookmarkSectionProps {
+interface BookmarkSectionProps {
   id: string;
   title: string;
   icon: ElementType;
