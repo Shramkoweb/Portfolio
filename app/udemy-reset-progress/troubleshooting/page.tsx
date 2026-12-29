@@ -1,22 +1,18 @@
-import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
 
 import { ArticleDates } from '@/components/article-dates';
-import { ArticleMeta } from '@/components/article-meta';
 import { InstallLinks } from '@/components/install-links';
+import { JsonLd } from '@/components/json-ld';
 import { UdemyPacingModes } from '@/components/udemy-pacing-modes';
 import { MEDIA_QUERIES } from '@/lib/breakpoints';
 import { SITE_URL, UDEMY_RESET_APP_STORES } from '@/lib/constants';
 import { parsePostDate } from '@/lib/posts/utils';
 import { Routes } from '@/lib/routes';
-import {
-  generateBreadcrumbSchema,
-  generateGuideSchema,
-  serializeJsonLd,
-} from '@/lib/schema';
+import { generateBreadcrumbSchema, generateGuideSchema } from '@/lib/schema';
+import { buildMetadata, getSocialImage } from '@/lib/seo';
 
-import messageImage from '../../public/static/images/udemy-progress-reset/udemy-reset-progress-message.png';
+import messageImage from '../../../public/static/images/udemy-progress-reset/udemy-reset-progress-message.png';
 
 const NEW_COURSE_EXPERIENCE_FAQ =
   'https://web.archive.org/web/20260216/https://support.udemy.com/hc/en-us/articles/34345830524183-Udemy-s-New-Course-Experience-Frequently-Asked-Questions';
@@ -37,56 +33,41 @@ const KEYWORDS = [
   'udemy uncheck all lectures',
 ];
 
-function UdemyTroubleshootingPage() {
+export const metadata = buildMetadata({
+  title: 'Udemy Reset Progress Not Working? Fixes for Every Error',
+  description: DESCRIPTION,
+  path: Routes.UdemyTroubleshooting(),
+  image: getSocialImage(HEADING),
+  keywords: KEYWORDS.join(', '),
+  markdown: true,
+  article: { publishedTime: CREATE_DATE, modifiedTime: UPDATE_DATE },
+});
+
+export default function UdemyTroubleshootingPage() {
   return (
     <>
-      <ArticleMeta
-        title="Udemy Reset Progress Not Working? Fixes for Every Error"
-        heading={HEADING}
-        description={DESCRIPTION}
-        createDate={CREATE_DATE}
-        updateDate={UPDATE_DATE}
-        keywords={KEYWORDS}
+      <JsonLd
+        data={generateGuideSchema({
+          path: Routes.UdemyTroubleshooting(),
+          heading: HEADING,
+          description: DESCRIPTION,
+          createDate: CREATE_DATE,
+          keywords: KEYWORDS,
+        })}
       />
-      <Head>
-        <link
-          rel="alternate"
-          type="text/markdown"
-          href="https://shramko.dev/udemy-reset-progress/troubleshooting.md"
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(
-              generateGuideSchema({
-                path: Routes.UdemyTroubleshooting(),
-                heading: HEADING,
-                description: DESCRIPTION,
-                createDate: CREATE_DATE,
-                keywords: KEYWORDS,
-              }),
-            ),
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(
-              generateBreadcrumbSchema([
-                { name: 'Home', url: SITE_URL },
-                {
-                  name: 'Udemy Reset Progress',
-                  url: `${SITE_URL}${Routes.UdemyResetProgress()}`,
-                },
-                {
-                  name: 'Troubleshooting',
-                  url: `${SITE_URL}${Routes.UdemyTroubleshooting()}`,
-                },
-              ]),
-            ),
-          }}
-        />
-      </Head>
+      <JsonLd
+        data={generateBreadcrumbSchema([
+          { name: 'Home', url: SITE_URL },
+          {
+            name: 'Udemy Reset Progress',
+            url: `${SITE_URL}${Routes.UdemyResetProgress()}`,
+          },
+          {
+            name: 'Troubleshooting',
+            url: `${SITE_URL}${Routes.UdemyTroubleshooting()}`,
+          },
+        ])}
+      />
       <article className="flex flex-col justify-center items-start max-w-3xl mx-auto mb-16 w-full">
         <div className="flex justify-between w-full mb-8">
           <div>
@@ -278,5 +259,3 @@ function UdemyTroubleshootingPage() {
     </>
   );
 }
-
-export default UdemyTroubleshootingPage;

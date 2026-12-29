@@ -1,21 +1,17 @@
-import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
 
 import { ArticleDates } from '@/components/article-dates';
-import { ArticleMeta } from '@/components/article-meta';
 import { InstallLinks } from '@/components/install-links';
+import { JsonLd } from '@/components/json-ld';
 import { MEDIA_QUERIES } from '@/lib/breakpoints';
 import { SITE_URL, UDEMY_RESET_APP_STORES } from '@/lib/constants';
 import { parsePostDate } from '@/lib/posts/utils';
 import { Routes } from '@/lib/routes';
-import {
-  generateBreadcrumbSchema,
-  generateGuideSchema,
-  serializeJsonLd,
-} from '@/lib/schema';
+import { generateBreadcrumbSchema, generateGuideSchema } from '@/lib/schema';
+import { buildMetadata, getSocialImage } from '@/lib/seo';
 
-import popupImage from '../../public/static/images/udemy-progress-reset/udemy-reset-progress-popup.png';
+import popupImage from '../../../public/static/images/udemy-progress-reset/udemy-reset-progress-popup.png';
 
 const MARK_COMPLETE_HELP =
   'https://web.archive.org/web/20230924/https://support.udemy.com/hc/en-us/articles/229607188-How-to-Mark-or-Unmark-Lectures-as-Complete-on-a-Browser-';
@@ -75,70 +71,52 @@ const FAQ = [
   },
 ];
 
-function UdemyProgressNotUpdatingPage() {
+export const metadata = buildMetadata({
+  title: 'Udemy Progress Not Updating? Fix Lectures and Certificates',
+  description: DESCRIPTION,
+  path: Routes.UdemyProgressNotUpdating(),
+  image: getSocialImage(HEADING),
+  keywords: KEYWORDS.join(', '),
+  markdown: true,
+  article: { publishedTime: CREATE_DATE, modifiedTime: null },
+});
+
+export default function UdemyProgressNotUpdatingPage() {
   return (
     <>
-      <ArticleMeta
-        title="Udemy Progress Not Updating? Fix Lectures and Certificates"
-        heading={HEADING}
-        description={DESCRIPTION}
-        createDate={CREATE_DATE}
-        updateDate={null}
-        keywords={KEYWORDS}
+      <JsonLd
+        data={generateGuideSchema({
+          path: Routes.UdemyProgressNotUpdating(),
+          heading: HEADING,
+          description: DESCRIPTION,
+          createDate: CREATE_DATE,
+          keywords: KEYWORDS,
+        })}
       />
-      <Head>
-        <link
-          rel="alternate"
-          type="text/markdown"
-          href="https://shramko.dev/udemy-reset-progress/progress-not-updating.md"
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(
-              generateGuideSchema({
-                path: Routes.UdemyProgressNotUpdating(),
-                heading: HEADING,
-                description: DESCRIPTION,
-                createDate: CREATE_DATE,
-                keywords: KEYWORDS,
-              }),
-            ),
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(
-              generateBreadcrumbSchema([
-                { name: 'Home', url: SITE_URL },
-                {
-                  name: 'Udemy Reset Progress',
-                  url: `${SITE_URL}${Routes.UdemyResetProgress()}`,
-                },
-                {
-                  name: 'Progress not updating',
-                  url: `${SITE_URL}${Routes.UdemyProgressNotUpdating()}`,
-                },
-              ]),
-            ),
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd({
-              '@context': 'https://schema.org',
-              '@type': 'FAQPage',
-              mainEntity: FAQ.map((item) => ({
-                '@type': 'Question',
-                name: item.question,
-                acceptedAnswer: { '@type': 'Answer', text: item.answer },
-              })),
-            }),
-          }}
-        />
-      </Head>
+      <JsonLd
+        data={generateBreadcrumbSchema([
+          { name: 'Home', url: SITE_URL },
+          {
+            name: 'Udemy Reset Progress',
+            url: `${SITE_URL}${Routes.UdemyResetProgress()}`,
+          },
+          {
+            name: 'Progress not updating',
+            url: `${SITE_URL}${Routes.UdemyProgressNotUpdating()}`,
+          },
+        ])}
+      />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: FAQ.map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: { '@type': 'Answer', text: item.answer },
+          })),
+        }}
+      />
       <article className="flex flex-col justify-center items-start max-w-3xl mx-auto mb-16 w-full">
         <div className="flex justify-between w-full mb-8">
           <div>
@@ -490,5 +468,3 @@ function UdemyProgressNotUpdatingPage() {
     </>
   );
 }
-
-export default UdemyProgressNotUpdatingPage;
