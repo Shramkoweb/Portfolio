@@ -5,8 +5,6 @@ import matter from 'gray-matter';
 import {
   filterPostsByCategory,
   getPostBySlug,
-  getPosts,
-  getPostsCategories,
   getPostsMetadata,
   getPostSlugs,
 } from '@/lib/posts/api';
@@ -119,31 +117,6 @@ describe('Posts API', () => {
     });
   });
 
-  describe('getPostsCategories', () => {
-    it('should return unique categories from all posts', async () => {
-      (readdir as jest.Mock).mockResolvedValueOnce(['post-1.md', 'post-2.md']);
-      (readFile as jest.Mock)
-        .mockResolvedValueOnce('Test content 1')
-        .mockResolvedValueOnce('Test content 2');
-
-      const categories = await getPostsCategories();
-
-      expect(Array.isArray(categories)).toBe(true);
-      // gray-matter mock returns categories: ['JS'] for each post
-      // so we expect deduplicated result
-      expect(categories).toContain('JS');
-      expect(categories.length).toBeGreaterThan(0);
-    });
-
-    it('should return empty array when no posts exist', async () => {
-      (readdir as jest.Mock).mockResolvedValueOnce([]);
-
-      const categories = await getPostsCategories();
-
-      expect(categories).toEqual([]);
-    });
-  });
-
   describe('filterPostsByCategory', () => {
     it('should handle empty posts array', () => {
       const result = filterPostsByCategory([], PostCategory.JS);
@@ -214,43 +187,6 @@ describe('Posts API', () => {
       await expect(getPostBySlug('broken')).rejects.toThrow(
         /Invalid markdown format/,
       );
-    });
-  });
-
-  describe('getPosts', () => {
-    it('should ignore non-markdown files in the posts directory', async () => {
-      (readdir as jest.Mock).mockResolvedValueOnce([
-        'a.md',
-        '.DS_Store',
-        'README.txt',
-        'b.md',
-      ]);
-      (readFile as jest.Mock).mockResolvedValue('content');
-
-      const posts = await getPosts();
-
-      expect(posts).toHaveLength(2);
-      expect(posts.map((p) => p.data.slug)).toEqual(['a', 'b']);
-    });
-
-    it('should return both data and content for each post', async () => {
-      (readdir as jest.Mock).mockResolvedValueOnce(['only.md']);
-      (readFile as jest.Mock).mockResolvedValueOnce('raw markdown');
-
-      const [post] = await getPosts();
-
-      expect(post).toEqual(
-        expect.objectContaining({
-          data: expect.objectContaining({ slug: 'only' }),
-          content: 'Test content',
-        }),
-      );
-    });
-
-    it('should return empty array when directory is empty', async () => {
-      (readdir as jest.Mock).mockResolvedValueOnce([]);
-
-      await expect(getPosts()).resolves.toEqual([]);
     });
   });
 

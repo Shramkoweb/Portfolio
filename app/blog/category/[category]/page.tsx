@@ -3,12 +3,12 @@ import type { Metadata } from 'next';
 import { Categories } from '@/components/categories';
 import { JsonLd } from '@/components/json-ld';
 import { CategorySearch } from '@/components/post-search';
+import { filterPostsByCategory, getPostsMetadata } from '@/lib/posts/api';
 import {
-  filterPostsByCategory,
-  getPostsCategories,
-  getPostsMetadata,
-} from '@/lib/posts/api';
-import { sortByBirthtime, toPostPreview } from '@/lib/posts/utils';
+  getCategories,
+  sortByBirthtime,
+  toPostPreview,
+} from '@/lib/posts/utils';
 import { generateBreadcrumbSchema } from '@/lib/schema';
 import { buildMetadata } from '@/lib/seo';
 import { PostCategory, PostMetadata } from '@/lib/types';
@@ -21,7 +21,7 @@ interface CategoryPageProps {
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
-  const categories = await getPostsCategories();
+  const categories = getCategories(await getPostsMetadata());
 
   return categories.map((category) => ({ category: category.toLowerCase() }));
 }
@@ -43,9 +43,10 @@ export async function generateMetadata({
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { category } = await params;
-  const categories = await getPostsCategories();
+  const allPosts = await getPostsMetadata();
+  const categories = getCategories(allPosts);
   const posts = (
-    filterPostsByCategory(await getPostsMetadata(), category) as PostMetadata[]
+    filterPostsByCategory(allPosts, category) as PostMetadata[]
   ).sort(sortByBirthtime);
   const postsLength = posts.length;
   // The URL is lowercase; the heading keeps the casing of the frontmatter.

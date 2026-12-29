@@ -39,17 +39,12 @@ export async function getSnippetBySlug(slug?: string): Promise<Snippet> {
   }
 }
 
-export async function getSnippets(): Promise<Snippet[]> {
+export async function getSnippetSlugs(): Promise<string[]> {
   const fileNames = await readdir(SNIPPETS_DIRECTORY);
-  const markdownFiles = fileNames.filter((fileName) =>
-    fileName.endsWith('.md'),
-  );
 
-  const snippetPromises = markdownFiles
-    .map(extractMarkdownSlug)
-    .map(getSnippetBySlug);
-
-  return Promise.all(snippetPromises);
+  return fileNames
+    .filter((fileName) => fileName.endsWith('.md'))
+    .map(extractMarkdownSlug);
 }
 
 async function getSnippetMetadataBySlug(
@@ -60,23 +55,7 @@ async function getSnippetMetadataBySlug(
 }
 
 export async function getSnippetsMetadata(): Promise<SnippetMetadata[]> {
-  const fileNames = await readdir(SNIPPETS_DIRECTORY);
-  const markdownFiles = fileNames.filter((fileName) =>
-    fileName.endsWith('.md'),
-  );
+  const slugs = await getSnippetSlugs();
 
-  const metadataPromises = markdownFiles
-    .map(extractMarkdownSlug)
-    .map(getSnippetMetadataBySlug);
-
-  return Promise.all(metadataPromises);
-}
-
-export async function getSnippetSlugs(): Promise<string[]> {
-  const fileNames = await readdir(SNIPPETS_DIRECTORY);
-  const markdownFiles = fileNames.filter((fileName) =>
-    fileName.endsWith('.md'),
-  );
-
-  return markdownFiles.map(extractMarkdownSlug);
+  return Promise.all(slugs.map(getSnippetMetadataBySlug));
 }
