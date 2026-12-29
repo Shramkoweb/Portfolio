@@ -63,7 +63,7 @@ it('public/llms.txt links to the Markdown twin of every project page it lists', 
   );
   const paths = [
     ...projects.matchAll(/\]\(https:\/\/shramko\.dev(\S+)\): /g),
-  ].map(([, path]) => path);
+  ].map(([, path]) => path!);
 
   expect(paths.length).toBeGreaterThan(0);
   for (const path of paths) {

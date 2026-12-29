@@ -27,7 +27,7 @@ test('search focus, result and empty state', async ({ page }) => {
   const input = page.getByRole('textbox', { name: 'Search articles' });
   await input.focus();
   await expect(input.locator('..')).toHaveScreenshot('search-focus.png');
-  await input.fill(posts[0].heading);
+  await input.fill(posts[0]!.heading);
   await expect(page.locator('main a h3')).toHaveCount(1);
   await expect(page.locator('main a:has(h3)')).toContainText('1.2K views');
   await expect(page.locator('main a:has(h3)')).toHaveScreenshot(

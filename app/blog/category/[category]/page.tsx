@@ -11,7 +11,7 @@ import {
 } from '@/lib/posts/utils';
 import { generateBreadcrumbSchema } from '@/lib/schema';
 import { buildMetadata } from '@/lib/seo';
-import { PostCategory, PostMetadata } from '@/lib/types';
+import type { PostCategory, PostMetadata } from '@/lib/types';
 import { categoryToSeoData, formatCategoryName } from '@/lib/utils';
 
 interface CategoryPageProps {

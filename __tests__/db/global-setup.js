@@ -10,8 +10,14 @@ const docker = (...args) =>
 export default async function globalSetup() {
   const container = docker(
     'run',
-    ...['--rm', '--detach', '--tmpfs', '/var/lib/postgresql'],
-    ...['--env', 'POSTGRES_PASSWORD=test', '--publish', '127.0.0.1::5432'],
+    '--rm',
+    '--detach',
+    '--tmpfs',
+    '/var/lib/postgresql',
+    '--env',
+    'POSTGRES_PASSWORD=test',
+    '--publish',
+    '127.0.0.1::5432',
     IMAGE,
   );
   globalThis.stopDatabase = () => docker('stop', '--time', '1', container);

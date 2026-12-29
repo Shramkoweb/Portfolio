@@ -11,7 +11,7 @@ test('agents: index pages have Markdown twins', async ({ request }) => {
     ['/about', '/about.md', '## Experience'],
     ['/blog', '/blog.md', `](${origin}/blog/react-useref.md): `],
     ['/snippets', '/snippets.md', `](${origin}/snippets/debounce.md): `],
-  ]) {
+  ] as const) {
     const file = await request.get(twin);
     expect(file.status(), twin).toBe(200);
     expect(file.headers()['content-type'], twin).toBe(markdownType);
@@ -64,7 +64,7 @@ test('agents: every Markdown link in llms.txt resolves', async ({
   const llms = await (await request.get('/llms.txt')).text();
   const paths = [
     ...llms.matchAll(/\]\(https:\/\/shramko\.dev(\S+\.md)\): /g),
-  ].map(([, path]) => path);
+  ].map(([, path]) => path!);
   expect(paths.length).toBeGreaterThan(80);
 
   for (let index = 0; index < paths.length; index += 10) {

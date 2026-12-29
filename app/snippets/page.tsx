@@ -3,7 +3,7 @@ import { ResourceCard } from '@/components/resource-card';
 import { sortByBirthtime } from '@/lib/posts/utils';
 import { buildMetadata } from '@/lib/seo';
 import { getSnippetsMetadata } from '@/lib/snippets/api';
-import { SnippetMetadata } from '@/lib/types';
+import type { SnippetMetadata } from '@/lib/types';
 
 const PAGE_TITLE =
   'JavaScript, TypeScript, React & CSS Code Snippets | Serhii Shramko';

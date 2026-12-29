@@ -45,7 +45,7 @@ function send({
 }: Options = {}) {
   const slug = 'slug' in rest ? rest.slug : 'test-post';
   return route[method](
-    createRequest(`/api/views/${slug}${search}`, { method, headers }),
+    createRequest(`/api/views/${String(slug)}${search}`, { method, headers }),
     createContext({ slug: slug as string }),
   );
 }

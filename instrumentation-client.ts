@@ -33,5 +33,3 @@ if (document.readyState === 'complete') {
 } else {
   window.addEventListener('load', startSentry, { once: true });
 }
-
-export {};

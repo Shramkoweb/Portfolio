@@ -2,7 +2,7 @@
 
 import { ThemeProvider } from 'next-themes';
 import dynamic from 'next/dynamic';
-import { PropsWithChildren } from 'react';
+import type { PropsWithChildren } from 'react';
 import { SWRConfig } from 'swr';
 
 const Analytics = dynamic(

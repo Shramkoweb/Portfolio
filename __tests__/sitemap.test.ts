@@ -190,7 +190,7 @@ describe('published sitemap', () => {
     );
 
     expect(page).toContain(
-      `dateModified: '${await lastModified('/quizlet-list/privacy-policy')}'`,
+      `dateModified: '${String(await lastModified('/quizlet-list/privacy-policy'))}'`,
     );
   });
 

@@ -12,7 +12,7 @@ const groups = robots
   .split(/\n\s*\n/)
   .map((group) => ({
     agents: [...group.matchAll(/^User-agent: (.+)$/gm)].map(
-      (match) => match[1],
+      (match) => match[1]!,
     ),
     disallow: [...group.matchAll(/^Disallow: (.+)$/gm)].map(
       (match) => match[1],

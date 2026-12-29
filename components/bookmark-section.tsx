@@ -1,6 +1,9 @@
-import { type ElementType } from 'react';
+import type { ElementType } from 'react';
 
-import { ResourceCard, ResourceCardProps } from '@/components/resource-card';
+import {
+  ResourceCard,
+  type ResourceCardProps,
+} from '@/components/resource-card';
 
 export interface BookmarkSectionProps {
   id: string;

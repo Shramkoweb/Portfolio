@@ -165,7 +165,7 @@ export function Starfield() {
         if (fade <= 0) continue;
         const level = alphaLevel(fade * starAlpha(star, seconds), LEVELS);
         if (level === 0) continue;
-        buckets[level].push(
+        buckets[level]!.push(
           x,
           y,
           star.spark || star.radius,
@@ -175,16 +175,15 @@ export function Starfield() {
 
       context.clearRect(0, 0, width, height);
       context.fillStyle = color;
-      for (let level = 1; level <= LEVELS; level += 1) {
-        const bucket = buckets[level];
+      for (const [level, bucket] of buckets.entries()) {
         if (bucket.length === 0) continue;
         context.globalAlpha = level / LEVELS;
         context.beginPath();
         for (let index = 0; index < bucket.length; index += 4) {
-          const x = bucket[index];
-          const y = bucket[index + 1];
-          const size = bucket[index + 2];
-          const tilt = bucket[index + 3];
+          const x = bucket[index]!;
+          const y = bucket[index + 1]!;
+          const size = bucket[index + 2]!;
+          const tilt = bucket[index + 3]!;
           if (Number.isNaN(tilt)) {
             context.moveTo(x + size, y);
             context.arc(x, y, size, 0, Math.PI * 2);
@@ -221,7 +220,7 @@ export function Starfield() {
       }
       context.globalAlpha = 1;
       place();
-      if (!canvas.dataset.drawn) canvas.dataset.drawn = 'true';
+      canvas.dataset.drawn ??= 'true';
       return flying;
     };
 

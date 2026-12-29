@@ -7,8 +7,8 @@ import prisma from '@/lib/prisma';
 import { isSameOriginRequest, isJsonRequest } from '@/lib/same-origin';
 import {
   isValidReactionType,
-  ReactionsResponse,
-  ReactionType,
+  type ReactionsResponse,
+  type ReactionType,
   VALID_REACTION_TYPES,
 } from '@/lib/types';
 

@@ -6,7 +6,7 @@ for (const category of [null, 'react']) {
   const available = posts.filter(
     (post) => !category || post.categories.includes(category),
   );
-  const post = available[0];
+  const post = available[0]!;
 
   test(`search ${path}: case-insensitive match, no results, clear`, async ({
     page,
@@ -33,12 +33,12 @@ for (const category of [null, 'react']) {
 test('rapid search changes settle on the latest query', async ({ page }) => {
   await visit(page, '/blog');
   const input = page.getByRole('textbox', { name: 'Search articles' });
-  await input.fill(posts[0].heading);
+  await input.fill(posts[0]!.heading);
   await input.fill('no-such-article');
-  await input.fill(posts[1].heading);
+  await input.fill(posts[1]!.heading);
   await expect(page.locator('main a h3')).toHaveCount(1);
   await expect(
-    page.locator(`main a[href="/blog/${posts[1].slug}"]`),
+    page.locator(`main a[href="/blog/${posts[1]!.slug}"]`),
   ).toBeVisible();
 });
 
@@ -72,7 +72,7 @@ test('each category filters the collection and All restores it', async ({
           await page
             .locator('main a:has(h3)')
             .evaluateAll((links) =>
-              links.map((link) => link.getAttribute('href')),
+              links.map((link) => link.getAttribute('href')!),
             )
         ).sort(),
       )

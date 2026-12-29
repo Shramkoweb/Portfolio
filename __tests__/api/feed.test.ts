@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { PostCategory, PostMetadata } from '@/lib/types';
+import { PostCategory, type PostMetadata } from '@/lib/types';
 
 import { GET } from '../../app/api/feed/route';
 

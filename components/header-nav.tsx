@@ -1,6 +1,6 @@
 'use client';
 
-import { FocusEvent, PointerEvent, useRef } from 'react';
+import { type FocusEvent, type PointerEvent, useRef } from 'react';
 
 import { HeaderLink } from '@/components/header-link';
 import { Routes } from '@/lib/routes';

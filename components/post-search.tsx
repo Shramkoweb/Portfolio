@@ -1,6 +1,6 @@
 'use client';
 
-import { PropsWithChildren, useEffect, useState } from 'react';
+import { type PropsWithChildren, useEffect, useState } from 'react';
 
 import { BlogPostPreview } from '@/components/blog-post-preview';
 import { NoResults } from '@/components/no-results';

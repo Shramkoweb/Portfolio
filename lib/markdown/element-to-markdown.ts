@@ -65,7 +65,7 @@ function convertImage({ src, alt }: Props): string {
   const path =
     typeof src === 'string' ? src : (src as { src: string } | undefined)?.src;
   if (!path) throw new Error('<Image> without src');
-  return `![${escapeLabel(String(alt ?? ''))}](${new URL(path, SITE_URL).href})`;
+  return `![${escapeLabel(typeof alt === 'string' ? alt : '')}](${new URL(path, SITE_URL).href})`;
 }
 
 async function convertChildren(children: ReactNode[]): Promise<string> {
@@ -89,9 +89,17 @@ async function convertChildren(children: ReactNode[]): Promise<string> {
 async function convert(node: ReactNode): Promise<string> {
   if (node == null || typeof node === 'boolean') return '';
   if (Array.isArray(node)) return convertChildren(node);
-  if (!isValidElement<Props>(node)) return String(node).replace(/\s+/g, ' ');
+  if (!isValidElement<Props>(node)) {
+    if (typeof node === 'object') {
+      throw new Error('A promise or an iterable has no Markdown conversion');
+    }
+    return String(node).replace(/\s+/g, ' ');
+  }
 
-  const { type, props } = node;
+  const { props } = node;
+  // Not only what its type says: React's own components, such as Suspense, are
+  // symbols.
+  const type: unknown = node.type;
   if (type === JsonLd) return '';
   if (type === Image) return convertImage(props);
   if (type === Fragment) return convert(props.children);
@@ -100,7 +108,7 @@ async function convert(node: ReactNode): Promise<string> {
     return convert(await component(props));
   }
   if (typeof type === 'string' && Object.hasOwn(TAGS, type)) {
-    return TAGS[type](await convert(props.children), props);
+    return TAGS[type]!(await convert(props.children), props);
   }
   throw new Error(
     `<${String(type)}> has no Markdown conversion. Handle it in lib/markdown/element-to-markdown.ts.`,

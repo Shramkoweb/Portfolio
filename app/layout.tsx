@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { PropsWithChildren } from 'react';
+import type { PropsWithChildren } from 'react';
 
 import { SiteShell } from '@/components/site-shell';
 import { SITE_URL } from '@/lib/constants';

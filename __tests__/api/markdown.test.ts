@@ -3,6 +3,7 @@
  */
 import { readFileSync } from 'node:fs';
 
+import { metadata as aboutMetadata } from '@/app/about/page';
 import { getPostSlugs, getPostsMetadata } from '@/lib/posts/api';
 import { getSnippetSlugs } from '@/lib/snippets/api';
 
@@ -98,9 +99,18 @@ describe('API /api/markdown/[...path]', () => {
 
     expect(
       [...body.matchAll(/\(https:\/\/shramko\.dev\/snippets\/(\S+)\.md\): /g)]
-        .map(([, slug]) => slug)
+        .map(([, slug]) => slug!)
         .sort(),
     ).toEqual(slugs.sort());
+  });
+
+  it('refuses a title that is not plain text', async () => {
+    jest.replaceProperty(aboutMetadata, 'title', { absolute: 'About' });
+
+    await expect(get('about')).rejects.toThrow(
+      '/about: metadata needs a plain title and a description',
+    );
+    jest.restoreAllMocks();
   });
 
   it('serves the about page from its own JSX, under one title', async () => {

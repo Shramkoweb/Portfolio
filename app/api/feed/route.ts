@@ -10,7 +10,7 @@ export async function GET() {
   const sortedPosts = posts.sort(sortByBirthtime);
 
   const latestDate = sortedPosts.reduce((max, post) => {
-    const date = post.data.updateDate || post.data.createDate;
+    const date = post.data.updateDate ?? post.data.createDate;
     return date > max ? date : max;
   }, sortedPosts[0]?.data.createDate ?? Date.now());
 

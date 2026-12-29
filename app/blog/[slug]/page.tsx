@@ -76,7 +76,7 @@ function ShareItems() {
 export default async function ArticlePage({ params }: ArticlePageProps) {
   const { slug } = await params;
   const { data, content: source } = await getPostBySlug(slug);
-  const { heading, updateDate, readTime, createDate, categories = [] } = data;
+  const { heading, updateDate, readTime, createDate, categories } = data;
   const { content, shikiCSS, headings } = await compileMDX(
     source,
     MDXComponents,

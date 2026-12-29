@@ -33,7 +33,7 @@ async function parseBody(request: Request): Promise<unknown> {
     throw new BodyError(400, 'Invalid body');
   }
 
-  const type = contentType.split(';')[0].trim().toLowerCase();
+  const type = contentType.split(';')[0]!.trim().toLowerCase();
   if (type !== 'application/json' && type !== 'application/ld+json') {
     return decoded;
   }

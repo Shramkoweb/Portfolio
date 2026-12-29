@@ -4,7 +4,7 @@ import useSWR, { mutate } from 'swr';
 
 import { fetcher } from '@/lib/fetcher';
 import { playSound } from '@/lib/sound';
-import { ReactionsResponse, ReactionType } from '@/lib/types';
+import type { ReactionsResponse, ReactionType } from '@/lib/types';
 
 const REACTIONS = [
   {
@@ -45,7 +45,7 @@ export function FloatingReactions(props: FloatingReactionsProps) {
     setAnimating(type);
     setTimeout(() => setAnimating(null), 400);
 
-    mutate(
+    void mutate(
       cacheKey,
       (current: ReactionsResponse | undefined) => {
         if (!current) return current;
@@ -68,12 +68,12 @@ export function FloatingReactions(props: FloatingReactionsProps) {
 
       if (response.ok) {
         const newData = await response.json();
-        mutate(cacheKey, newData, false);
+        void mutate(cacheKey, newData, false);
       } else {
-        mutate(cacheKey);
+        void mutate(cacheKey);
       }
     } catch {
-      mutate(cacheKey);
+      void mutate(cacheKey);
     }
   };
 

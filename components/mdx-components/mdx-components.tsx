@@ -1,5 +1,5 @@
-import Image, { ImageProps } from 'next/image';
-import { AnchorHTMLAttributes, ClassAttributes, JSX } from 'react';
+import Image, { type ImageProps } from 'next/image';
+import type { AnchorHTMLAttributes, ClassAttributes, JSX } from 'react';
 
 import { Link } from '@/components/link';
 import { Routes } from '@/lib/routes';
@@ -46,7 +46,15 @@ function CustomLink(
   );
 }
 
-function RoundedImage(props: ImageProps & { inverted: boolean }) {
+// What an article writes: a file name, not next/image's `src`.
+type RoundedImageProps = Omit<ImageProps, 'alt' | 'priority' | 'src'> & {
+  src: string;
+  alt?: string;
+  priority?: boolean;
+  inverted?: boolean;
+};
+
+function RoundedImage(props: RoundedImageProps) {
   const {
     alt = '',
     src,

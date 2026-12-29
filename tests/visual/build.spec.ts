@@ -19,7 +19,7 @@ test('client chunks do not contain the release', async ({ page }) => {
   expect(
     chunks.filter((file) => {
       const source = readFileSync(join(CHUNKS, file), 'utf8');
-      return source.includes(release) || source.includes('visual-release');
+      return source.includes(release!) || source.includes('visual-release');
     }),
   ).toEqual([]);
 });
@@ -31,7 +31,7 @@ test('the policy allows scripts from this origin only, without eval', async ({
 }) => {
   const policy = (await page.request.get('/')).headers()[
     'content-security-policy'
-  ];
+  ]!;
   const directives = policy.split(';').map((directive) => directive.trim());
   expect(directives).toContain("script-src 'self' 'unsafe-inline'");
   expect(directives).toContain("script-src-attr 'none'");
