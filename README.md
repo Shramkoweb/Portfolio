@@ -197,8 +197,8 @@ script regenerates the sitemap via `next-sitemap`.
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs lint, type checks, tests and a
 dependency audit on every push to `main` and every pull request. Pull requests also build
-the site, check the CSP hashes and run the Playwright suite with screenshot comparison
-in the pinned Linux image. Test coverage goes to Qlty over OIDC.
+the site and run the Playwright suite with screenshot comparison in the pinned Linux
+image. Test coverage goes to Qlty over OIDC.
 
 ## Monitors
 

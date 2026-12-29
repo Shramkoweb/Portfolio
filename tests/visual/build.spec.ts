@@ -23,3 +23,16 @@ test('client chunks do not contain the release', async ({ page }) => {
     }),
   ).toEqual([]);
 });
+
+// The fixture catches what the policy blocks; this catches the policy being
+// loosened, which would make every one of those checks pass.
+test('the policy allows scripts from this origin only, without eval', async ({
+  page,
+}) => {
+  const policy = (await page.request.get('/')).headers()[
+    'content-security-policy'
+  ];
+  expect(policy.split(';').map((directive) => directive.trim())).toContain(
+    "script-src 'self' 'unsafe-inline'",
+  );
+});

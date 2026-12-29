@@ -46,6 +46,8 @@ export default async function BlogPage() {
           from practical patterns to production pitfalls.{' '}
           <Link
             href="/feed.xml"
+            // A Link in view is prefetched as a page, and this one is a file.
+            prefetch={false}
             className="inline-flex items-center gap-1 text-gray-900 dark:text-white underline decoration-gray-300 decoration-1 underline-offset-[3px] hover:decoration-gray-500 dark:decoration-gray-600 dark:hover:decoration-gray-400 transition-[text-decoration-color] duration-150 ease-out-expo"
           >
             <Rss size={14} aria-hidden="true" />

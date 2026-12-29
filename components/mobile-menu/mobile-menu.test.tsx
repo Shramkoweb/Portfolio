@@ -50,6 +50,23 @@ describe('MobileMenu', () => {
     expect(document.body.style.overflow).toBe('');
   });
 
+  it('stays closed when the visitor comes back to the page', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<MobileMenu />);
+
+    await user.click(screen.getByRole('button', { name: 'Toggle menu' }));
+    const openedOn = mockPathname;
+    mockPathname = '/about';
+    rerender(<MobileMenu />);
+    mockPathname = openedOn;
+    rerender(<MobileMenu />);
+
+    expect(
+      screen.queryByRole('link', { name: 'Home' }),
+    ).not.toBeInTheDocument();
+    expect(document.body.style.overflow).toBe('');
+  });
+
   it('closes the menu when the link to the current page is followed', async () => {
     const user = userEvent.setup();
     render(<MobileMenu />);

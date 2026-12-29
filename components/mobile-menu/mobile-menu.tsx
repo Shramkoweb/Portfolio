@@ -26,7 +26,9 @@ export function MobileMenu() {
   const pathname = usePathname();
   // The menu belongs to the page it was opened on, so a navigation closes it.
   const [openedOn, setOpenedOn] = useState<string | null>(null);
-  const isMenuOpen = openedOn !== null && openedOn === pathname;
+  // Forgotten as soon as that page is left, or coming back would reopen it.
+  if (openedOn !== null && openedOn !== pathname) setOpenedOn(null);
+  const isMenuOpen = openedOn === pathname;
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -80,6 +82,8 @@ export function MobileMenu() {
           <li className={ITEM_CLASS}>
             <Link
               href={Routes.Resume()}
+              // A Link in view is prefetched as a page, and this one is a file.
+              prefetch={false}
               download
               className="flex w-auto pb-4"
               title="PDF document. Serhii Shramko - Resume. 105 KB"

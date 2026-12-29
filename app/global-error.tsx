@@ -15,6 +15,8 @@ export default function GlobalError({ error }: { error: Error }) {
 
   return (
     <html lang="en">
+      {/* NextError sets its title through next/head, which does nothing here. */}
+      <title>Application error</title>
       <body>
         {/* The App Router gives no status code here; 0 renders the generic message. */}
         <NextError statusCode={0} />
