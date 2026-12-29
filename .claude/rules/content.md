@@ -2,7 +2,7 @@
 paths:
   - '_posts/**'
   - '_snippets/**'
-  - 'pages/{quizlet-list,udemy-reset-progress}/**'
+  - 'app/{quizlet-list,udemy-reset-progress}/**'
   - 'lib/flashcard-apps.ts'
   - 'components/udemy-pacing-modes.tsx'
   - 'public/**/*.md'
@@ -17,7 +17,7 @@ Nothing fails if you skip these:
 
 - **`public/llms-full.txt`:** put the entry under the matching topic section and add a `Keywords:` line: curated search phrases the post covers, not a copy of the frontmatter `keywords`.
 - Text added after publishing goes in `<Update date="YYYY-MM-DD">…</Update>`; set the frontmatter `updateDate` to match.
-- Some pages under `pages/quizlet-list/` and `pages/udemy-reset-progress/` have a hand-written Markdown copy at `public/<path>.md`. Update it when you change the page, or the text those pages take from `lib/flashcard-apps.ts` and `components/udemy-pacing-modes.tsx`.
+- Some pages under `app/quizlet-list/` and `app/udemy-reset-progress/` have a hand-written Markdown copy at `public/<path>.md`. Update it when you change the page, or the text those pages take from `lib/flashcard-apps.ts` and `components/udemy-pacing-modes.tsx`.
 
 Also:
 
