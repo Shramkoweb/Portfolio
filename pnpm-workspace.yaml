@@ -30,6 +30,7 @@ minimumReleaseAgeExclude:
   - '@fallow-cli/linux-x64-musl@4.2.0'
   - '@fallow-cli/win32-arm64-msvc@4.2.0'
   - '@fallow-cli/win32-x64-msvc@4.2.0'
+  - '@isaacs/nonrecursive-glob-match@1.1.14'
   - '@mdx-js/mdx@3.2.0'
   - '@oxfmt/binding-android-arm-eabi@0.85.0'
   - '@oxfmt/binding-android-arm64@0.85.0'
@@ -93,16 +94,29 @@ minimumReleaseAgeExclude:
   - '@shikijs/themes@4.8.3'
   - '@shikijs/transformers@4.8.3'
   - '@shikijs/types@4.8.3'
+  - ajv@8.21.0
+  - electron-to-chromium@1.5.517
   - estree-util-scope@1.1.0
   - fallow@4.2.0
+  - fast-deep-equal@3.1.5
+  - glob@15.0.20
+  - https-proxy-agent@7.0.7
+  - iconv-lite@0.7.4
+  - json-schema-traverse@1.1.0
   - lucide-react@1.98.0
+  - magic-string@1.5.4
+  - minimatch@11.0.31
+  - node-releases@2.0.72
   - oxfmt@0.85.0
   - oxlint@1.100.0
+  - path-scurry@4.1.8
+  - remark-mdx@3.2.0
   - shiki@4.8.3
-  # First releases with every advisory above fixed. Drop after 2027-01-01
-  - '@isaacs/nonrecursive-glob-match@1.1.13'
-  - glob@15.0.14
-  - minimatch@11.0.26
+  - sql-escaper@1.10.6
+  - style-to-object@2.0.4
+  - unified@11.0.6
+  - unist-util-is@6.0.2
+  - vfile@6.0.4
 
 trustPolicy: no-downgrade
 trustPolicyExclude:
