@@ -24,7 +24,6 @@
     },
   ],
   "ignoreDependencies": [
-    "react-dom",
     "npm-check-updates",
     "@shikijs/rehype",
     "@shikijs/transformers",

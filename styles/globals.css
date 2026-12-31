@@ -283,20 +283,6 @@ input[type='email'] {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .hover\:scale-\[1\.02\]:hover {
-    --tw-scale-x: 1.02;
-    --tw-scale-y: 1.02;
-  }
-}
-
-@media not all and (hover: hover) and (pointer: fine) {
-  .hover\:scale-\[1\.02\]:hover {
-    --tw-scale-x: 1;
-    --tw-scale-y: 1;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
   .cursor-betterme {
     cursor:
       url(/static/images/logos/betterme.png) 16 16,
