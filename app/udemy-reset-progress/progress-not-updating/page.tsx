@@ -1,6 +1,7 @@
 import Image from 'next/image';
 
-import { ArticleDates } from '@/components/article-dates';
+import { FaqJsonLd, FaqList } from '@/components/faq';
+import { GuideHeader } from '@/components/guide-header';
 import { InstallLinks } from '@/components/install-links';
 import { JsonLd } from '@/components/json-ld';
 import { Link } from '@/components/link';
@@ -106,26 +107,9 @@ export default function UdemyProgressNotUpdatingPage() {
           },
         ])}
       />
-      <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: FAQ.map((item) => ({
-            '@type': 'Question',
-            name: item.question,
-            acceptedAnswer: { '@type': 'Answer', text: item.answer },
-          })),
-        }}
-      />
+      <FaqJsonLd items={FAQ} />
       <article className="mx-auto mb-16 flex w-full max-w-3xl flex-col items-start justify-center">
-        <div className="mb-8 flex w-full justify-between">
-          <div>
-            <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
-              {HEADING}
-            </h1>
-            <ArticleDates createDate={CREATE_DATE} updateDate={null} />
-          </div>
-        </div>
+        <GuideHeader heading={HEADING} createDate={CREATE_DATE} />
         <div className="prose w-full max-w-none dark:prose-dark">
           <p>
             Udemy ticks a lecture once you have watched every minute of it, and
@@ -378,12 +362,7 @@ export default function UdemyProgressNotUpdatingPage() {
 
           <h2>FAQ</h2>
 
-          {FAQ.map((item) => (
-            <div key={item.question}>
-              <h3>{item.question}</h3>
-              <p>{item.answer}</p>
-            </div>
-          ))}
+          <FaqList items={FAQ} />
 
           <h2>Related</h2>
 

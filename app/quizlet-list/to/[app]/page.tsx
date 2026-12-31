@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { ArticleDates } from '@/components/article-dates';
+import { GuideHeader } from '@/components/guide-header';
 import { InlineText } from '@/components/inline-text';
 import { InstallLinks } from '@/components/install-links';
 import { JsonLd } from '@/components/json-ld';
@@ -88,14 +88,7 @@ export default async function FlashcardImportPage(
         ])}
       />
       <article className="mx-auto mb-16 flex w-full max-w-3xl flex-col items-start justify-center">
-        <div className="mb-8 flex w-full justify-between">
-          <div>
-            <h1 className="mb-4 text-3xl font-bold tracking-tight text-black md:text-5xl dark:text-white">
-              {app.heading}
-            </h1>
-            <ArticleDates createDate={createDate} updateDate={null} />
-          </div>
-        </div>
+        <GuideHeader heading={app.heading} createDate={createDate} />
         <div className="prose w-full max-w-none dark:prose-dark">
           <p>
             <InlineText text={app.intro} />
