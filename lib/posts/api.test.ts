@@ -1,7 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises';
 
-import matter from 'gray-matter';
-
 import {
   filterPostsByCategory,
   getPostBySlug,
@@ -48,35 +46,27 @@ jest.mock('node:fs/promises', () => ({
   readdir: jest.fn(),
 }));
 
-const DEFAULT_MATTER_RESULT = {
-  data: {
-    heading: 'Test Heading',
-    title: 'Test Title',
-    description: 'Test Description',
-    categories: ['JS'],
-    featured: false,
-    keywords: ['test'],
-    createDate: '2024-01-01',
-    updateDate: '2024-01-01',
-  },
-  content: 'Test content',
-};
+function markdown({
+  body = 'Test content',
+  dates = 'createDate: 2024-01-01\nupdateDate: 2024-01-01',
+} = {}) {
+  return `---
+heading: Test Heading
+title: Test Title
+description: Test Description
+categories: [JS]
+featured: false
+keywords: [test]
+${dates}
+---
 
-jest.mock('gray-matter', () => {
-  const fn = jest.fn(() => DEFAULT_MATTER_RESULT);
-  return { __esModule: true, default: fn };
-});
-
-jest.mock('reading-time', () => {
-  return function mockReadingTime() {
-    return { text: '2 min read' };
-  };
-});
+${body}
+`;
+}
 
 describe('Posts API', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (matter as unknown as jest.Mock).mockReturnValue(DEFAULT_MATTER_RESULT);
   });
 
   describe('getPostBySlug', () => {
@@ -87,14 +77,28 @@ describe('Posts API', () => {
     });
 
     it('should return post data for valid slug', async () => {
-      (readFile as jest.Mock).mockResolvedValueOnce('Test content');
+      (readFile as jest.Mock).mockResolvedValueOnce(markdown());
 
       const post = await getPostBySlug('test-post');
 
       expect(post).toHaveProperty('data');
       expect(post).toHaveProperty('content');
       expect(post.data).toHaveProperty('slug', 'test-post');
-      expect(post.data).toHaveProperty('readTime', '2 min read');
+      expect(post.data).toHaveProperty('readTime', '1 min read');
+    });
+
+    it.each([
+      [200, '1 min read'],
+      [202, '2 min read'],
+      [601, '3 min read'],
+    ])('reads %i words in %s', async (words, readTime) => {
+      (readFile as jest.Mock).mockResolvedValueOnce(
+        markdown({ body: 'word\n'.repeat(words) }),
+      );
+
+      const post = await getPostBySlug('test-post');
+
+      expect(post.data.readTime).toBe(readTime);
     });
 
     it('should throw error for invalid file read', async () => {
@@ -134,16 +138,13 @@ describe('Posts API', () => {
   });
 
   describe('getPostBySlug — buildPostMetadata edge cases', () => {
-    it('preserves milliseconds from YAML Date objects', async () => {
-      (matter as unknown as jest.Mock).mockReturnValueOnce({
-        ...DEFAULT_MATTER_RESULT,
-        data: {
-          ...DEFAULT_MATTER_RESULT.data,
-          createDate: new Date('2024-01-01T12:00:00.973Z'),
-          updateDate: new Date('2024-02-01T12:00:00.123Z'),
-        },
-      });
-      (readFile as jest.Mock).mockResolvedValueOnce('content');
+    it('preserves milliseconds', async () => {
+      (readFile as jest.Mock).mockResolvedValueOnce(
+        markdown({
+          dates:
+            'createDate: 2024-01-01T12:00:00.973Z\nupdateDate: 2024-02-01T12:00:00.123Z',
+        }),
+      );
 
       const post = await getPostBySlug('with-yaml-dates');
 
@@ -152,11 +153,9 @@ describe('Posts API', () => {
     });
 
     it('should set updateDate to null when frontmatter omits it', async () => {
-      (matter as unknown as jest.Mock).mockReturnValueOnce({
-        ...DEFAULT_MATTER_RESULT,
-        data: { ...DEFAULT_MATTER_RESULT.data, updateDate: undefined },
-      });
-      (readFile as jest.Mock).mockResolvedValueOnce('content');
+      (readFile as jest.Mock).mockResolvedValueOnce(
+        markdown({ dates: 'createDate: 2024-01-01' }),
+      );
 
       const post = await getPostBySlug('no-update');
 
@@ -164,7 +163,7 @@ describe('Posts API', () => {
     });
 
     it('should parse createDate string into a numeric timestamp', async () => {
-      (readFile as jest.Mock).mockResolvedValueOnce('content');
+      (readFile as jest.Mock).mockResolvedValueOnce(markdown());
 
       const post = await getPostBySlug('with-dates');
 
@@ -181,12 +180,11 @@ describe('Posts API', () => {
       });
     });
 
-    it('should throw when matter returns no data', async () => {
+    it('should throw when the file has no frontmatter', async () => {
       (readFile as jest.Mock).mockResolvedValueOnce('garbage');
-      (matter as unknown as jest.Mock).mockReturnValueOnce({ data: null });
 
       await expect(getPostBySlug('broken')).rejects.toThrow(
-        /Invalid markdown format/,
+        'Missing frontmatter',
       );
     });
   });
@@ -194,7 +192,7 @@ describe('Posts API', () => {
   describe('getPostsMetadata', () => {
     it('should return metadata-only entries (no content field)', async () => {
       (readdir as jest.Mock).mockResolvedValueOnce(['a.md', 'b.md']);
-      (readFile as jest.Mock).mockResolvedValue('content');
+      (readFile as jest.Mock).mockResolvedValue(markdown());
 
       const metas = await getPostsMetadata();
 
@@ -211,7 +209,7 @@ describe('Posts API', () => {
         'image.png',
         'notes.txt',
       ]);
-      (readFile as jest.Mock).mockResolvedValueOnce('content');
+      (readFile as jest.Mock).mockResolvedValueOnce(markdown());
 
       const metas = await getPostsMetadata();
 

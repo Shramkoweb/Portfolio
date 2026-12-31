@@ -2,8 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import matter from 'gray-matter';
-
+import { parseFrontmatter } from '@/lib/frontmatter';
 import type { PostCategory } from '@/lib/types';
 import { categoryToSeoData } from '@/lib/utils';
 
@@ -14,7 +13,7 @@ const documents = ['_posts', '_snippets'].flatMap((directory) =>
     .filter((file) => file.endsWith('.md'))
     .map((file) => {
       const path = join(directory, file);
-      return { path, ...matter(readFileSync(path, 'utf8')) };
+      return { path, ...parseFrontmatter(readFileSync(path, 'utf8')) };
     }),
 );
 

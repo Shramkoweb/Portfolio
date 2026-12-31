@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { sep } from 'node:path';
 
 import { withSentryConfig } from '@sentry/nextjs/config';
-import matter from 'gray-matter';
+
+import { parseFrontmatter } from './lib/frontmatter.ts';
 
 const isProduction = process.env.NODE_ENV === 'production';
 const vercelAnalyticsDebugScript = 'https://va.vercel-scripts.com/';
@@ -76,7 +77,7 @@ const ogContentTitles = ['_posts', '_snippets'].flatMap((directory) =>
     .filter((file) => file.endsWith('.md'))
     .map(
       (file) =>
-        matter(
+        parseFrontmatter(
           readFileSync(
             new URL(`./${directory}/${file}`, import.meta.url),
             'utf8',

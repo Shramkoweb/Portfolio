@@ -1,29 +1,29 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import matter from 'gray-matter';
-import readingTime from 'reading-time';
-
+import { parseFrontmatter } from '@/lib/frontmatter';
 import type { Post, PostMetadata } from '@/lib/types';
 import { extractMarkdownSlug } from '@/lib/utils';
 
 const POSTS_DIRECTORY = join(process.cwd(), '_posts');
+const WORDS_PER_MINUTE = 200;
+
+function readTime(content: string) {
+  const words = content.split(/\s+/).filter(Boolean).length;
+  const minutes = Number((words / WORDS_PER_MINUTE).toFixed(2));
+  return `${Math.ceil(minutes)} min read`;
+}
 
 async function readPostFile(slug: string) {
   const fullPath = join(POSTS_DIRECTORY, `${slug}.md`);
   const fileContents = await readFile(fullPath, 'utf8');
-  const matterResult = matter(fileContents);
 
-  if (!matterResult || !matterResult.data) {
-    throw new Error(`Invalid markdown format for slug: ${slug}`);
-  }
-
-  return matterResult;
+  return parseFrontmatter(fileContents);
 }
 
 function buildPostMetadata(
   slug: string,
-  matterResult: matter.GrayMatterFile<string>,
+  file: ReturnType<typeof parseFrontmatter>,
 ): PostMetadata {
   const {
     data: {
@@ -37,9 +37,7 @@ function buildPostMetadata(
       updateDate,
     },
     content,
-  } = matterResult;
-
-  const { text } = readingTime(content);
+  } = file;
 
   return {
     data: {
@@ -50,7 +48,7 @@ function buildPostMetadata(
       title,
       categories,
       description,
-      readTime: text,
+      readTime: readTime(content),
       createDate: new Date(createDate).getTime(),
       updateDate: updateDate ? new Date(updateDate).getTime() : null,
     },
@@ -58,8 +56,7 @@ function buildPostMetadata(
 }
 
 async function getPostMetadataBySlug(slug: string): Promise<PostMetadata> {
-  const matterResult = await readPostFile(slug);
-  return buildPostMetadata(slug, matterResult);
+  return buildPostMetadata(slug, await readPostFile(slug));
 }
 
 export async function getPostBySlug(slug?: string): Promise<Post> {
@@ -68,10 +65,10 @@ export async function getPostBySlug(slug?: string): Promise<Post> {
   }
 
   try {
-    const matterResult = await readPostFile(slug);
-    const { data } = buildPostMetadata(slug, matterResult);
+    const file = await readPostFile(slug);
+    const { data } = buildPostMetadata(slug, file);
 
-    return { data, content: matterResult.content };
+    return { data, content: file.content };
   } catch (err) {
     throw new Error(String(err), { cause: err });
   }

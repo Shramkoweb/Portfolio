@@ -34,7 +34,7 @@ in the repo, so a post ships through the same pipeline as a code change.
 | Framework     | Next.js (App Router), React                                          |
 | Language      | TypeScript (strict)                                                  |
 | Styling       | Tailwind CSS, `@tailwindcss/typography`, `next-themes` for dark mode |
-| Content       | MDX via `@mdx-js/mdx`, Shiki for syntax highlighting, `gray-matter`  |
+| Content       | MDX via `@mdx-js/mdx`, Shiki for syntax highlighting, `yaml`         |
 | Data          | Prisma with `@prisma/adapter-pg`, Postgres (Neon in production)      |
 | State / Fetch | SWR                                                                  |
 | Monitoring    | Sentry, Checkly, UptimeRobot, Vercel Analytics                       |
