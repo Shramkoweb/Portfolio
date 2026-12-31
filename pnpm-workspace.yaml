@@ -1,10 +1,10 @@
 overrides:
   # Advisories 1243379, 1254467. Drop when @tailwindcss/typography pins postcss-selector-parser >=6.1.6
   postcss-selector-parser@6: ^6.1.6
-  # Advisories 1250742, 1250818, 1251594. Drop when jest and test-exclude depend on glob >=14.0.6
-  'glob@>=9.0.0 <14.0.6': ^14.0.6
-  # Advisories 1244623, 1251034, 1251593. Drop when glob and test-exclude ask for minimatch >=11.0.10
-  'minimatch@>=7.0.0 <11.0.10': ^11.0.10
+  # Advisories 1250742, 1250818, 1255205, 1255209, 1255212, 1255221. Drop when jest, test-exclude and @sentry/bundler-plugins depend on glob >=15.0.14
+  'glob@>=9.0.0 <15.0.14': ^15.0.14
+  # Advisories 1244623, 1251034, 1255162, 1255223, 1255234. Drop when test-exclude asks for minimatch >=11.0.25
+  'minimatch@>=7.0.0 <11.0.25': ^11.0.25
   # Advisory 1248071. Drop when @prisma/config pins effect >=3.22.1
   effect@3: ^3.22.1
   # Advisory 1253786. Drop when prisma pins mysql2 >=3.25.0
@@ -20,7 +20,89 @@ allowBuilds:
   unrs-resolver: true
 
 minimumReleaseAge: 10080
-minimumReleaseAgeExclude: []
+minimumReleaseAgeExclude:
+  # Latest releases taken before the cooldown on request. Drop after 2027-01-07
+  - '@fallow-cli/darwin-arm64@4.2.0'
+  - '@fallow-cli/darwin-x64@4.2.0'
+  - '@fallow-cli/linux-arm64-gnu@4.2.0'
+  - '@fallow-cli/linux-arm64-musl@4.2.0'
+  - '@fallow-cli/linux-x64-gnu@4.2.0'
+  - '@fallow-cli/linux-x64-musl@4.2.0'
+  - '@fallow-cli/win32-arm64-msvc@4.2.0'
+  - '@fallow-cli/win32-x64-msvc@4.2.0'
+  - '@mdx-js/mdx@3.2.0'
+  - '@oxfmt/binding-android-arm-eabi@0.85.0'
+  - '@oxfmt/binding-android-arm64@0.85.0'
+  - '@oxfmt/binding-darwin-arm64@0.85.0'
+  - '@oxfmt/binding-darwin-x64@0.85.0'
+  - '@oxfmt/binding-freebsd-x64@0.85.0'
+  - '@oxfmt/binding-linux-arm-gnueabihf@0.85.0'
+  - '@oxfmt/binding-linux-arm-musleabihf@0.85.0'
+  - '@oxfmt/binding-linux-arm64-gnu@0.85.0'
+  - '@oxfmt/binding-linux-arm64-musl@0.85.0'
+  - '@oxfmt/binding-linux-ppc64-gnu@0.85.0'
+  - '@oxfmt/binding-linux-riscv64-gnu@0.85.0'
+  - '@oxfmt/binding-linux-riscv64-musl@0.85.0'
+  - '@oxfmt/binding-linux-s390x-gnu@0.85.0'
+  - '@oxfmt/binding-linux-x64-gnu@0.85.0'
+  - '@oxfmt/binding-linux-x64-musl@0.85.0'
+  - '@oxfmt/binding-openharmony-arm64@0.85.0'
+  - '@oxfmt/binding-win32-arm64-msvc@0.85.0'
+  - '@oxfmt/binding-win32-ia32-msvc@0.85.0'
+  - '@oxfmt/binding-win32-x64-msvc@0.85.0'
+  - '@oxlint/binding-android-arm-eabi@1.100.0'
+  - '@oxlint/binding-android-arm64@1.100.0'
+  - '@oxlint/binding-darwin-arm64@1.100.0'
+  - '@oxlint/binding-darwin-x64@1.100.0'
+  - '@oxlint/binding-freebsd-x64@1.100.0'
+  - '@oxlint/binding-linux-arm-gnueabihf@1.100.0'
+  - '@oxlint/binding-linux-arm-musleabihf@1.100.0'
+  - '@oxlint/binding-linux-arm64-gnu@1.100.0'
+  - '@oxlint/binding-linux-arm64-musl@1.100.0'
+  - '@oxlint/binding-linux-ppc64-gnu@1.100.0'
+  - '@oxlint/binding-linux-riscv64-gnu@1.100.0'
+  - '@oxlint/binding-linux-riscv64-musl@1.100.0'
+  - '@oxlint/binding-linux-s390x-gnu@1.100.0'
+  - '@oxlint/binding-linux-x64-gnu@1.100.0'
+  - '@oxlint/binding-linux-x64-musl@1.100.0'
+  - '@oxlint/binding-openharmony-arm64@1.100.0'
+  - '@oxlint/binding-win32-arm64-msvc@1.100.0'
+  - '@oxlint/binding-win32-ia32-msvc@1.100.0'
+  - '@oxlint/binding-win32-x64-msvc@1.100.0'
+  - '@sentry/browser-utils@11.30.0'
+  - '@sentry/browser@11.30.0'
+  - '@sentry/bundler-plugins@11.30.0'
+  - '@sentry/cloudflare@11.30.0'
+  - '@sentry/core@11.30.0'
+  - '@sentry/feedback@11.30.0'
+  - '@sentry/nextjs@11.30.0'
+  - '@sentry/node@11.30.0'
+  - '@sentry/opentelemetry@11.30.0'
+  - '@sentry/react@11.30.0'
+  - '@sentry/replay-canvas@11.30.0'
+  - '@sentry/replay@11.30.0'
+  - '@sentry/server-runtime-injection@11.30.0'
+  - '@sentry/server-utils@11.30.0'
+  - '@sentry/vercel-edge@11.30.0'
+  - '@shikijs/core@4.8.3'
+  - '@shikijs/engine-javascript@4.8.3'
+  - '@shikijs/engine-oniguruma@4.8.3'
+  - '@shikijs/langs@4.8.3'
+  - '@shikijs/primitive@4.8.3'
+  - '@shikijs/rehype@4.8.3'
+  - '@shikijs/themes@4.8.3'
+  - '@shikijs/transformers@4.8.3'
+  - '@shikijs/types@4.8.3'
+  - estree-util-scope@1.1.0
+  - fallow@4.2.0
+  - lucide-react@1.98.0
+  - oxfmt@0.85.0
+  - oxlint@1.100.0
+  - shiki@4.8.3
+  # First releases with every advisory above fixed. Drop after 2027-01-01
+  - '@isaacs/nonrecursive-glob-match@1.1.13'
+  - glob@15.0.14
+  - minimatch@11.0.26
 
 trustPolicy: no-downgrade
 trustPolicyExclude:
