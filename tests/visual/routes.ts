@@ -1,18 +1,20 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import matter from 'gray-matter';
+import { parseFrontmatter } from '@/lib/frontmatter';
 
 function content(directory: string) {
   return readdirSync(directory)
     .filter((file) => file.endsWith('.md'))
     .sort()
     .map((file) => {
-      const { data } = matter(readFileSync(join(directory, file), 'utf8'));
+      const { data } = parseFrontmatter(
+        readFileSync(join(directory, file), 'utf8'),
+      );
       return {
         slug: file.replace(/\.md$/, ''),
-        heading: data.heading as string,
-        categories: ((data.categories ?? []) as string[]).map((category) =>
+        heading: data.heading,
+        categories: (data.categories ?? []).map((category) =>
           category.toLowerCase(),
         ),
       };

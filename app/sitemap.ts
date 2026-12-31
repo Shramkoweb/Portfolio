@@ -1,11 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import matter from 'gray-matter';
 import type { Metadata, MetadataRoute } from 'next';
 
 import { SITE_URL } from '@/lib/constants';
 import { FLASHCARD_APPS } from '@/lib/flashcard-apps';
+import { parseFrontmatter } from '@/lib/frontmatter';
 import { getPostsMetadata } from '@/lib/posts/api';
 import { getCategories } from '@/lib/posts/utils';
 import { Routes } from '@/lib/routes';
@@ -43,7 +43,7 @@ function parseContentDate(value: unknown, field: string) {
 }
 
 function getContentDate(path: string) {
-  const { data } = matter(readFileSync(path, 'utf8'));
+  const { data } = parseFrontmatter(readFileSync(path, 'utf8'));
   const created = parseContentDate(data.createDate, 'createDate');
   const updated =
     data.updateDate == null

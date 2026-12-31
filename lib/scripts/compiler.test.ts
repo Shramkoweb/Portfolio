@@ -21,10 +21,10 @@ jest.mock('shiki', () => ({
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import matter from 'gray-matter';
 import { createElement } from 'react';
 import * as runtime from 'react/jsx-runtime';
 
+import { parseFrontmatter } from '@/lib/frontmatter';
 import type { HastNode } from '@/lib/scripts/collect-headings';
 import { CODE_LANGUAGES } from '@/lib/scripts/compiler';
 
@@ -61,7 +61,7 @@ describe('published content', () => {
 
   const scan = (file: string) =>
     scanMarkdown(
-      matter(readFileSync(join(process.cwd(), file), 'utf8')).content,
+      parseFrontmatter(readFileSync(join(process.cwd(), file), 'utf8')).content,
     );
 
   it.each(files)('%s nests headings without skipping a level', (file) => {

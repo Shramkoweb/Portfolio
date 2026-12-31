@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import matter from 'gray-matter';
+import { parseFrontmatter } from '@/lib/frontmatter';
 
 import { expect, ready, test, visit } from './fixtures';
 
@@ -26,7 +26,7 @@ const singletonTags = [
 
 function article(path: string) {
   const directory = path.startsWith('/blog/') ? '_posts' : '_snippets';
-  return matter(
+  return parseFrontmatter(
     readFileSync(`${directory}/${path.split('/').at(-1)}.md`, 'utf8'),
   ).data;
 }

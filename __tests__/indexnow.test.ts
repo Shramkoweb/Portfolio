@@ -2,13 +2,13 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-import matter from 'gray-matter';
+import { parse } from 'yaml';
 
 type Workflow = { jobs: { submit: { steps: { run?: string }[] } } };
 
-const workflow = matter(
-  `---\n${readFileSync('.github/workflows/indexnow.yml', 'utf8')}\n---\n`,
-).data as Workflow;
+const workflow = parse(
+  readFileSync('.github/workflows/indexnow.yml', 'utf8'),
+) as Workflow;
 const script = workflow.jobs.submit.steps.find(({ run }) => run)!.run!;
 
 function submittedUrls(changedFiles: string[]): string[] {

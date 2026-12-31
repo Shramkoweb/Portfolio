@@ -1,8 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import matter from 'gray-matter';
-
+import { parseFrontmatter } from '@/lib/frontmatter';
 import type { Snippet, SnippetMetadata } from '@/lib/types';
 import { extractMarkdownSlug } from '@/lib/utils';
 
@@ -20,7 +19,7 @@ export async function getSnippetBySlug(slug?: string): Promise<Snippet> {
     const {
       data: { title, heading, description, createDate, updateDate, keywords },
       content,
-    } = matter(fileContents);
+    } = parseFrontmatter(fileContents);
 
     return {
       data: {
